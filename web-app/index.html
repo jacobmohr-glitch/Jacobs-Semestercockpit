@@ -1623,75 +1623,20 @@ const sb=document.querySelector('.ck-srch');if(sb&&sb.parentNode)sb.parentNode.i
 </script>
 
 
+
 <script>
-/* ===== Easter Egg: M20-W3-S5 „Das gestresste Gehirn“ (nur privates Cockpit) ===== */
-(()=>{return;const ID='M20-W3-S5',SRC=window.CK_FACE||'__FACE_URL__';
-const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;let on=false,pre=new Image();pre.src=SRC;
-const css=document.createElement('style');css.textContent=`
-.egg{position:fixed;inset:0;z-index:9999;overflow:hidden;cursor:pointer;pointer-events:auto}
-.egg .bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#3a0d0d 0%,#000 70%);opacity:0}
-.egg .sh{position:absolute;border-radius:14px;background:#1c1c1e;border:.5px solid rgba(255,255,255,.12)}
-.egg .fl{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
-.egg .fw{position:absolute;left:50%;top:50%;width:min(86vmin,760px);aspect-ratio:560/571;transform:translate(-50%,-50%)}
-.egg .fc{position:absolute;inset:0;background:center/cover no-repeat;-webkit-mask:radial-gradient(ellipse 41% 50% at 47% 50%,#000 86%,transparent 100%);mask:radial-gradient(ellipse 41% 50% at 47% 50%,#000 86%,transparent 100%)}
-.egg .bb{position:absolute;left:0;top:0;padding:.35em .7em;border-radius:1.1em;background:#fff;color:#000;font:800 clamp(16px,2.4vw,30px)/1 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;letter-spacing:-.02em;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.35)}
-.egg .bb::after{content:"";position:absolute;left:18%;bottom:-.38em;border:.4em solid transparent;border-top-color:#fff;border-bottom:0}
-.egg .bb.r{background:#ff453a;color:#fff}.egg .bb.r::after{border-top-color:#ff453a}
-.egg .cf{position:absolute;left:50%;top:50%;border-radius:3px}
-.egg .pw{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:900 clamp(60px,14vw,200px)/1 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#ffd60a;letter-spacing:-.04em;-webkit-text-stroke:4px #000;opacity:0}
-.egg .hint{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:rgba(255,255,255,.45);font:12px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif}`;
-document.head.append(css);
-const W=['Stress!','STRESS!','Stress!!','Stress','STRESS!!!','Stress?!','Cortisol ↑','Stress!','STRESS','Klausur!!'];
-const rnd=(a,b)=>a+Math.random()*(b-a),sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function run(){if(on)return;on=true;const pg=document.querySelector('.ck')||document.body.firstElementChild;const ov=document.createElement('div');ov.className='egg';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Stress! (Klick oder Esc beendet)');
- const bg=document.createElement('div');bg.className='bg';const fl=document.createElement('div');fl.className='fl';const fw=document.createElement('div');fw.className='fw';const fc=document.createElement('div');fc.className='fc';fc.style.backgroundImage=`url("${SRC}")`;fw.append(fc);fw.style.opacity='0';
- const hint=document.createElement('div');hint.className='hint';hint.textContent='Esc oder Klick beendet';ov.append(bg,fw,fl,hint);document.body.append(ov);
- let ab=false;const anims=[];const A=(el,k,o)=>{const a=el.animate(k,o);anims.push(a);return a};
- const end=()=>{if(!on)return;on=false;ab=true;anims.forEach(a=>{try{a.cancel()}catch(e){}});document.removeEventListener('keydown',kd,true);if(pg){pg.style.transition='opacity .5s, filter .5s, transform .5s';pg.style.opacity='';pg.style.filter='';pg.style.transform=''}ov.animate([{opacity:1},{opacity:0}],{duration:350}).onfinish=()=>ov.remove()};
- const kd=e=>{if(e.key==='Escape'){e.preventDefault();end()}};document.addEventListener('keydown',kd,true);ov.addEventListener('click',end);
- const vw=innerWidth,vh=innerHeight;
- if(RM){/* ruhige Variante */A(bg,[{opacity:0},{opacity:1}],{duration:300,fill:'forwards'});A(fw,[{opacity:0},{opacity:1}],{duration:400,fill:'forwards'});
-  for(let i=0;i<6&&!ab;i++){bubble(fw,ov,i%3===0,true);await sleep(380)}await sleep(1600);end();return}
- /* 1 · Display explodiert */
- if(pg){pg.style.transition='none';A(pg,[{transform:'none'},{transform:'translate(-6px,4px)'},{transform:'translate(7px,-5px)'},{transform:'translate(-4px,-6px)'},{transform:'scale(1.02)'}],{duration:380,easing:'ease-in'})}
- await sleep(380);if(ab)return;
- A(fl,[{opacity:0},{opacity:.9},{opacity:0}],{duration:420,easing:'ease-out'});
- if(pg){pg.style.opacity='0'}
- A(bg,[{opacity:0},{opacity:1}],{duration:500,fill:'forwards'});
- const N=Math.min(70,Math.round(vw*vh/16000));for(let i=0;i<N;i++){const s=document.createElement('div');s.className='sh';const w=rnd(40,180),h=rnd(30,130),x=rnd(0,vw),y=rnd(0,vh);Object.assign(s.style,{width:w+'px',height:h+'px',left:x-w/2+'px',top:y-h/2+'px'});ov.insertBefore(s,fw);
-  const dx=(x-vw/2)*rnd(1.2,2.6)+rnd(-80,80),dy=(y-vh/2)*rnd(1.2,2.6)+rnd(-60,200),r=rnd(-540,540);
-  A(s,[{transform:'none',opacity:1},{transform:`translate(${dx}px,${dy}px) rotate(${r}deg) scale(${rnd(.3,.8)})`,opacity:0}],{duration:rnd(900,1500),easing:'cubic-bezier(.15,.7,.3,1)',fill:'forwards'})}
- await sleep(650);if(ab)return;
- /* 2 · Gesicht füllt das Bild */
- A(fw,[{opacity:0,transform:'translate(-50%,-50%) scale(.05) rotate(-25deg)'},{opacity:1,transform:'translate(-50%,-50%) scale(1.12) rotate(4deg)',offset:.7},{opacity:1,transform:'translate(-50%,-50%) scale(1) rotate(0)'}],{duration:700,easing:'cubic-bezier(.2,.8,.3,1.2)',fill:'forwards'});
- await sleep(750);if(ab)return;
- /* 3 · Stress-Sprechblasen, immer schneller; Kopf schwillt an und wird rot */
- const T=3600,t0=performance.now();const grow=A(fc,[{transform:'scale(1)',filter:'none'},{transform:'scale(1.06)',filter:'saturate(1.4) hue-rotate(-8deg)',offset:.5},{transform:'scale(1.22)',filter:'saturate(2.2) hue-rotate(-18deg) brightness(1.1)'}],{duration:T,easing:'ease-in',fill:'forwards'});
- let k=0;while(!ab&&performance.now()-t0<T){const p=(performance.now()-t0)/T;bubble(fw,ov,Math.random()<.25+p*.4,false,p);if(p>.35){fc.style.translate=`${rnd(-1,1)*p*14}px ${rnd(-1,1)*p*10}px`}await sleep(Math.max(35,240-p*220));k++}
- if(ab)return;fc.style.translate='';
- /* 4 · Kopf platzt (Comic-Pop mit Konfetti) */
- A(fc,[{transform:'scale(1.22)'},{transform:'scale(1.45)',opacity:1,offset:.6},{transform:'scale(1.8)',opacity:0}],{duration:260,easing:'ease-in',fill:'forwards'});
- await sleep(150);if(ab)return;A(fl,[{opacity:0},{opacity:1},{opacity:0}],{duration:380});
- const pw=document.createElement('div');pw.className='pw';pw.textContent='PLOPP!';ov.append(pw);A(pw,[{opacity:0,transform:'translate(-50%,-50%) scale(.3) rotate(-12deg)'},{opacity:1,transform:'translate(-50%,-50%) scale(1.15) rotate(-6deg)',offset:.35},{opacity:1,transform:'translate(-50%,-50%) scale(1) rotate(-6deg)',offset:.75},{opacity:0,transform:'translate(-50%,-50%) scale(1.3) rotate(-6deg)'}],{duration:1300,fill:'forwards'});
- const C=['#ff453a','#ff9f0a','#ffd60a','#30d158','#64d2ff','#0a84ff','#bf5af2','#ff375f'];
- for(let i=0;i<140;i++){const c=document.createElement('div');c.className='cf';const s=rnd(6,16);Object.assign(c.style,{width:s+'px',height:(Math.random()<.5?s:s*.45)+'px',background:C[i%C.length],borderRadius:Math.random()<.4?'50%':'3px'});ov.append(c);
-  const a=rnd(0,Math.PI*2),d=rnd(.25,.75)*Math.max(vw,vh);A(c,[{transform:'translate(-50%,-50%)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*d}px),calc(-50% + ${Math.sin(a)*d+rnd(80,260)}px)) rotate(${rnd(-720,720)}deg)`,opacity:0}],{duration:rnd(1100,1900),easing:'cubic-bezier(.1,.75,.3,1)',fill:'forwards'})}
- ov.querySelectorAll('.bb').forEach(b=>A(b,[{opacity:1},{opacity:0,transform:'scale(1.6)'}],{duration:400,fill:'forwards'}));
- await sleep(1500);if(ab)return;
- /* 5 · alles wieder normal */
- if(pg){pg.style.transform='scale(.97)';pg.style.filter='blur(8px)';requestAnimationFrame(()=>{pg.style.transition='opacity .6s, filter .6s, transform .6s cubic-bezier(.2,.8,.3,1)';pg.style.opacity='';pg.style.filter='';pg.style.transform=''})}
- await sleep(80);end()}
-function bubble(fw,ov,red,calm,p=0){const R=fw.getBoundingClientRect();const mx=R.left+R.width*.455,my=R.top+R.height*.71;const b=document.createElement('div');b.className='bb'+(red?' r':'');b.textContent=W[Math.floor(Math.random()*W.length)];ov.append(b);
- const a=rnd(-Math.PI,Math.PI),d=rnd(.35,.7)*Math.max(innerWidth,innerHeight),dx=Math.cos(a)*d,dy=Math.sin(a)*d*.8,sc=rnd(.8,1.3)+p*.6,r=rnd(-18,18);
- const k=calm?[{transform:`translate(${mx}px,${my}px) translate(-50%,-50%) scale(.6)`,opacity:0},{transform:`translate(${mx+dx*.4}px,${my+dy*.4}px) translate(-50%,-50%) scale(1)`,opacity:1,offset:.3},{transform:`translate(${mx+dx*.5}px,${my+dy*.5}px) translate(-50%,-50%) scale(1)`,opacity:0}]
-  :[{transform:`translate(${mx}px,${my}px) translate(-50%,-50%) scale(.1) rotate(0)`,opacity:0},{transform:`translate(${mx+dx*.25}px,${my+dy*.25}px) translate(-50%,-50%) scale(${sc}) rotate(${r}deg)`,opacity:1,offset:.2},{transform:`translate(${mx+dx}px,${my+dy}px) translate(-50%,-50%) scale(${sc*1.1}) rotate(${r*1.5}deg)`,opacity:.95}];
- const an=b.animate(k,{duration:calm?2000:rnd(1500,2300),easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'});an.onfinish=()=>{if(!calm&&b.isConnected){/* bleiben liegen, bis der Kopf platzt */}else b.remove()}}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button[aria-label^="'+ID+' "]');if(t&&t.closest('.ck-map'))setTimeout(run,60)},true);
-window.ckStressEgg=run})();
-</script>
-<script>
-/* ===== Easter Egg v2: M20-W3-S5 „Das gestresste Gehirn“ (nur privates Cockpit, nie ins Starterpaket) ===== */
-(()=>{const ID='M20-W3-S5',F1=window.CK_FACE2||'__FACE_URL__',F2=window.CK_PROF||'__PROF_URL__';
+/* ===== Easter Egg v2: M20-W3-S5 „Das gestresste Gehirn“ (Fotos gesperrt, Freischaltung per Geheimwort) ===== */
+(()=>{const ID='M20-W3-S5',PH="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 130'%3E%3Ctext x='50' y='88' font-size='82' text-anchor='middle'%3E%F0%9F%98%B5%E2%80%8D%F0%9F%92%AB%3C/text%3E%3C/svg%3E";let F1=PH,F2=PH;const EGC=[48, 32, 35, 52, 202, 16, 109, 108, 53, 44, 39, 34, 52, 49, 84],EGN=94640;const ES=[[window.CK_FACE2||'__FACE_URL__','face.webp'],[window.CK_PROF||'__PROF_URL__','prof.webp']];
+const egK=()=>localStorage.getItem('ck-egg-k')||'';const egBuf={};
+const egGet=async s=>{if(egBuf[s]!==undefined)return egBuf[s];let b=null;try{const r=await fetch(s);if(r.ok)b=new Uint8Array(await r.arrayBuffer())}catch(e){}return egBuf[s]=b};
+const egDec=(b,k)=>{if(b[0]===82&&b[1]===73&&b[2]===70&&b[3]===70)return b;const K=new TextEncoder().encode(k),o=new Uint8Array(b.length);for(let i=0;i<b.length;i++)o[i]=b[i]^K[i%K.length];return o};
+const egOk=(b,k,L)=>{const K=new TextEncoder().encode(k),n=(L||b.length)-8,E=[82,73,70,70,n&255,(n>>8)&255,(n>>16)&255,(n>>>24)&255,87,69,66,80,86,80,56];for(let i=0;i<E.length;i++)if((b[i]^K[i%K.length])!==E[i])return false;return true};
+const egURL={};const egLoad=async()=>{const k=egK();if(!k){F1=F2=PH;return}const u=[];for(const alts of ES){let url=null;for(const s of alts){if(egURL[s]){url=egURL[s];break}const b=await egGet(s);if(!b||b.length<12)continue;const plain=b[0]===82&&b[1]===73;if(!plain&&!egOk(b,k))continue;url=egURL[s]=URL.createObjectURL(new Blob([egDec(b,k)],{type:'image/webp'}));break}u.push(url||PH)}F1=u[0];F2=u[1]};
+const egMsg=t=>{const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:99999;background:#2c2c2e;color:#f5f5f7;border-radius:18px;padding:10px 18px;font:600 14px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.5);opacity:0;transition:opacity .3s';document.body.append(d);requestAnimationFrame(()=>d.style.opacity='1');setTimeout(()=>{d.style.opacity='0';setTimeout(()=>d.remove(),400)},2600)};
+const egTry=async w=>{w=String(w||'').toLowerCase();if(w.length<4)return false;if(egK()&&w===egK()){localStorage.removeItem('ck-egg-k');F1=F2=PH;egMsg('🔒 Fotos wieder versteckt');return true}let b=await egGet(ES[0][0]);if(b&&b[0]===82&&b[1]===73)b=null;if(!(b&&b.length>=15?egOk(b,w):egOk(EGC,w,EGN)))return false;localStorage.setItem('ck-egg-k',w);await egLoad();egMsg('🔓 Freigeschaltet · klick mal auf '+ID);return true};
+let egT='';document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||!e.key||e.key.length!==1)return;egT=(egT+e.key.toLowerCase()).slice(-24);const t=egT;(async()=>{for(let n=4;n<=Math.min(24,t.length);n++){if(await egTry(t.slice(-n))){egT='';return}}})()},true);
+let egC=0,egCt=0;document.addEventListener('click',e=>{const v=e.target.closest&&e.target.closest('.ck-ver');if(!v||e.target.closest('a,.nm,input'))return;const now=Date.now();egC=now-egCt<700?egC+1:1;egCt=now;if(egC<7)return;egC=0;if(v.querySelector('.egk'))return;const i=document.createElement('input');i.className='egk';i.type='password';i.placeholder='🔑';i.autocomplete='off';i.style.cssText='display:block;margin:8px auto 0;width:140px;text-align:center;background:#1c1c1e;color:#f5f5f7;border:1px solid #3a3a3c;border-radius:10px;padding:6px 10px;font:14px system-ui';v.append(i);i.focus();i.onkeydown=async ev=>{ev.stopPropagation();if(ev.key==='Enter'){const ok=await egTry(i.value);if(ok)i.remove();else{i.value='';i.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:240})}}else if(ev.key==='Escape')i.remove()}},true);
+egLoad();
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;let on=false;[F1,F2].forEach(s=>{const i=new Image();i.src=s});
 const NS='http://www.w3.org/2000/svg',sv=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.append(e);return e};
 const css=document.createElement('style');css.textContent=`
@@ -1713,7 +1658,7 @@ document.head.append(css);
 const W=[['Stress!',3],['STRESS!!!',3],['Ich kann das alles nicht mehr!',2],['Ihr hattet doch nur Glück!',2],['Das kann ich unmöglich alles lernen!',2],['120 Fragen?!',1],['Cortisol ↑↑↑',1],['Noch '+(window.ckDaysLeft?window.ckDaysLeft():'66')+' Tage?!',1],['Wer soll das alles lernen?!',1],['Altfragen, Altfragen, Altfragen …',1],['Nur noch EINE Karte …',1],['Ich brauche Kaffee!',1],['STRESS',2],['Hilfe!',1]];
 const WL=W.flatMap(([t,n])=>Array(n).fill(t));
 const rnd=(a,b)=>a+Math.random()*(b-a),sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function run(){if(on)return;on=true;const pg=document.getElementById('cockpit')||document.querySelector('.ck');const ov=document.createElement('div');ov.className='egg2';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Stress! (Klick oder Esc beendet)');
+async function run(){if(on)return;await egLoad();on=true;const pg=document.getElementById('cockpit')||document.querySelector('.ck');const ov=document.createElement('div');ov.className='egg2';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Stress! (Klick oder Esc beendet)');
  const bg=document.createElement('div');bg.className='bg';const fl=document.createElement('div');fl.className='fl';const fw=document.createElement('div');fw.className='fw';const fc=document.createElement('div');fc.className='fc';fc.style.backgroundImage=`url("${F1}")`;fw.append(fc);fw.style.opacity='0';
  const hint=document.createElement('div');hint.className='hint';hint.textContent='Esc oder Klick beendet';ov.append(bg,fw,fl,hint);document.body.append(ov);
  let ab=false;const anims=[];const A=(el,k,o)=>{const a=el.animate(k,o);anims.push(a);return a};const S=async ms=>{await sleep(ms);if(ab)throw 'ab'};
@@ -1854,7 +1799,7 @@ window.ckStressEgg=run})();
 
 <script>
 /* ===== Version, Update-Knopf, Widmung (Web-Kopie) ===== */
-(()=>{const VER='202612152332',PROMPT="Bitte schau nach einem Update für mein Semester-Cockpit (Web-Version, Artifact „Semester-Cockpit“). Meine Version ist 202612152332. Lies https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/version.json. Ist „web“ dort neuer, lade https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/web-app/index.html, ersetze __KB_URL__, __FACE_URL__ und __PROF_URL__ durch die Werte aus dem Datenbank-Dokument config/assets meines Artifacts und schreibe das Ergebnis mit db_write (update, mit ifVersion) als text in files/index.html. Meine Daten (datasets/…) bleiben unverändert. Anleitung: https://github.com/jacobmohr-glitch/Jacobs-Semestercockpit/blob/main/web-app/ANLEITUNG-WEB.md";
+(()=>{const VER='202612152344',PROMPT="Bitte schau nach einem Update für mein Semester-Cockpit (Web-Version, Artifact „Semester-Cockpit“). Meine Version ist 202612152344. Lies https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/version.json. Ist „web“ dort neuer, lade https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/web-app/index.html, ersetze __KB_URL__, __FACE_URL__ und __PROF_URL__ durch die Werte aus dem Datenbank-Dokument config/assets meines Artifacts und schreibe das Ergebnis mit db_write (update, mit ifVersion) als text in files/index.html. Meine Daten (datasets/…) bleiben unverändert. Anleitung: https://github.com/jacobmohr-glitch/Jacobs-Semestercockpit/blob/main/web-app/ANLEITUNG-WEB.md";
 const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(VER);const t=m?`${m[3]}.${m[2]}.${m[1]}, ${m[4]}:${m[5]} Uhr`:VER;
 const st=document.createElement('style');st.textContent=`.ck-ver{text-align:center;color:#636366;font:12px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;padding:28px 0 36px;line-height:2}
 .ck-ver a.up{display:inline-block;margin:4px 0 6px;padding:6px 14px;border-radius:14px;background:rgba(10,132,255,.18);color:#64d2ff;text-decoration:none;font-weight:600}
