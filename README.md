@@ -5,3 +5,10 @@ Updates für das Semester-Cockpit aus dem Starterpaket MC 5. Semester.
 **So bekommst du ein Update:** Die App zeigt oben „⬆ Update“, sobald hier eine neue Version liegt. Klick darauf, dann ist der Auftrag kopiert. Füge ihn bei Claude ein. Claude ersetzt nur die App-Dateien. Deine Daten im Obsidian-Vault und deine Einstellungen bleiben erhalten. Danach schließt du die App mit ⌘Q und öffnest sie neu.
 
 Inhalt: `mac-app/` (index.html, app.js, d3.min.js, shim.js) und `version.json`. Fotos und persönliche Daten liegen nicht in diesem Repo.
+
+## Alte Version ohne Update-Knopf?
+Wer das Cockpit vor dem 15.12.2026 23:50 Uhr eingerichtet hat, schickt seinem Claude einmal diesen Text (am besten in der Claude-Desktop-App am Mac):
+
+> Bitte aktualisiere mein Semester-Cockpit (Mac-App, Artifact „Semester-Cockpit“). Lade die Dateien index.html, app.js, d3.min.js und shim.js aus dem Ordner mac-app von https://github.com/jacobmohr-glitch/Jacobs-Semestercockpit (Branch main, z. B. über https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/mac-app/index.html usw.) und veröffentliche sie mit publish_files als neue Version meines bestehenden Artifacts. Ersetze nur diese 4 Dateien (Modus patch). face.webp, prof.webp und alles andere bleiben, und meine Daten im Obsidian-Vault bleiben unverändert. Findest du das Artifact nicht, such mit list_artifacts nach „Semester-Cockpit“. Danach sag mir, dass ich die App mit ⌘Q schließen und neu öffnen soll.
+
+Danach zeigt die App künftige Updates selbst an.
