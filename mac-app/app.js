@@ -174,10 +174,18 @@ async function refreshAll(){if(busy)return;setBusy(true,btnAll);runLbl(btnAll);c
   catch(e){say('Aktualisieren fehlgeschlagen');toast('err','Aktualisieren fehlgeschlagen',[errText(e)],steps);setBusy(false);flash(btnAll,'err')}
   finally{setBusy(false)}}
 window.ckOpenURL=u=>{if(!/^obsidian:\/\//.test(u))return;sh(`open ${q(u)}`).then(r=>{if(r&&r.code)island&&island('mini',{kind:'warn',text:'Obsidian ließ sich nicht öffnen',ms:3000})}).catch(()=>{})};
-const APP_VER='202612152311';
+const APP_VER='202612152316';
 (()=>{const v=APP_VER;const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(v);const t=m?`${m[3]}.${m[2]}.${m[1]}, ${m[4]}:${m[5]} Uhr`:v;
   const root=document.getElementById('cockpit')||document.querySelector('.ck')||document.body;const f=document.createElement('div');f.className='ck-ver';f.textContent='Semester-Cockpit · installierte Version vom '+t;
-  f.style.cssText='text-align:center;color:#636366;font:12px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;padding:28px 0 36px;letter-spacing:.01em';root.append(f)})();
+  f.style.cssText='text-align:center;color:#636366;font:12px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;padding:28px 0 36px;letter-spacing:.01em;line-height:1.9';
+  const st=document.createElement('style');st.textContent=`.ck-ver .by{display:block;color:#8e8e93}.ck-ver .nm{position:relative;color:#f5f5f7;font-weight:600;cursor:default;border-bottom:1px dotted rgba(255,255,255,.3)}
+.ck-ver .nm::after{content:attr(data-t);position:absolute;left:50%;bottom:calc(100% + 10px);transform:translate(-50%,6px) scale(.9);opacity:0;pointer-events:none;white-space:nowrap;background:#2c2c2e;color:#f5f5f7;border-radius:12px;padding:8px 13px;font:500 13px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.5);transition:opacity .25s,transform .35s cubic-bezier(.2,.9,.3,1.3)}
+.ck-ver .nm.ema::after{font-size:26px;padding:6px 14px;letter-spacing:4px}
+.ck-ver .nm:hover::after{opacity:1;transform:translate(-50%,0) scale(1)}
+.ck-ver .nm.ema:hover::after{animation:ckHeart 1.1s ease-in-out .35s infinite}
+@keyframes ckHeart{0%,100%{transform:translate(-50%,0) scale(1)}15%{transform:translate(-50%,0) scale(1.15)}30%{transform:translate(-50%,0) scale(1)}45%{transform:translate(-50%,0) scale(1.1)}}`;document.head.append(st);
+  const by=document.createElement('span');by.className='by';const nm=(t,c,tip)=>{const e=document.createElement('span');e.className='nm '+c;e.textContent=t;e.dataset.t=tip;return e};
+  by.append('von Jacob für ',nm('Ema','ema','❤️ 🇸🇮'),' und ',nm('Jan','jan','Begründer der MC Arena und Bierballlegende 🍺'));f.append(by);root.append(f)})();
 /* --- Einrichtung zum Durchklicken (erster Start, später ⌘,) --- */
 const ZSTD_WRAP=site=>`#!/usr/bin/python3
 import sys
@@ -237,7 +245,7 @@ window.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key===','){e.
 
 
 /* --- Update-Hinweis: fragt beim Start GitHub nach der neuesten Version --- */
-const CK_VERSION='202612152311';const UPD_URL='https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/version.json';
+const CK_VERSION='202612152316';const UPD_URL='https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/version.json';
 const UPD_PROMPT='Bitte aktualisiere mein Semester-Cockpit (Mac-App, Artifact „Semester-Cockpit“). Lade die Dateien index.html, app.js, d3.min.js und shim.js aus dem Ordner mac-app von https://github.com/jacobmohr-glitch/Jacobs-Semestercockpit (Branch main, z. B. über raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/mac-app/…) und veröffentliche sie mit publish_files als neue Version meines bestehenden Artifacts. Nur diese 4 Dateien ersetzen (Modus patch); face.webp, prof.webp und alles andere bleiben. Meine Daten liegen im Obsidian-Vault und bleiben unverändert. Danach: App mit ⌘Q schließen und neu öffnen.';
 const updDate=v=>{const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(String(v||''));return m?`${m[3]}.${m[2]}.${m[1]}, ${m[4]}:${m[5]} Uhr`:String(v||'')};
 function updCss(){if(document.getElementById('ck-upd-css'))return;const st=document.createElement('style');st.id='ck-upd-css';st.textContent=`
