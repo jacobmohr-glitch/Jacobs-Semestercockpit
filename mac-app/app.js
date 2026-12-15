@@ -231,13 +231,41 @@ window.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key===','){e.
 
 
 /* --- Update-Hinweis: fragt beim Start GitHub nach der neuesten Version --- */
-const CK_VERSION='202612152249';const UPD_URL='https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/version.json';
+const CK_VERSION='202612152253';const UPD_URL='https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/version.json';
 const UPD_PROMPT='Bitte aktualisiere mein Semester-Cockpit (Mac-App, Artifact „Semester-Cockpit“). Lade die Dateien index.html, app.js, d3.min.js und shim.js aus dem Ordner mac-app von https://github.com/jacobmohr-glitch/Jacobs-Semestercockpit (Branch main, z. B. über raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/mac-app/…) und veröffentliche sie mit publish_files als neue Version meines bestehenden Artifacts. Nur diese 4 Dateien ersetzen (Modus patch); face.webp, prof.webp und alles andere bleiben. Meine Daten liegen im Obsidian-Vault und bleiben unverändert. Danach: App mit ⌘Q schließen und neu öffnen.';
+const updDate=v=>{const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(String(v||''));return m?`${m[3]}.${m[2]}.${m[1]}, ${m[4]}:${m[5]} Uhr`:String(v||'')};
+function updCss(){if(document.getElementById('ck-upd-css'))return;const st=document.createElement('style');st.id='ck-upd-css';st.textContent=`
+button.ck-upd{display:inline-flex!important;align-items:center;gap:7px;margin-left:6px;border:0!important;border-radius:16px!important;padding:6px 12px 6px 10px!important;background:rgba(10,132,255,.18)!important;color:#64d2ff!important;box-shadow:none!important;font:600 12.5px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;cursor:pointer;-webkit-app-region:no-drag;transition:background .2s,transform .15s;animation:ckUpdIn .5s cubic-bezier(.2,.9,.3,1.2)}
+button.ck-upd:hover{background:rgba(10,132,255,.3)!important}.ck-upd:active{transform:scale(.95)}
+.ck-upd i{width:7px;height:7px;border-radius:50%;background:#0a84ff;box-shadow:0 0 0 0 rgba(10,132,255,.6);animation:ckUpdP 2s infinite}
+@keyframes ckUpdP{0%{box-shadow:0 0 0 0 rgba(10,132,255,.55)}70%{box-shadow:0 0 0 7px rgba(10,132,255,0)}100%{box-shadow:0 0 0 0 rgba(10,132,255,0)}}
+@keyframes ckUpdIn{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+.ck-updsh{width:min(520px,100%);padding:28px 28px 24px!important;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:#f5f5f7}
+.ck-updsh .ic{width:54px;height:54px;border-radius:14px;background:linear-gradient(#0a84ff,#0060df);display:grid;place-items:center;font-size:26px;margin-bottom:14px}
+.ck-updsh h3{font-size:22px;font-weight:700;letter-spacing:-.02em;margin:0 0 4px}
+.ck-updsh .sub{color:#8e8e93;font-size:13px;margin:0 0 18px}
+.ck-updsh .new{background:rgba(120,120,128,.14);border-radius:14px;padding:12px 16px;margin-bottom:16px}
+.ck-updsh .new b{display:block;font-size:12px;color:#8e8e93;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.ck-updsh .new li{font-size:14px;line-height:1.45;margin:3px 0 3px 18px}
+.ck-updsh ol{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:8px}
+.ck-updsh ol li{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:center;font-size:14px;line-height:1.4}
+.ck-updsh ol li span{width:28px;height:28px;border-radius:50%;background:rgba(120,120,128,.24);display:grid;place-items:center;font-weight:600;font-size:13px}
+.ck-updsh ol li small{display:block;color:#8e8e93;font-size:12.5px}
+.ck-updsh .row{margin-top:4px;display:flex;gap:10px;justify-content:flex-end;align-items:center}
+.ck-updsh .row p{flex:1;margin:0;color:#8e8e93;font-size:12px}
+.ck-updsh .b1,.ck-updsh .b2{border:0;border-radius:11px;padding:9px 16px;font:600 14px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;cursor:pointer;transition:transform .15s,background .2s}
+.ck-updsh .b1{background:#0a84ff;color:#fff}.ck-updsh .b1.ok{background:#30d158}.ck-updsh .b2{background:rgba(120,120,128,.24);color:#f5f5f7}
+.ck-updsh .b1:active,.ck-updsh .b2:active{transform:scale(.96)}`;document.head.append(st)}
+function updSheet(j){const U=window.ckUI;const el=(t,c,p,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;if(p)p.append(e);return e};
+  const sh=el('div','ck-sheet ck-updsh');sh.setAttribute('role','dialog');el('div','ic',sh,'⬆');el('h3',null,sh,'Neue Version verfügbar');el('p','sub',sh,`Neu: ${updDate(j.version)} · deine Version: ${updDate(CK_VERSION)}`);
+  const notes=Array.isArray(j.notes)?j.notes:(j.notes?String(j.notes).split(/\s*;\s*/):[]);if(notes.length){const n=el('div','new',sh);el('b',null,n,'Was ist neu');const ul=el('ul',null,n);notes.slice(0,8).forEach(t=>el('li',null,ul,t))}
+  const ol=el('ol',null,sh);[['Auftrag kopieren','mit dem blauen Knopf unten'],['Bei Claude einfügen','in einem neuen Chat, Claude spielt das Update selbst ein'],['App neu starten','mit ⌘Q schließen und wieder öffnen']].forEach(([a,b],i)=>{const li=el('li',null,ol);el('span',null,li,String(i+1));const d=el('div',null,li,a);el('small',null,d,b)});
+  const row=el('div','row',sh);el('p',null,row,'Deine Daten im Vault bleiben, wie sie sind.');const b2=el('button','b2',row,'Später');b2.type='button';const b1=el('button','b1',row,'Auftrag kopieren');b1.type='button';
+  b2.onclick=()=>U?U.closeOv():ov.remove();b1.onclick=async()=>{try{await navigator.clipboard.writeText(UPD_PROMPT);b1.textContent='✓ Kopiert';b1.classList.add('ok')}catch(e){b1.textContent='Kopieren ging nicht'}};
+  let ov=null;if(U&&U.openOv)U.openOv(sh);else{ov=el('div','ck-ov in',document.body);ov.append(sh)}}
 async function checkUpdate(){try{const r=await sh(`curl -fsSL -m 8 ${q(UPD_URL)}`,12000);if(r.code||!r.stdout)return;const j=JSON.parse(r.stdout);if(!j.version||String(j.version)<=CK_VERSION)return;
-  if(document.querySelector('.ck-upd'))return;const b=document.createElement('button');b.className='ck-upd';b.type='button';b.textContent='⬆ Update';b.title='Neue Version: '+(j.notes||j.version);
-  b.style.cssText='margin-left:6px;border:0;border-radius:14px;padding:5px 11px;background:#0a84ff;color:#fff;font:600 12px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;cursor:pointer;-webkit-app-region:no-drag';
-  b.onclick=async()=>{try{await navigator.clipboard.writeText(UPD_PROMPT)}catch(e){}island('mini',{kind:'ok',text:'Auftrag kopiert: bei Claude einfügen, dann ⌘Q und neu öffnen',ms:6000})};
-  btnAll.after(b);island('mini',{kind:'ok',text:'Update verfügbar'+(j.notes?': '+String(j.notes).slice(0,80):''),ms:6000})}catch(e){}}
+  if(document.querySelector('.ck-upd'))return;updCss();const b=document.createElement('button');b.className='ck-upd';b.type='button';b.append(document.createElement('i'),'Update verfügbar');b.title='Neue Version vom '+updDate(j.version);
+  b.onclick=()=>updSheet(j);btnAll.after(b);island('mini',{kind:'ok',text:'Neue Version verfügbar · oben auf „Update“ klicken',ms:5000})}catch(e){}}
 btn.hidden=false;btnAll.hidden=false;btn.onclick=()=>refresh();btnAll.onclick=()=>refreshAll();
 const st=await desktop.permissions.state('full-access').catch(()=>'unavailable');
 if(!localStorage.getItem('ck-setup'))setTimeout(wizard,400);else if(st==='granted')refresh(true).then(()=>{const n=(prevF||[]).filter(r=>/offen/.test(r.status||'')).length;if(n)setTimeout(()=>island('mini',{kind:'warn',text:n+(n===1?' Fehler':' Fehler')+' fällig · Fehlerliste wiederholen',ms:5000}),600)});else say('Einmal auf „↻ Vault“ klicken und den Zugriff auf deinen Vault erlauben.');
