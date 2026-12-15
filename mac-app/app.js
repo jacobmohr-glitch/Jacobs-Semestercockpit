@@ -137,13 +137,15 @@ async function withMirror(run){const T=CACHE+'/home',M=T+'/mnt/Charite',orig=new
 async function loadKB(){try{if(ABS_VAULT)await sh(`cd ${q(ABS_VAULT)} && python3 .obsidian/claude_wissen_export.py`,30000);const t=await fs.readFile(VAULT+'/Cockpit/wissen.json','utf8');if(window.ckSetKB)window.ckSetKB(JSON.parse(t))}catch(e){}}
 async function readAll(){await ensureHome();const d=await exportVault();await loadKB();let k=null,kerr='';try{k=await ankiHeute()}catch(e){kerr=e.message}
   const sets={v:d.v,f:d.f,h:d.h,q:d.q,l:parse(SNAP.l),s:parse(SNAP.s)};if(k)sets.k=k;const diff=changes(d.v,d.f,k,d.q);ckSetData(sets);prevV=d.v;prevF=d.f;prevQ=d.q;if(k)prevK=k;return {d,k,kerr,diff}}
-const errText=e=>{const m=String(e&&e.message||e);return m.startsWith('EPERM')||/permission/i.test(m)?'Kein Zugriff auf den Vault. Klicke auf „↻ Vault“ und erlaube den Zugriff, wenn macOS fragt.':m.startsWith('ENOENT')?'Vault-Ordner nicht gefunden. Ist iCloud Drive auf diesem Mac aktiv und der Obsidian-Ordner geladen?':'Unerwarteter Fehler: '+m};
-async function refresh(silent){if(busy)return;setBusy(true,btn,silent);if(!silent)runLbl(btn);say('Lese deinen Vault …');const t0=performance.now();
+const isHid=e=>/ENOTSUP|window is hidden|while the app's window/i.test(String(e&&e.message||e));
+const errText=e=>{const m=String(e&&e.message||e);if(isHid(e))return 'Die App lief im Hintergrund, deshalb konnte macOS nicht nach dem Zugriff fragen. Fenster öffnen und auf „↻ Vault“ klicken.';return m.startsWith('EPERM')||/permission/i.test(m)?'Kein Zugriff auf den Vault. Klicke auf „↻ Vault“ und erlaube den Zugriff, wenn macOS fragt.':m.startsWith('ENOENT')?'Vault-Ordner nicht gefunden. Ist iCloud Drive auf diesem Mac aktiv und der Obsidian-Ordner geladen?':'Unerwarteter Fehler: '+m};
+let pendVis=false;const visible=()=>document.visibilityState==='visible';
+async function refresh(silent){if(busy)return;if(silent&&!visible()){pendVis=true;return}setBusy(true,btn,silent);if(!silent)runLbl(btn);say('Lese deinen Vault …');const t0=performance.now();
   try{const {d,k,kerr,diff}=await readAll();last=Date.now();const sec=((performance.now()-t0)/1000).toLocaleString('de-DE',{maximumFractionDigits:1});
     say(`✓ Aktualisiert um ${hhmm()} · ${d.v.length} Veranstaltungen in ${sec} s`);bar.classList.add('fresh');
     if(!silent){const st=[[true,`Vault gelesen: ${d.v.length} Veranstaltungen, ${d.q.length} Querschnitt-Erkrankungen, ${d.f.length} Einträge in der Fehlerliste`],[true,'Cockpit-Dateien im Vault gespeichert (Cockpit/*.csv)'],[k?true:null,k?`Heute in Anki: ${d3.sum(k,r=>+r.karten)} Karten`:'Heute in Anki: '+(kerr||'keine Anki-Sammlung gefunden')]];
       toast('ok','Vault aktualisiert',diff,st);setBusy(false);flash(btn,'ok')}}
-  catch(e){say('Aktualisieren fehlgeschlagen');bar.classList.remove('fresh');toast('err','Vault nicht aktualisiert',[errText(e)]);setBusy(false);flash(btn,'err')}
+  catch(e){if(silent&&isHid(e)){pendVis=true;say('Wartet, bis das Fenster offen ist …');setBusy(false);return}say('Aktualisieren fehlgeschlagen');bar.classList.remove('fresh');toast('err','Vault nicht aktualisiert',[errText(e)]);setBusy(false);flash(btn,'err')}
   finally{setBusy(false)}}
 /* --- Alles: Anki-Sync (iPad) + Live-Export + Anki-Abgleich-Skript + Vault --- */
 async function ankiConnect(action,params,t=20000){const f=CACHE+'/req.json';await fs.writeFile(f,JSON.stringify({action,version:6,params:params||{}}),'utf8');
@@ -231,7 +233,7 @@ window.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key===','){e.
 
 
 /* --- Update-Hinweis: fragt beim Start GitHub nach der neuesten Version --- */
-const CK_VERSION='202612152253';const UPD_URL='https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/version.json';
+const CK_VERSION='202612152309';const UPD_URL='https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/version.json';
 const UPD_PROMPT='Bitte aktualisiere mein Semester-Cockpit (Mac-App, Artifact „Semester-Cockpit“). Lade die Dateien index.html, app.js, d3.min.js und shim.js aus dem Ordner mac-app von https://github.com/jacobmohr-glitch/Jacobs-Semestercockpit (Branch main, z. B. über raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/mac-app/…) und veröffentliche sie mit publish_files als neue Version meines bestehenden Artifacts. Nur diese 4 Dateien ersetzen (Modus patch); face.webp, prof.webp und alles andere bleiben. Meine Daten liegen im Obsidian-Vault und bleiben unverändert. Danach: App mit ⌘Q schließen und neu öffnen.';
 const updDate=v=>{const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(String(v||''));return m?`${m[3]}.${m[2]}.${m[1]}, ${m[4]}:${m[5]} Uhr`:String(v||'')};
 function updCss(){if(document.getElementById('ck-upd-css'))return;const st=document.createElement('style');st.id='ck-upd-css';st.textContent=`
@@ -263,13 +265,13 @@ function updSheet(j){const U=window.ckUI;const el=(t,c,p,x)=>{const e=document.c
   const row=el('div','row',sh);el('p',null,row,'Deine Daten im Vault bleiben, wie sie sind.');const b2=el('button','b2',row,'Später');b2.type='button';const b1=el('button','b1',row,'Auftrag kopieren');b1.type='button';
   b2.onclick=()=>U?U.closeOv():ov.remove();b1.onclick=async()=>{try{await navigator.clipboard.writeText(UPD_PROMPT);b1.textContent='✓ Kopiert';b1.classList.add('ok')}catch(e){b1.textContent='Kopieren ging nicht'}};
   let ov=null;if(U&&U.openOv)U.openOv(sh);else{ov=el('div','ck-ov in',document.body);ov.append(sh)}}
-async function checkUpdate(){try{const r=await sh(`curl -fsSL -m 8 ${q(UPD_URL)}`,12000);if(r.code||!r.stdout)return;const j=JSON.parse(r.stdout);if(!j.version||String(j.version)<=CK_VERSION)return;
+async function checkUpdate(){if(document.visibilityState!=='visible'){const f=()=>{if(document.visibilityState==='visible'){document.removeEventListener('visibilitychange',f);checkUpdate()}};document.addEventListener('visibilitychange',f);return}try{const r=await sh(`curl -fsSL -m 8 ${q(UPD_URL)}`,12000);if(r.code||!r.stdout)return;const j=JSON.parse(r.stdout);if(!j.version||String(j.version)<=CK_VERSION)return;
   if(document.querySelector('.ck-upd'))return;updCss();const b=document.createElement('button');b.className='ck-upd';b.type='button';b.append(document.createElement('i'),'Update verfügbar');b.title='Neue Version vom '+updDate(j.version);
   b.onclick=()=>updSheet(j);btnAll.after(b);island('mini',{kind:'ok',text:'Neue Version verfügbar · oben auf „Update“ klicken',ms:5000})}catch(e){}}
 btn.hidden=false;btnAll.hidden=false;btn.onclick=()=>refresh();btnAll.onclick=()=>refreshAll();
 const st=await desktop.permissions.state('full-access').catch(()=>'unavailable');
 if(!localStorage.getItem('ck-setup'))setTimeout(wizard,400);else if(st==='granted')refresh(true).then(()=>{const n=(prevF||[]).filter(r=>/offen/.test(r.status||'')).length;if(n)setTimeout(()=>island('mini',{kind:'warn',text:n+(n===1?' Fehler':' Fehler')+' fällig · Fehlerliste wiederholen',ms:5000}),600)});else say('Einmal auf „↻ Vault“ klicken und den Zugriff auf deinen Vault erlauben.');
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&last&&Date.now()-last>10*60e3)refresh(true)});
+const onVis=()=>{if(!visible())return;if(pendVis){pendVis=false;setTimeout(()=>refresh(true),400)}else if(last&&Date.now()-last>10*60e3)refresh(true)};document.addEventListener('visibilitychange',onVis);window.addEventListener('focus',onVis);
 window.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='r'){e.preventDefault();e.shiftKey?refreshAll():refresh()}});
 if(st==='granted')setTimeout(checkUpdate,3000);
 /* --- Backend für Veranstaltungs-Karte: Vorbereitung und Abfrage --- */
