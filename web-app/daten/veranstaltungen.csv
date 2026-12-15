@@ -1,0 +1,121 @@
+id,modul,woche,semesterwoche,titel,rang,relevanz,status,erklaert,fehler,anki_gelernt,anki_trefferquote,tellme_geklickt,tellme_sicher,altfragen_sicher,termin,notiz,schnitt_gesamt,schnitt_s23
+M17-Epi-V1,M17,Epilog,4,Vorlesung Epilog: Seltene Erkrankungen,109,⚪,offen,0,0,,,,,,2026-11-04 11:30,M17-Epi-V1 Seltene Erkrankungen,0.57,0.30
+M17-Epi-V2,M17,Epilog,4,Vorlesung Epilog: Labordiagnostik von systemischen Erkrankungen,34,🟡,offen,0,0,,,,,,2026-11-04 13:15,M17-Epi-V2 Labordiagnostik von systemischen Erkrankungen,1.44,0.90
+M17-Epi-V3,M17,Epilog,4,Vorlesung Epilog: Der systemische Lupus erythematodes als Systemerkrankung,7,🔴,offen,0,0,,,,,,2026-11-04 15:00,M17-Epi-V3 Der systemische Lupus erythematodes als Systemerkrankung,1.47,2.00
+M17-Pro-V1,M17,Prolog,1,Vorlesung Prolog: Was ist eine Systemische Störung?,118,⚪,offen,0,0,,,,,,2026-10-12 08:15,M17-Pro-V1 Was ist eine Systemische Störung,0.11,0.30
+M17-Pro-V2,M17,Prolog,1,Vorlesung Prolog: Stoffwechseldefekte als Ursache von Krankheit,24,🔴,offen,0,0,,,,,,2026-10-12 10:15,M17-Pro-V2 Stoffwechseldefekte als Ursache von Krankheit,1.33,1.40
+M17-Pro-V3,M17,Prolog,1,Vorlesung Prolog: Störungen des Immunsystems,94,⚪,offen,0,0,,,,,,2026-10-13 08:15,M17-Pro-V3 Störungen des Immunsystems,0.65,0.80
+M17-Pro-V4,M17,Prolog,1,Vorlesung Prolog: Molekulare und zelluläre Mechanismen der Zell- und Organschädigung bei Systemerkrankungen,31,🟡,offen,0,0,,,,,,2026-10-13 10:00,M17-Pro-V4 Molekulare und zelluläre Mechanismen der Zell- und…,1.08,1.30
+M17-Pro-V5,M17,Prolog,1,"Vorlesung Prolog: Angewandte Humangenetik: Indikationen, Verfahrensweisen und Aussagemöglichkeiten der genetischen Diagnostik",42,🟡,offen,0,0,,,,,,2026-10-13 12:00,"M17-Pro-V5 Angewandte Humangenetik – Indikationen, Verfahrensweisen…",1.02,1.00
+M17-W1-P1,M17,Woche 1,2,Praktikum: Labordiagnostik der Hämostase,5,🔴,offen,0,0,,,,,,2026-10-19 10:00,M17-W1-P1 Labordiagnostik der Hämostase,1.84,2.00
+M17-W1-P2,M17,Woche 1,1,Praktikum: Das Knochenmark und seine pathologischen Veränderungen,6,🔴,offen,0,0,,,,,,2026-10-16 08:00,M17-W1-P2 Das Knochenmark und seine pathologischen Veränderungen,1.81,2.00
+M17-W1-S1,M17,Woche 1,2,Seminar 1: Grundlagen genetischer Erkrankungen am Beispiel der hämolytischen Anämien,40,🟡,offen,0,0,,,,,,2026-10-19 08:00,M17-W1-S1 Grundlagen genetischer Erkrankungen am Beispiel der…,1.02,1.10
+M17-W1-U,M17,Woche 1,2,UaK 2:1: Patient*in mit Erkrankung des Blutes,102,⚪,offen,0,0,,,,,,2026-10-20 09:45,M17-W1-U Patientin mit Erkrankung des Blutes,0.68,0.50
+M17-W1-V1,M17,Woche 1,1,Vorlesung: Hämophile Gerinnungsstörungen,18,🔴,offen,0,0,,,,,,2026-10-14 10:00,M17-W1-V1 Hämophile Gerinnungsstörungen,1.44,1.50
+M17-W1-V2,M17,Woche 1,1,Vorlesung: Thrombophile Gerinnungsstörungen,46,🟡,offen,0,0,,,,,,2026-10-14 12:00,M17-W1-V2 Thrombophile Gerinnungsstörungen,0.99,1.00
+M17-W1-V3,M17,Woche 1,1,Vorlesung: Patient*in mit Hämochromatose,41,🟡,offen,0,0,,,,,,2026-10-14 08:15,M17-W1-V3 Patientin mit Hämochromatose,1.10,1.00
+M17-W2-P1,M17,Woche 2,2,Praktikum: Molekulargenetische Diagnostik monogen bedingter Krankheiten,51,🟡,offen,0,0,,,,,,2026-10-22 16:15,M17-W2-P1 Molekulargenetische Diagnostik monogen bedingter Krankheiten,0.99,0.90
+M17-W2-P2,M17,Woche 2,3,Praktikum: Labordiagnostik von Stoffwechselerkrankungen am Beispiel der glykierten Hämoglobine,59,🟡,offen,0,0,,,,,,2026-10-26 13:00,M17-W2-P2 Labordiagnostik von Stoffwechselerkrankungen am Beispiel…,0.93,0.90
+M17-W2-S2,M17,Woche 2,2,Seminar 2: Genetische und biochemische Grundlagen des Typ1 und Typ 2 Diabetes mellitus,23,🔴,offen,0,0,,,,,,2026-10-21 11:30,M17-W2-S2 Genetische und biochemische Grundlagen des Typ1 und Typ 2…,1.30,1.50
+M17-W2-S3,M17,Woche 2,2,"Seminar 3: Klinik, Diagnostik und Therapie des Typ 1 und Typ 2 Diabetes mellitus",29,🔴,offen,0,0,,,,,,2026-10-23 16:15,"M17-W2-S3 Klinik, Diagnostik und Therapie des Typ 1 und Typ 2…",1.10,1.30
+M17-W2-S4,M17,Woche 2,3,Seminar 4: Medikamentöse Diabetes-Behandlung,103,⚪,offen,0,0,,,,,,2026-10-26 09:45,M17-W2-S4 Medikamentöse Diabetes-Behandlung,0.68,0.50
+M17-W2-U,M17,Woche 2,2,UaK 2:1: Patient*in mit Diabetes mellitus,112,⚪,offen,0,0,,,,,,2026-10-23 10:00,M17-W2-U Patientin mit Diabetes mellitus,0.51,0.30
+M17-W2-V1,M17,Woche 2,2,Patientenvorstellung: Patient*in mit Diabetes mellitus,119,⚪,offen,0,0,,,,,,2026-10-21 14:00,M17-W2-V1 Patientin mit Diabetes mellitus,0.25,0.00
+M17-W3-P1,M17,Woche 3,3,Praktikum: Molekulargenetische Diagnostik polygen bedingter Krankheiten am Beispiel des HLA-Systems,91,⚪,offen,0,0,,,,,,2026-10-27 08:00,M17-W3-P1 Molekulargenetische Diagnostik polygen bedingter…,0.79,0.70
+M17-W3-P2,M17,Woche 3,3,Praktikum: Labordiagnostik von Autoimmunerkrankungen,54,🟡,offen,0,0,,,,,,2026-10-27 11:30,M17-W3-P2 Labordiagnostik von Autoimmunerkrankungen,0.96,0.90
+M17-W3-P3,M17,Woche 3,3,Praktikum: Generalisierte Immundefekte,30,🔴,offen,0,0,,,,,,2026-10-27 16:15,M17-W3-P3 Generalisierte Immundefekte,1.19,1.20
+M17-W3-S5,M17,Woche 3,3,"Seminar 5: Genese, Verlauf und Pathologie von Autoimmunerkrankungen",4,🔴,offen,0,0,,,,,,2026-10-29 11:15,"M17-W3-S5 Genese, Verlauf und Pathologie von Autoimmunerkrankungen",1.78,2.20
+M17-W3-S6,M17,Woche 3,3,Seminar 6: Metabolische Ursachen systemischer Inflammation,35,🟡,offen,0,0,,,,,,2026-10-29 08:45,M17-W3-S6 Metabolische Ursachen systemischer Inflammation,1.53,0.80
+M17-W3-U,M17,Woche 3,3,UaK 2:1: Patient*in mit immun-vermittelter Erkrankung,1,🔴,offen,0,0,,,,,,2026-10-30 10:00,M17-W3-U Patientin mit immun-vermittelter Erkrankung,4.08,4.60
+M17-W3-V1,M17,Woche 3,3,Vorlesung: Vaskulitiden,14,🔴,offen,0,0,,,,,,2026-10-28 14:00,M17-W3-V1 Vaskulitiden,1.53,1.50
+M17-W3-V2,M17,Woche 3,3,Patientenvorstellung : Patient*in mit rheumatoider Arthritis,89,⚪,offen,0,0,,,,,,2026-10-28 12:15,M17-W3-V2 Patientin mit rheumatoider Arthritis,0.91,0.60
+M18-Epi-V1,M18,Epilog,7,Vorlesung Epilog: Emerging Pathogens,66,🟡,offen,0,0,,,,,,2026-11-27 08:15,M18-Epi-V1 Emerging Pathogens,0.85,0.90
+M18-Epi-V2,M18,Epilog,7,Vorlesung Epilog: Kalkulierte antiinfektive Therapie im Krankenhaus und beim Hausarzt,32,🟡,offen,0,0,,,,,,2026-11-27 10:15,M18-Epi-V2 Kalkulierte antiinfektive Therapie im Krankenhaus und beim…,1.08,1.30
+M18-Epi-V3,M18,Epilog,7,Vorlesung Epilog: Interventionsstrategien bei epidemisch auftretenden Erkrankungen,22,🔴,offen,0,0,,,,,,2026-11-27 12:15,M18-Epi-V3 Interventionsstrategien bei epidemisch auftretenden…,1.25,1.60
+M18-Pro-V1,M18,Prolog,4,Vorlesung Prolog: Akute Meningitis - Einführung in das Modul 'Infektion als Krankheitsmodell',20,🔴,offen,0,0,,,,,,2026-11-05 08:15,M18-Pro-V1 Akute Meningitis - Einführung in das Modul 'Infektion als…,1.39,1.50
+M18-Pro-V2,M18,Prolog,4,"Vorlesung Prolog: Antiinfektiva zur Behandlung von Infektionen durch Bakterien, Pilze und Viren",25,🔴,offen,0,0,,,,,,2026-11-05 10:00,M18-Pro-V2 Antiinfektiva zur Behandlung von Infektionen durch…,1.50,1.00
+M18-Pro-V3,M18,Prolog,4,Vorlesung Prolog: Systematik der zellulären Krankheitserreger,69,🟡,offen,0,0,,,,,,2026-11-05 12:15,M18-Pro-V3 Systematik der zellulären Krankheitserreger,0.93,0.80
+M18-Pro-V4,M18,Prolog,4,Vorlesung Prolog: Systematik viraler Krankheitserreger,65,🟡,offen,0,0,,,,,,2026-11-05 14:00,M18-Pro-V4 Systematik viraler Krankheitserreger,0.85,0.90
+M18-W1-P1,M18,Woche 1,5,Praktikum: Diagnostik von Pilz- und parasitären Erkrankungen,81,⚪,offen,0,0,,,,,,2026-11-12 10:00,M18-W1-P1 Diagnostik von Pilz- und parasitären Erkrankungen,0.82,0.80
+M18-W1-P2,M18,Woche 1,5,Praktikum: Resistogramme,75,🟡,offen,0,0,,,,,,2026-11-11 16:30,M18-W1-P2 Resistogramme,0.88,0.80
+M18-W1-S1,M18,Woche 1,5,Seminar 1: Pathogenesemechanismen von viralen Infektionen,80,⚪,offen,0,0,,,,,,2026-11-10 10:45,M18-W1-S1 Pathogenesemechanismen von viralen Infektionen,0.93,0.70
+M18-W1-S2,M18,Woche 1,4,Seminar 2: Pathogenesemechanismen von bakteriellen Erkrankungen,8,🔴,offen,0,0,,,,,,2026-11-06 12:30,M18-W1-S2 Pathogenesemechanismen von bakteriellen Erkrankungen,1.44,2.00
+M18-W1-S3,M18,Woche 1,5,Seminar 3: Pharmakologie ausgewählter Antiinfektiva am Beispiel der Differenzialtherapie der ambulant erworbenen Pneumonie,98,⚪,offen,0,0,,,,,,2026-11-10 16:15,M18-W1-S3 Pharmakologie ausgewählter Antiinfektiva am Beispiel der…,0.68,0.70
+M18-W1-U,M18,Woche 1,5,UaK 2:1: Patient*in mit akuter Infektion,9,🔴,offen,0,0,,,,,,2026-11-09 10:00,M18-W1-U Patientin mit akuter Infektion,1.59,1.70
+M18-W1-V1,M18,Woche 1,5,Vorlesung: Parasitäre Erkrankungen,2,🔴,offen,0,0,,,,,,2026-11-10 08:15,M18-W1-V1 Parasitäre Erkrankungen,2.15,2.30
+M18-W1-V2,M18,Woche 1,4,Patientenvorstellung: Patient*in mit Pneumonie,26,🔴,offen,0,0,,,,,,2026-11-06 08:15,M18-W1-V2 Patientin mit Pneumonie,1.27,1.20
+M18-W2-P1,M18,Woche 2,6,Praktikum: Virusdiagnostik,83,⚪,offen,0,0,,,,,,2026-11-19 14:45,M18-W2-P1 Virusdiagnostik,0.88,0.70
+M18-W2-S4,M18,Woche 2,6,Seminar 4: Ursachen und Konsequenzen inadäquater Immunreaktionen gegen infektiöse Erreger,15,🔴,offen,0,0,,,,,,2026-11-16 09:45,M18-W2-S4 Ursachen und Konsequenzen inadäquater Immunreaktionen gegen…,1.53,1.50
+M18-W2-S5,M18,Woche 2,6,Seminar 5: HIV/AIDS als Modell für Abwehrschwäche,70,🟡,offen,0,0,,,,,,2026-11-17 14:30,M18-W2-S5 HIV-AIDS als Modell für Abwehrschwäche,1.02,0.70
+M18-W2-U,M18,Woche 2,6,UaK 2:1: Patient*in mit chronischer Infektion,33,🟡,offen,0,0,,,,,,2026-11-19 10:00,M18-W2-U Patientin mit chronischer Infektion,1.08,1.30
+M18-W2-V1,M18,Woche 2,5,Vorlesung: Grundzüge der Infektionsdiagnostik,72,🟡,offen,0,0,,,,,,2026-11-13 10:00,M18-W2-V1 Grundzüge der Infektionsdiagnostik,0.91,0.80
+M18-W2-V2,M18,Woche 2,5,Patientenvorstellung: Patient*in mit Hepatitis,43,🟡,offen,0,0,,,,,,2026-11-13 08:15,M18-W2-V2 Patientin mit Hepatitis,1.02,1.00
+M18-W3-P1,M18,Woche 3,6,Praktikum: Hygienisches Arbeiten - ZVK & Blasenkatheter,27,🔴,offen,0,0,,,,,,2026-11-20 14:00,M18-W3-P1 Hygienisches Arbeiten - ZVK & Blasenkatheter,1.36,1.10
+M18-W3-P2,M18,Woche 3,7,Praktikum: Rationale Anwendung von Antibiotika in der Medizin,67,🟡,offen,0,0,,,,,,2026-11-25 11:45,M18-W3-P2 Rationale Anwendung von Antibiotika in der Medizin,0.74,1.00
+M18-W3-S6,M18,Woche 3,7,Seminar 6: Entstehung und Verbreitung Antibiotika- und Virostatika-resistenter Pathogene,79,⚪,offen,0,0,,,,,,2026-11-24 09:00,M18-W3-S6 Entstehung und Verbreitung Antibiotika- und…,0.74,0.90
+M18-W3-U,M18,Woche 3,7,UaK 2:1: Patient*in mit nosokomialer Infektion,104,⚪,offen,0,0,,,,,,2026-11-23 13:00,M18-W3-U Patientin mit nosokomialer Infektion,0.65,0.50
+M18-W3-V1,M18,Woche 3,6,Vorlesung: Epidemiologie & Pathomechanismen nosokomialer Infektionen,86,⚪,offen,0,0,,,,,,2026-11-20 08:15,M18-W3-V1 Epidemiologie & Pathomechanismen nosokomialer Infektionen,0.74,0.80
+M18-W3-V2,M18,Woche 3,6,Patientenvorstellung: ubi pus - ibi evacua ! Die Infektion an einer Endoprothese,71,🟡,offen,0,0,,,,,,2026-11-20 10:00,M18-W3-V2 ubi pus - ibi evacua ! Die Infektion an einer Endoprothese,0.71,1.00
+M18-W3-V3,M18,Woche 3,6,Vorlesung: Prävention von nosokomialen Infektionen,100,⚪,offen,0,0,,,,,,2026-11-20 12:00,M18-W3-V3 Prävention von nosokomialen Infektionen,0.74,0.50
+M19-Epi-V1,M19,Epilog,11,"Vorlesung Epilog: Grundlage der Epidemiologie, des Screenings und der Prävention von Tumorerkrankungen",17,🔴,offen,0,0,,,,,,2027-01-06 13:15,"M19-Epi-V1 Grundlage der Epidemiologie, des Screenings und der…",1.39,1.60
+M19-Epi-V2,M19,Epilog,11,Vorlesung Epilog: Mechanismen der Tumorentstehung durch Infektion,56,🟡,offen,0,0,,,,,,2027-01-06 12:15,M19-Epi-V2 Mechanismen der Tumorentstehung durch Infektion,0.85,1.00
+M19-Epi-V3,M19,Epilog,11,Vorlesung Epilog: „Krankheitsverarbeitung“ – psychoonkologische und palliativmedizinische Behandlungsaspekte bei malignen Erkrankungen,38,🟡,offen,0,0,,,,,,2027-01-06 15:00,M19-Epi-V3 „Krankheitsverarbeitung“ – psychoonkologische und…,1.19,1.00
+M19-Pro-V1,M19,Prolog,8,Vorlesung Prolog: Molekulare Mechanismen der Tumorentstehung,44,🟡,offen,0,0,,,,,,2026-11-30 08:00,M19-Pro-V1 Molekulare Mechanismen der Tumorentstehung,1.02,1.00
+M19-Pro-V2,M19,Prolog,8,Vorlesung Prolog: Genetische Grundlagen der Tumorentstehung,16,🔴,offen,0,0,,,,,,2026-11-30 09:45,M19-Pro-V2 Genetische Grundlagen der Tumorentstehung,1.39,1.60
+M19-Pro-V3,M19,Prolog,8,Vorlesung Prolog: Tumor - Stroma - Metastasierung,11,🔴,offen,0,0,,,,,,2026-11-30 10:45,M19-Pro-V3 Tumor - Stroma - Metastasierung,1.44,1.70
+M19-Pro-V4,M19,Prolog,8,Vorlesung Prolog: Vom normalen zum neoplastischen Gewebe,37,🟡,offen,0,0,,,,,,2026-11-30 12:30,M19-Pro-V4 Vom normalen zum neoplastischen Gewebe,1.19,1.00
+M19-Pro-V5,M19,Prolog,8,Vorlesung Prolog: Einführung in die Kernphysik,48,🟡,offen,0,0,,,,,,2026-12-01 08:15,M19-Pro-V5 Einführung in die Kernphysik,0.93,1.00
+M19-Pro-V6,M19,Prolog,8,Vorlesung Prolog: Grundlagen der nuklearmedizinischen Diagnostik und Therapie,68,🟡,offen,0,0,,,,,,2026-12-01 09:15,M19-Pro-V6 Grundlagen der nuklearmedizinischen Diagnostik und Therapie,0.74,1.00
+M19-Pro-V7,M19,Prolog,8,Vorlesung Prolog: Grundzüge der radioonkologischen Therapie,60,🟡,offen,0,0,,,,,,2026-11-30 14:15,M19-Pro-V7 Grundzüge der radioonkologischen Therapie,0.71,1.10
+M19-Pro-V8,M19,Prolog,8,Vorlesung Prolog: Einführung in die Pharmakologie von Tumorerkrankungen,45,🟡,offen,0,0,,,,,,2026-12-01 10:15,M19-Pro-V8 Einführung in die Pharmakologie von Tumorerkrankungen,1.22,0.80
+M19-W1-P1,M19,Woche 1,8,Praktikum: Der morphologische Wandel vom Normalgewebe zum Karzinom,50,🟡,offen,0,0,,,,,,2026-12-04 11:15,M19-W1-P1 Der morphologische Wandel vom Normalgewebe zum Karzinom,0.91,1.00
+M19-W1-P2,M19,Woche 1,11,Praktikum: Tumormikrozirkulation und vaskuläre Adaptation,74,🟡,offen,0,0,,,,,,2027-01-05 09:45,M19-W1-P2 Tumormikrozirkulation und vaskuläre Adaptation,0.79,0.90
+M19-W1-S1,M19,Woche 1,9,Seminar 1: Bildgebende und endoskopische Diagnostik bei neoplastischen Erkrankungen,58,🟡,offen,0,0,,,,,,2026-12-08 14:30,M19-W1-S1 Bildgebende und endoskopische Diagnostik bei neoplastischen…,1.05,0.80
+M19-W1-S2,M19,Woche 1,9,Seminar 2: Molekulare Mechanismen der Tumorentstehung,13,🔴,offen,0,0,,,,,,2026-12-07 09:00,M19-W1-S2 Molekulare Mechanismen der Tumorentstehung,1.25,1.80
+M19-W1-U,M19,Woche 1,9,UaK 2:1: Patient*in mit lokaler Tumorerkrankung,113,⚪,offen,0,0,,,,,,2026-12-07 13:00,M19-W1-U Patientin mit lokaler Tumorerkrankung,0.51,0.30
+M19-W1-V1,M19,Woche 1,8,Vorlesung: TNM-Klassifikation und Grading maligner Tumore,64,🟡,offen,0,0,,,,,,2026-12-02 12:15,M19-W1-V1 TNM-Klassifikation und Grading maligner Tumore,0.96,0.80
+M19-W1-V2,M19,Woche 1,8,Patientenvorstellung: Patient*in mit kolorektalem Karzinom,90,⚪,offen,0,0,,,,,,2026-12-02 14:00,M19-W1-V2 Patientin mit kolorektalem Karzinom,0.59,0.90
+M19-W2-P1,M19,Woche 2,10,Praktikum: Molekulare Charakteristika,73,🟡,offen,0,0,,,,,,2026-12-15 14:30,M19-W2-P1 Molekulare Charakteristika,0.91,0.80
+M19-W2-P2,M19,Woche 2,9,Praktikum: Diagnostik des Sarkoms,115,⚪,offen,0,0,,,,,,2026-12-11 16:00,M19-W2-P2 Diagnostik des Sarkoms,0.45,0.30
+M19-W2-S3,M19,Woche 2,10,Seminar 3: Die Bedeutung von Gewebemolekülen zur Diagnosefindung und als Verlaufskontrolle bei malignen Erkrankungen,76,🟡,offen,0,0,,,,,,2026-12-14 10:30,M19-W2-S3 Die Bedeutung von Gewebemolekülen zur Diagnosefindung und…,0.88,0.80
+M19-W2-S4,M19,Woche 2,10,Seminar 4: Lokoregionäre Tumortherapie,61,🟡,offen,0,0,,,,,,2026-12-14 08:30,M19-W2-S4 Lokoregionäre Tumortherapie,0.99,0.80
+M19-W2-U,M19,Woche 2,10,UaK 2:1: Patient*in mit metastasierter Tumorerkrankung,77,🟡,offen,0,0,,,,,,2026-12-15 10:00,M19-W2-U Patientin mit metastasierter Tumorerkrankung,0.88,0.80
+M19-W2-V1,M19,Woche 2,9,Vorlesung: Lymphome,114,⚪,offen,0,0,,,,,,2026-12-09 14:00,M19-W2-V1 Lymphome,0.28,0.50
+M19-W2-V2,M19,Woche 2,10,Vorlesung: Vom normalen lymphatischen Gewebe zum Lymphom,53,🟡,offen,0,0,,,,,,2026-12-15 08:15,M19-W2-V2 Vom normalen lymphatischen Gewebe zum Lymphom,0.88,1.00
+M19-W2-V3,M19,Woche 2,9,Patientenvorstellung: Patient*in mit Lungenkarzinom,85,⚪,offen,0,0,,,,,,2026-12-09 12:15,M19-W2-V3 Patientin mit Lungenkarzinom,0.85,0.70
+M19-W3-P1,M19,Woche 3,11,Praktikum: Histologische und zytologische Differentialdiagnose der neoplastischen hämatologischen Erkrankungen,93,⚪,offen,0,0,,,,,,2027-01-04 08:00,M19-W3-P1 Histologische und zytologische Differentialdiagnose der…,0.88,0.60
+M19-W3-S5,M19,Woche 3,10,Seminar 5: Chronische Myeloische Leukämie,57,🟡,offen,0,0,,,,,,2026-12-18 10:00,M19-W3-S5 Chronische Myeloische Leukämie,0.85,1.00
+M19-W3-S6,M19,Woche 3,10,Seminar 6: Medikamentöse Tumortherapie,92,⚪,offen,0,0,,,,,,2026-12-18 16:15,M19-W3-S6 Medikamentöse Tumortherapie,0.79,0.70
+M19-W3-U,M19,Woche 3,10,UaK 2:1: Patient*in mit hämatologischer Neoplasie,88,⚪,offen,0,0,,,,,,2026-12-18 13:00,M19-W3-U Patientin mit hämatologischer Neoplasie,0.71,0.80
+M19-W3-V1,M19,Woche 3,10,Vorlesung: Akute Leukämien und myeloproliferative Erkrankungen,111,⚪,offen,0,0,,,,,,2026-12-16 14:00,M19-W3-V1 Akute Leukämien und myeloproliferative Erkrankungen,0.31,0.50
+M19-W3-V2,M19,Woche 3,10,Patientenvorstellung: Patient*in mit Multiplem Myelom,107,⚪,offen,0,0,,,,,,2026-12-16 12:15,M19-W3-V2 Patientin mit Multiplem Myelom,0.57,0.40
+M20-Epi-V1,M20,Epilog,14,Vorlesung Epilog: Aspekte hausärztlicher Versorgung von Menschen mit Schmerz- und psychischen Erkrankungen,106,⚪,offen,0,0,,,,,,2027-01-29 08:15,M20-Epi-V1 Aspekte hausärztlicher Versorgung von Menschen mit Schmerz…,0.71,0.40
+M20-Epi-V2,M20,Epilog,14,Vorlesung Epilog: Placebo/Nocebo,47,🟡,offen,0,0,,,,,,2027-01-29 10:00,M20-Epi-V2 Placebo-Nocebo,0.85,1.10
+M20-Epi-V3,M20,Epilog,14,Vorlesung Epilog: Die Schmerzkonferenz,105,⚪,offen,0,0,,,,,,2027-01-29 12:00,M20-Epi-V3 Die Schmerzkonferenz,0.65,0.50
+M20-Pro-V0,M20,Prolog,11,Vorlesung Prolog: Einführung in das Modul „Psyche und Schmerz“,120,⚪,offen,0,0,,,,,,2027-01-07 08:15,M20-Pro-V0 Einführung in das Modul „Psyche und Schmerz“,0.00,0.00
+M20-Pro-V2,M20,Prolog,11,Vorlesung Prolog: Funktionelle Anatomie der Psyche,36,🟡,offen,0,0,,,,,,2027-01-07 10:00,M20-Pro-V2 Funktionelle Anatomie der Psyche,1.05,1.20
+M20-Pro-V3,M20,Prolog,11,Vorlesung Prolog: Neurobiologische Grundlagen von Psyche und Erleben,19,🔴,offen,0,0,,,,,,2027-01-07 12:15,M20-Pro-V3 Neurobiologische Grundlagen von Psyche und Erleben,1.73,1.20
+M20-Pro-V4,M20,Prolog,11,Vorlesung Prolog: Anatomische und physiologische Grundlagen des Schmerzes,3,🔴,offen,0,0,,,,,,2027-01-07 14:00,M20-Pro-V4 Anatomische und physiologische Grundlagen des Schmerzes,1.95,2.40
+M20-W1-P1,M20,Woche 1,12,Praktikum: Multimodale Therapie von Tumorschmerzen,82,⚪,offen,0,0,,,,,,2027-01-14 15:15,M20-W1-P1 Multimodale Therapie von Tumorschmerzen,0.71,0.90
+M20-W1-S1,M20,Woche 1,12,Seminar 1: Analgetika,21,🔴,offen,0,0,,,,,,2027-01-13 11:30,M20-W1-S1 Analgetika,1.36,1.50
+M20-W1-S2,M20,Woche 1,12,Seminar 2: Postoperatives Stresssyndrom,62,🟡,offen,0,0,,,,,,2027-01-13 13:30,M20-W1-S2 Postoperatives Stresssyndrom,0.99,0.80
+M20-W1-U,M20,Woche 1,12,UaK 2:1: Patient*in mit akutem Schmerz,28,🔴,offen,0,0,,,,,,2027-01-12 13:00,M20-W1-U Patientin mit akutem Schmerz,1.22,1.20
+M20-W1-V1,M20,Woche 1,12,Vorlesung: Die soziokulturelle Genese und Bedeutung von Schmerzen,108,⚪,offen,0,0,,,,,,2027-01-11 08:15,M20-W1-V1 Die soziokulturelle Genese und Bedeutung von Schmerzen,0.48,0.40
+M20-W1-V2,M20,Woche 1,11,Vorlesung: Akuter Schmerz,97,⚪,offen,0,0,,,,,,2027-01-08 15:00,M20-W1-V2 Akuter Schmerz,0.79,0.60
+M20-W1-V3,M20,Woche 1,12,Patientenvorstellung: Patient*in mit Tumorschmerz,78,🟡,offen,0,0,,,,,,2027-01-11 10:00,M20-W1-V3 Patientin mit Tumorschmerz,0.88,0.80
+M20-W2-S3,M20,Woche 2,13,"Seminar 3: Somatisierung, somatoforme Störungen und ihre Therapie",99,⚪,offen,0,0,,,,,,2027-01-21 09:45,"M20-W2-S3 Somatisierung, somatoforme Störungen und ihre Therapie",0.71,0.60
+M20-W2-S4,M20,Woche 2,13,Seminar 4: Frühe Programmierung von Krankheitsvulnerabilität,95,⚪,offen,0,0,,,,,,2027-01-18 14:00,M20-W2-S4 Frühe Programmierung von Krankheitsvulnerabilität,0.82,0.60
+M20-W2-U,M20,Woche 2,13,UaK [6]: Patientenuntersuchung: Biopsychosoziale Anamnese und psychopathologischer Befund,55,🟡,offen,0,0,,,,,,2027-01-19 10:00,M20-W2-U Patientenuntersuchung – Biopsychosoziale Anamnese und…,0.96,0.90
+M20-W2-V1,M20,Woche 2,12,Vorlesung: Psychosomatische Versorgung,101,⚪,offen,0,0,,,,,,2027-01-15 14:00,M20-W2-V1 Psychosomatische Versorgung,0.62,0.60
+M20-W2-V2,M20,Woche 2,13,Vorlesung: Multimodale Therapie von chronischen Schmerzerkrankungen,39,🟡,offen,0,0,,,,,,2027-01-18 08:15,M20-W2-V2 Multimodale Therapie von chronischen Schmerzerkrankungen,1.16,1.00
+M20-W2-V3,M20,Woche 2,13,Vorlesung: Multimodale Schmerztherapie bei rheumatoider Arthritis,110,⚪,offen,0,0,,,,,,2027-01-18 10:00,M20-W2-V3 Multimodale Schmerztherapie bei rheumatoider Arthritis,0.34,0.50
+M20-W2-V4,M20,Woche 2,13,Vorlesung: Prinzipien der Psychotherapie,12,🔴,offen,0,0,,,,,,2027-01-18 12:00,M20-W2-V4 Prinzipien der Psychotherapie,1.53,1.60
+M20-W2-V5,M20,Woche 2,12,Patientenvorstellung: Patient*in mit chronischem Rückenschmerz als Beispiel für Somatisierung,10,🔴,offen,0,0,,,,,,2027-01-15 12:15,M20-W2-V5 Patientin mit chronischem Rückenschmerz als Beispiel für…,1.59,1.70
+M20-W3-KIT,M20,Woche 3,13,"KIT: Psychosomatische Anamnese II (nicht im LZ-Katalog, nur Altfragen)",117,⚪,offen,0,0,,,,,,2027-01-22 10:00,"M20-W3-KIT Psychosomatische Anamnese II (nicht im LZ-Katalog, nur…",0.23,0.20
+M20-W3-P1,M20,Woche 3,13,Praktikum: Klinik und Diagnostik der Depression: Wie läuft es in der Praxis?,84,⚪,offen,0,0,,,,,,2027-01-22 12:30,M20-W3-P1 Klinik und Diagnostik der Depression – Wie läuft es in der…,0.65,0.90
+M20-W3-S5,M20,Woche 3,14,Seminar 5: Das gestresste Gehirn - Psychoendokrine und psychoimmunologische Mechanismen stressabhängiger Störungen,63,🟡,offen,0,0,,,,,,2027-01-28 09:45,M20-W3-S5 Das gestresste Gehirn - Psychoendokrine und…,1.08,0.70
+M20-W3-S6,M20,Woche 3,14,Seminar 6: Pharmakotherapie der Depression,49,🟡,offen,0,0,,,,,,2027-01-26 08:00,M20-W3-S6 Pharmakotherapie der Depression,0.93,1.00
+M20-W3-U,M20,Woche 3,14,UaK [6]: Patient*in mit Depression oder Anpassungsstörung,52,🟡,offen,0,0,,,,,,2027-01-26 10:00,M20-W3-U Patientin mit Depression oder Anpassungsstörung,0.99,0.90
+M20-W3-V1,M20,Woche 3,14,Vorlesung: Teufelskreis Insomnie,96,⚪,offen,0,0,,,,,,2027-01-25 08:15,M20-W3-V1 Teufelskreis Insomnie,0.82,0.60
+M20-W3-V2,M20,Woche 3,14,Vorlesung: Verfahren der Psychotherapie,87,⚪,offen,0,0,,,,,,2027-01-25 10:00,M20-W3-V2 Verfahren der Psychotherapie,0.62,0.90
+M20-W3-V3,M20,Woche 3,13,Patientenvorstellung: Patient*in mit depressiver Erkrankung,116,⚪,offen,0,0,,,,,,2027-01-22 08:15,M20-W3-V3 Patientin mit depressiver Erkrankung,0.45,0.30

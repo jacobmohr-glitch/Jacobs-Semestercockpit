@@ -12,3 +12,6 @@ Wer das Cockpit vor dem 15.12.2026 23:50 Uhr eingerichtet hat, schickt seinem Cl
 > Bitte aktualisiere mein Semester-Cockpit (Mac-App, Artifact „Semester-Cockpit“). Lade die Dateien index.html, app.js, d3.min.js und shim.js aus dem Ordner mac-app von https://github.com/jacobmohr-glitch/Jacobs-Semestercockpit (Branch main, z. B. über https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/mac-app/index.html usw.) und veröffentliche sie mit publish_files als neue Version meines bestehenden Artifacts. Ersetze nur diese 4 Dateien (Modus patch). face.webp, prof.webp und alles andere bleiben, und meine Daten im Obsidian-Vault bleiben unverändert. Findest du das Artifact nicht, such mit list_artifacts nach „Semester-Cockpit“. Danach sag mir, dass ich die App mit ⌘Q schließen und neu öffnen soll.
 
 Danach zeigt die App künftige Updates selbst an.
+
+## Web-Version (iPad, iPhone, Android, Windows)
+Ordner `web-app/`: Cockpit als Artifact ohne Mac-App. Der eigene Claude richtet es ein und trägt den Lernstand ein, Anleitung in `web-app/ANLEITUNG-WEB.md`. Die Bilder für das versteckte Extra liegen nur im Starterpaket.

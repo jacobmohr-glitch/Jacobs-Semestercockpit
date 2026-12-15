@@ -1,0 +1,170 @@
+datum,wtag,von,bis,id,titel,relevanz,rang,unsicher
+2026-10-12,Mo,08:15,09:45,M17-Pro-V1,Was ist eine Systemische Störung?,⚪,118,1
+2026-10-12,Mo,10:15,11:45,M17-Pro-V2,Stoffwechseldefekte als Ursache von Krankheit,🔴,24,1
+2026-10-12,Mo,12:30,13:30,,[M17] PL - Einführung,,,0
+2026-10-12,Mo,12:30,13:30,,[M19] PL - Einführung,,,0
+2026-10-13,Di,08:15,09:45,M17-Pro-V3,Störungen des Immunsystems,⚪,94,0
+2026-10-13,Di,10:00,11:30,M17-Pro-V4,Molekulare und zelluläre Mechanismen der Zell- und Organschädigung bei Systemerkrankungen,🟡,31,1
+2026-10-13,Di,12:00,13:30,M17-Pro-V5,"Angewandte Humangenetik: Indikationen, Verfahrensweisen und Aussagemöglichkeiten der genetischen Diagnostik",🟡,42,0
+2026-10-14,Mi,08:15,09:45,M17-W1-V3,Patient*in mit Hämochromatose,🟡,41,0
+2026-10-14,Mi,10:00,11:30,M17-W1-V1,Hämophile Gerinnungsstörungen,🔴,18,0
+2026-10-14,Mi,12:00,13:30,M17-W1-V2,Thrombophile Gerinnungsstörungen,🟡,46,0
+2026-10-15,Do,09:00,12:00,,[M17] PL - UaK 2:1,,,0
+2026-10-15,Do,16:30,18:00,,POL,,,0
+2026-10-16,Fr,08:00,09:30,M17-W1-P2,Das Knochenmark und seine pathologischen Veränderungen,🔴,6,0
+2026-10-16,Fr,10:00,12:15,,[M17] MW1 - KIT,,,0
+2026-10-19,Mo,08:00,09:30,M17-W1-S1,Grundlagen genetischer Erkrankungen am Beispiel der hämolytischen Anämien,🟡,40,0
+2026-10-19,Mo,10:00,11:30,M17-W1-P1,Labordiagnostik der Hämostase,🔴,5,0
+2026-10-20,Di,09:45,12:45,M17-W1-U,Patient*in mit Erkrankung des Blutes,⚪,102,0
+2026-10-21,Mi,08:00,11:00,,POL,,,0
+2026-10-21,Mi,11:30,13:00,M17-W2-S2,Genetische und biochemische Grundlagen des Typ1 und Typ 2 Diabetes mellitus,🔴,23,0
+2026-10-21,Mi,14:00,15:30,,[M15] MW2 - Praktikum (4. Fachsemester),,,0
+2026-10-21,Mi,14:00,15:30,M17-W2-V1,Patient*in mit Diabetes mellitus,⚪,119,0
+2026-10-22,Do,16:15,17:45,M17-W2-P1,Molekulargenetische Diagnostik monogen bedingter Krankheiten,🟡,51,0
+2026-10-23,Fr,08:00,09:30,,[M13] MW2 - Praktikum (4. Fachsemester),,,0
+2026-10-23,Fr,10:00,13:00,M17-W2-U,Patient*in mit Diabetes mellitus,⚪,112,0
+2026-10-23,Fr,16:15,17:45,M17-W2-S3,"Klinik, Diagnostik und Therapie des Typ 1 und Typ 2 Diabetes mellitus",🔴,29,0
+2026-10-26,Mo,09:45,11:15,M17-W2-S4,Medikamentöse Diabetes-Behandlung,⚪,103,0
+2026-10-26,Mo,13:00,14:30,M17-W2-P2,Labordiagnostik von Stoffwechselerkrankungen am Beispiel der glykierten Hämoglobine,🟡,59,0
+2026-10-27,Di,08:00,09:30,M17-W3-P1,Molekulargenetische Diagnostik polygen bedingter Krankheiten am Beispiel des HLA-Systems,⚪,91,0
+2026-10-27,Di,11:30,14:30,M17-W3-P2,Labordiagnostik von Autoimmunerkrankungen,🟡,54,0
+2026-10-27,Di,16:15,17:45,M17-W3-P3,Generalisierte Immundefekte,🔴,30,0
+2026-10-28,Mi,08:00,11:00,,POL,,,0
+2026-10-28,Mi,12:15,13:45,M17-W3-V2,Patient*in mit rheumatoider Arthritis,⚪,89,0
+2026-10-28,Mi,14:00,15:30,M17-W3-V1,Vaskulitiden,🔴,14,0
+2026-10-29,Do,08:45,10:15,M17-W3-S6,Metabolische Ursachen systemischer Inflammation,🟡,35,0
+2026-10-29,Do,11:15,12:45,M17-W3-S5,"Genese, Verlauf und Pathologie von Autoimmunerkrankungen",🔴,4,0
+2026-10-30,Fr,10:00,13:00,M17-W3-U,Patient*in mit immun-vermittelter Erkrankung,🔴,1,0
+2026-11-04,Mi,08:00,11:00,,POL,,,0
+2026-11-04,Mi,11:30,13:00,M17-Epi-V1,Seltene Erkrankungen,⚪,109,0
+2026-11-04,Mi,13:15,14:45,M17-Epi-V2,Labordiagnostik von systemischen Erkrankungen,🟡,34,0
+2026-11-04,Mi,15:00,16:30,M17-Epi-V3,Der systemische Lupus erythematodes als Systemerkrankung,🔴,7,0
+2026-11-05,Do,08:00,08:15,,[M18] PL - Einführung,,,0
+2026-11-05,Do,08:15,09:45,M18-Pro-V1,Akute Meningitis - Einführung in das Modul 'Infektion als Krankheitsmodell',🔴,20,0
+2026-11-05,Do,10:00,11:30,M18-Pro-V2,"Antiinfektiva zur Behandlung von Infektionen durch Bakterien, Pilze und Viren",🔴,25,0
+2026-11-05,Do,12:15,13:45,M18-Pro-V3,Systematik der zellulären Krankheitserreger,🟡,69,0
+2026-11-05,Do,14:00,15:30,M18-Pro-V4,Systematik viraler Krankheitserreger,🟡,65,0
+2026-11-06,Fr,08:15,09:45,M18-W1-V2,Patient*in mit Pneumonie,🔴,26,0
+2026-11-06,Fr,10:00,12:15,,[M18] MW1 - KIT,,,0
+2026-11-06,Fr,12:30,14:00,M18-W1-S2,Pathogenesemechanismen von bakteriellen Erkrankungen,🔴,8,0
+2026-11-06,Fr,15:00,18:00,,[M17] PL - Mini-OE,,,0
+2026-11-09,Mo,10:00,13:00,M18-W1-U,Patient*in mit akuter Infektion,🔴,9,0
+2026-11-10,Di,08:15,09:45,M18-W1-V1,Parasitäre Erkrankungen,🔴,2,0
+2026-11-10,Di,10:45,12:15,M18-W1-S1,Pathogenesemechanismen von viralen Infektionen,⚪,80,0
+2026-11-10,Di,16:15,17:45,M18-W1-S3,Pharmakologie ausgewählter Antiinfektiva am Beispiel der Differenzialtherapie der ambulant erworbenen Pneumonie,⚪,98,0
+2026-11-11,Mi,08:00,11:00,,POL,,,0
+2026-11-11,Mi,16:30,18:00,M18-W1-P2,Resistogramme,🟡,75,0
+2026-11-12,Do,10:00,11:30,M18-W1-P1,Diagnostik von Pilz- und parasitären Erkrankungen,⚪,81,0
+2026-11-13,Fr,08:15,09:45,M18-W2-V2,Patient*in mit Hepatitis,🟡,43,0
+2026-11-13,Fr,10:00,11:30,M18-W2-V1,Grundzüge der Infektionsdiagnostik,🟡,72,0
+2026-11-16,Mo,09:45,11:15,M18-W2-S4,Ursachen und Konsequenzen inadäquater Immunreaktionen gegen infektiöse Erreger,🔴,15,0
+2026-11-17,Di,14:30,16:00,M18-W2-S5,HIV/AIDS als Modell für Abwehrschwäche,🟡,70,0
+2026-11-18,Mi,08:00,11:00,,POL,,,0
+2026-11-19,Do,10:00,13:00,M18-W2-U,Patient*in mit chronischer Infektion,🟡,33,0
+2026-11-19,Do,14:45,18:00,M18-W2-P1,Virusdiagnostik,⚪,83,0
+2026-11-20,Fr,08:15,09:45,M18-W3-V1,Epidemiologie & Pathomechanismen nosokomialer Infektionen,⚪,86,0
+2026-11-20,Fr,10:00,11:30,M18-W3-V2,ubi pus - ibi evacua ! Die Infektion an einer Endoprothese,🟡,71,0
+2026-11-20,Fr,12:00,13:30,M18-W3-V3,Prävention von nosokomialen Infektionen,⚪,100,0
+2026-11-20,Fr,14:00,17:00,M18-W3-P1,Hygienisches Arbeiten - ZVK & Blasenkatheter,🔴,27,0
+2026-11-23,Mo,13:00,16:00,M18-W3-U,Patient*in mit nosokomialer Infektion,⚪,104,0
+2026-11-24,Di,09:00,10:30,M18-W3-S6,Entstehung und Verbreitung Antibiotika- und Virostatika-resistenter Pathogene,⚪,79,0
+2026-11-25,Mi,08:00,11:00,,POL,,,0
+2026-11-25,Mi,11:45,13:15,M18-W3-P2,Rationale Anwendung von Antibiotika in der Medizin,🟡,67,0
+2026-11-26,Do,13:00,16:00,,[M18] PL - UaK 2:1,,,0
+2026-11-27,Fr,08:15,09:45,M18-Epi-V1,Emerging Pathogens,🟡,66,0
+2026-11-27,Fr,10:15,11:45,M18-Epi-V2,Kalkulierte antiinfektive Therapie im Krankenhaus und beim Hausarzt,🟡,32,0
+2026-11-27,Fr,12:15,13:45,M18-Epi-V3,Interventionsstrategien bei epidemisch auftretenden Erkrankungen,🔴,22,0
+2026-11-30,Mo,08:00,09:30,M19-Pro-V1,Molekulare Mechanismen der Tumorentstehung,🟡,44,1
+2026-11-30,Mo,09:45,10:30,M19-Pro-V2,Genetische Grundlagen der Tumorentstehung,🔴,16,1
+2026-11-30,Mo,10:45,12:15,M19-Pro-V3,Tumor - Stroma - Metastasierung,🔴,11,1
+2026-11-30,Mo,12:30,14:00,M19-Pro-V4,Vom normalen zum neoplastischen Gewebe,🟡,37,1
+2026-11-30,Mo,14:15,15:45,M19-Pro-V7,Grundzüge der radioonkologischen Therapie,🟡,60,1
+2026-12-01,Di,08:15,09:00,M19-Pro-V5,Einführung in die Kernphysik,🟡,48,1
+2026-12-01,Di,09:15,10:00,M19-Pro-V6,Grundlagen der nuklearmedizinischen Diagnostik und Therapie,🟡,68,0
+2026-12-01,Di,10:15,11:45,M19-Pro-V8,Einführung in die Pharmakologie von Tumorerkrankungen,🟡,45,0
+2026-12-02,Mi,08:00,11:00,,POL,,,0
+2026-12-02,Mi,12:15,13:45,M19-W1-V1,TNM-Klassifikation und Grading maligner Tumore,🟡,64,0
+2026-12-02,Mi,14:00,15:30,M19-W1-V2,Patient*in mit kolorektalem Karzinom,⚪,90,0
+2026-12-04,Fr,11:15,13:30,M19-W1-P1,Der morphologische Wandel vom Normalgewebe zum Karzinom,🟡,50,0
+2026-12-07,Mo,09:00,10:30,M19-W1-S2,Molekulare Mechanismen der Tumorentstehung,🔴,13,0
+2026-12-07,Mo,13:00,16:00,M19-W1-U,Patient*in mit lokaler Tumorerkrankung,⚪,113,0
+2026-12-08,Di,14:30,16:00,M19-W1-S1,Bildgebende und endoskopische Diagnostik bei neoplastischen Erkrankungen,🟡,58,0
+2026-12-09,Mi,08:00,11:00,,POL,,,0
+2026-12-09,Mi,12:15,13:45,M19-W2-V3,Patient*in mit Lungenkarzinom,⚪,85,0
+2026-12-09,Mi,14:00,15:30,M19-W2-V1,Lymphome,⚪,114,0
+2026-12-10,Do,08:30,10:00,,[M15] MW2 - Praktikum (4. Fachsemester),,,0
+2026-12-10,Do,14:00,15:30,,[M15] MW2 - Seminar 2.1 (4. Fachsemester),,,0
+2026-12-11,Fr,16:00,17:30,M19-W2-P2,Diagnostik des Sarkoms,⚪,115,0
+2026-12-14,Mo,08:30,10:00,M19-W2-S4,Lokoregionäre Tumortherapie,🟡,61,0
+2026-12-14,Mo,10:30,12:00,M19-W2-S3,Die Bedeutung von Gewebemolekülen zur Diagnosefindung und als Verlaufskontrolle bei malignen Erkrankungen,🟡,76,0
+2026-12-14,Mo,18:00,20:15,,[M18] PL - Gedenkfeier,,,0
+2026-12-15,Di,08:15,09:45,M19-W2-V2,Vom normalen lymphatischen Gewebe zum Lymphom,🟡,53,0
+2026-12-15,Di,10:00,13:00,M19-W2-U,Patient*in mit metastasierter Tumorerkrankung,🟡,77,0
+2026-12-15,Di,14:30,16:00,M19-W2-P1,Molekulare Charakteristika,🟡,73,0
+2026-12-16,Mi,08:00,11:00,,POL,,,0
+2026-12-16,Mi,12:15,13:45,M19-W3-V2,Patient*in mit Multiplem Myelom,⚪,107,0
+2026-12-16,Mi,14:00,15:30,M19-W3-V1,Akute Leukämien und myeloproliferative Erkrankungen,⚪,111,0
+2026-12-17,Do,10:00,13:00,,[M19] PL - UaK 2:1,,,0
+2026-12-18,Fr,10:00,11:30,M19-W3-S5,Chronische Myeloische Leukämie,🟡,57,0
+2026-12-18,Fr,13:00,16:00,M19-W3-U,Patient*in mit hämatologischer Neoplasie,⚪,88,0
+2026-12-18,Fr,16:15,17:45,M19-W3-S6,Medikamentöse Tumortherapie,⚪,92,0
+2027-01-04,Mo,08:00,09:30,M19-W3-P1,Histologische und zytologische Differentialdiagnose der neoplastischen hämatologischen Erkrankungen,⚪,93,0
+2027-01-05,Di,09:45,11:15,M19-W1-P2,Tumormikrozirkulation und vaskuläre Adaptation,🟡,74,0
+2027-01-06,Mi,08:00,11:00,,POL,,,0
+2027-01-06,Mi,12:15,13:00,M19-Epi-V2,Mechanismen der Tumorentstehung durch Infektion,🟡,56,0
+2027-01-06,Mi,13:15,14:45,M19-Epi-V1,"Grundlage der Epidemiologie, des Screenings und der Prävention von Tumorerkrankungen",🔴,17,0
+2027-01-06,Mi,15:00,16:30,M19-Epi-V3,„Krankheitsverarbeitung“ – psychoonkologische und palliativmedizinische Behandlungsaspekte bei malignen Erkrankungen,🟡,38,0
+2027-01-06,Mi,16:30,17:15,,[M19] EL - Modulworkshop,,,0
+2027-01-07,Do,08:00,08:15,,[M20] PL - Einführung,,,0
+2027-01-07,Do,08:15,09:45,M20-Pro-V0,Einführung in das Modul „Psyche und Schmerz“,⚪,120,0
+2027-01-07,Do,10:00,11:30,M20-Pro-V2,Funktionelle Anatomie der Psyche,🟡,36,0
+2027-01-07,Do,12:15,13:45,M20-Pro-V3,Neurobiologische Grundlagen von Psyche und Erleben,🔴,19,0
+2027-01-07,Do,14:00,15:30,M20-Pro-V4,Anatomische und physiologische Grundlagen des Schmerzes,🔴,3,0
+2027-01-08,Fr,10:00,12:15,,[M20] MW1 - KIT,,,0
+2027-01-08,Fr,15:00,16:30,M20-W1-V2,Akuter Schmerz,⚪,97,0
+2027-01-11,Mo,08:15,09:45,M20-W1-V1,Die soziokulturelle Genese und Bedeutung von Schmerzen,⚪,108,0
+2027-01-11,Mo,10:00,11:30,M20-W1-V3,Patient*in mit Tumorschmerz,🟡,78,0
+2027-01-12,Di,13:00,16:00,M20-W1-U,Patient*in mit akutem Schmerz,🔴,28,0
+2027-01-13,Mi,08:00,11:00,,POL,,,0
+2027-01-13,Mi,11:30,13:00,M20-W1-S1,Analgetika,🔴,21,0
+2027-01-13,Mi,13:30,15:00,M20-W1-S2,Postoperatives Stresssyndrom,🟡,62,0
+2027-01-14,Do,15:15,16:45,M20-W1-P1,Multimodale Therapie von Tumorschmerzen,⚪,82,0
+2027-01-15,Fr,11:30,12:15,,[M17] EL - Modulworkshop,,,0
+2027-01-15,Fr,12:15,13:45,M20-W2-V5,Patient*in mit chronischem Rückenschmerz als Beispiel für Somatisierung,🔴,10,0
+2027-01-15,Fr,14:00,15:30,M20-W2-V1,Psychosomatische Versorgung,⚪,101,0
+2027-01-18,Mo,08:15,09:45,M20-W2-V2,Multimodale Therapie von chronischen Schmerzerkrankungen,🟡,39,1
+2027-01-18,Mo,10:00,11:30,M20-W2-V3,Multimodale Schmerztherapie bei rheumatoider Arthritis,⚪,110,1
+2027-01-18,Mo,12:00,13:30,M20-W2-V4,Prinzipien der Psychotherapie,🔴,12,0
+2027-01-18,Mo,14:00,15:30,M20-W2-S4,Frühe Programmierung von Krankheitsvulnerabilität,⚪,95,0
+2027-01-19,Di,10:00,13:00,M20-W2-U,Patientenuntersuchung: Biopsychosoziale Anamnese und psychopathologischer Befund,🟡,55,0
+2027-01-20,Mi,08:00,11:00,,POL,,,0
+2027-01-21,Do,09:45,11:15,M20-W2-S3,"Somatisierung, somatoforme Störungen und ihre Therapie",⚪,99,0
+2027-01-22,Fr,08:15,09:45,M20-W3-V3,Patient*in mit depressiver Erkrankung,⚪,116,0
+2027-01-22,Fr,10:00,12:15,M20-W3-KIT,"Psychosomatische Anamnese II (nicht im LZ-Katalog, nur Altfragen)",⚪,117,0
+2027-01-22,Fr,12:30,14:00,M20-W3-P1,Klinik und Diagnostik der Depression: Wie läuft es in der Praxis?,⚪,84,0
+2027-01-25,Mo,08:15,09:45,M20-W3-V1,Teufelskreis Insomnie,⚪,96,0
+2027-01-25,Mo,10:00,11:30,M20-W3-V2,Verfahren der Psychotherapie,⚪,87,0
+2027-01-26,Di,08:00,09:30,M20-W3-S6,Pharmakotherapie der Depression,🟡,49,0
+2027-01-26,Di,10:00,13:00,M20-W3-U,Patient*in mit Depression oder Anpassungsstörung,🟡,52,0
+2027-01-27,Mi,08:00,09:30,,POL,,,0
+2027-01-28,Do,09:45,11:15,M20-W3-S5,Das gestresste Gehirn - Psychoendokrine und psychoimmunologische Mechanismen stressabhängiger Störungen,🟡,63,0
+2027-01-29,Fr,08:15,09:45,M20-Epi-V1,Aspekte hausärztlicher Versorgung von Menschen mit Schmerz- und psychischen Erkrankungen,⚪,106,0
+2027-01-29,Fr,10:00,11:30,M20-Epi-V2,Placebo/Nocebo,🟡,47,0
+2027-01-29,Fr,12:00,13:30,M20-Epi-V3,Die Schmerzkonferenz,⚪,105,0
+2027-01-29,Fr,14:00,14:45,,[M18] EL - Modulworkshop,,,0
+2027-01-29,Fr,14:45,15:30,,[M20] EL - Modulworkshop,,,0
+2027-02-01,Mo,10:00,11:30,,[MUV V] VLW - eVorlesung,,,0
+2027-02-01,Mo,12:00,13:30,,[MUV V] VLW - eVorlesung,,,0
+2027-02-01,Mo,14:00,15:30,,[MUV V] VLW - eVorlesung,,,0
+2027-02-02,Di,10:00,11:30,,[MUV V] VLW - eVorlesung,,,0
+2027-02-02,Di,12:00,13:30,,[MUV V] VLW - eVorlesung,,,0
+2027-02-02,Di,14:00,15:30,,[MUV V] VLW - eVorlesung,,,0
+2027-02-03,Mi,10:00,11:30,,[MUV V] VLW - eVorlesung,,,0
+2027-02-03,Mi,12:00,13:30,,[MUV V] VLW - eVorlesung,,,0
+2027-02-03,Mi,14:00,15:30,,[MUV V] VLW - eVorlesung,,,0
+2027-02-04,Do,10:00,11:30,,[MUV V] VLW - eVorlesung,,,0
+2027-02-04,Do,12:00,13:30,,[MUV V] VLW - eVorlesung,,,0
+2027-02-04,Do,14:00,15:30,,[MUV V] VLW - eVorlesung,,,0
+2027-02-05,Fr,10:00,11:30,,[MUV V] VLW - eVorlesung,,,0
+2027-02-05,Fr,12:00,13:30,,[MUV V] VLW - eVorlesung,,,0
+2027-02-05,Fr,14:00,15:30,,[MUV V] VLW - eVorlesung,,,0

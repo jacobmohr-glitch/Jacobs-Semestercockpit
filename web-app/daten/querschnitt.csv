@@ -1,0 +1,42 @@
+erkrankung,modul,status,erklaert,anki_gelernt,tellme_sicher,summe,familien,rang,faecher,notiz
+Akuter Schmerz,M20,offen,0,,,21,7,8,Ana/Bc/Phys,Q Akuter Schmerz
+Anämien,M17,offen,0,,,24,9,2,Ana/Bc/Phys,Q Anämien
+Basalzellkarzinom,M19,offen,0,,,0,0,37,Ana/Bc/Phys/Psych,Q Basalzellkarzinom
+Bronchial-Karzinom,M18,offen,0,,,5,2,27,Ana/Bc/Phys/Psych,Q Bronchial-Karzinom
+Chronisch-entzündliche Darmerkrankung,M17,offen,0,,,0,0,36,Ana/Bc/Phys,Q Chronisch-entzündliche Darmerkrankung
+Chronischer Rückenschmerz,M20,offen,0,,,13,5,14,Ana/Bc/Phys/Psych,Q Chronischer Rückenschmerz
+Depressive Störung,M20,offen,0,,,24,10,1,Ana/Bc/Phys/Psych,Q Depressive Störung
+Diabetes mellitus,M17,offen,0,,,22,9,4,Ana/Bc/Phys,Q Diabetes mellitus
+Entzündliche Augenerkrankungen,M17,offen,0,,,10,4,18,Ana/Bc/Phys,Q Entzündliche Augenerkrankungen
+Erysipel,M18,offen,0,,,19,7,9,Ana/Bc/Phys,Q Erysipel
+Gastroenteritiden,M18,offen,0,,,19,5,10,Ana/Bc/Phys,Q Gastroenteritiden
+HI-Virus-Infektion,M18,offen,0,,,4,2,29,Bc/Phys,Q HI-Virus-Infektion
+Harnwegsinfekte,M18,offen,0,,,10,4,19,Ana/Bc/Phys,Q Harnwegsinfekte
+Hashimoto-Thyreoiditis,M17,offen,0,,,14,6,13,Bc/Phys,Q Hashimoto-Thyreoiditis
+Hepatozelluläres Karzinom,M19,offen,0,,,12,4,17,Ana/Bc/Phys/Psych,Q Hepatozelluläres Karzinom
+Hämochromatose,M17,offen,0,,,12,4,16,Ana/Bc/Phys,Q Hämochromatose
+Infektiöse Hepatitis,M18,offen,0,,,15,6,12,Ana/Bc/Phys,Q Infektiöse Hepatitis
+Insomnien,M20,offen,0,,,22,9,5,Bc/Phys,Q Insomnien
+Kolorektales Karzinom,M19,offen,0,,,9,4,21,Ana/Phys,Q Kolorektales Karzinom
+Lymphome,M19,offen,0,,,2,1,35,Ana/Bc/Psych,Q Lymphome
+Malaria,M18,offen,0,,,2,1,34,Bc/Phys,Q Malaria
+Malignes Melanom,M19,offen,0,,,8,3,24,Ana/Bc/Phys/Psych,Q Malignes Melanom
+Mamma-Karzinom,M19,offen,0,,,18,6,11,Ana/Phys,Q Mamma-Karzinom
+Meningitis,M18,offen,0,,,5,2,26,Ana/Bc/Phys,Q Meningitis
+Multiple Sklerose,M17,offen,0,,,9,3,22,Ana/Bc/Phys,Q Multiple Sklerose
+Myasthenia gravis,M17,offen,0,,,3,1,30,Ana/Bc/Phys,Q Myasthenia gravis
+Myelodysplastisches Syndrom,M17,offen,0,,,8,3,23,Ana/Bc/Phys,Q Myelodysplastisches Syndrom
+Nierenzellkarzinom,M19,offen,0,,,10,4,20,Ana/Bc/Phys/Psych,Q Nierenzellkarzinom
+Pneumonie,M18,offen,0,,,23,8,3,Ana/Bc/Phys,Q Pneumonie
+Rheumatoide Arthritis,M17,offen,0,,,0,0,38,Ana/Bc/Phys,Q Rheumatoide Arthritis
+SIRS; Sepsis,M18,offen,0,,,7,2,25,Bc/Phys,"Q SIRS, Sepsis"
+Sarkome,M19,offen,0,,,3,1,32,Ana/Bc/Phys/Psych,Q Sarkome
+Schistosomiasis,M18,offen,0,,,0,0,40,Bc,Q Schistosomiasis
+Systemische Pilzinfektionen,M18,offen,0,,,12,5,15,Bc,Q Systemische Pilzinfektionen
+Systemische und kutane Vaskulitis,M17,offen,0,,,2,1,33,Ana/Phys,Q Systemische und kutane Vaskulitis
+Systemischer Lupus erythematodes,M17,offen,0,,,0,0,39,Ana/Bc/Phys,Q Systemischer Lupus erythematodes
+Tuberkulose,M18,offen,0,,,5,1,28,Ana/Bc/Phys,Q Tuberkulose
+Tumorerkrankung allgemein,M20,offen,0,,,0,0,41,Ana/Bc/Phys/Psych,Q Tumorerkrankung allgemein
+Tumorschmerz,M20,offen,0,,,21,7,7,Ana/Bc/Phys,Q Tumorschmerz
+Venöse Thrombembolie,M17,offen,0,,,21,8,6,Ana/Bc/Phys,Q Venöse Thrombembolie
+Willebrand-Jürgens-Syndrom,M17,offen,0,,,3,1,31,Bc/Phys,Q Willebrand-Jürgens-Syndrom
