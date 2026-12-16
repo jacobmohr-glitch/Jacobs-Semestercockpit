@@ -1,12 +1,14 @@
 {
- "version": "202612161148",
- "win": "202612161148",
- "web": "202612161148",
- "name": "1.16",
+ "version": "202612161221",
+ "win": "202612161221",
+ "web": "202612161221",
+ "name": "1.22",
  "notes": [
-  "Vault, Anki, Pharma, Erkrankungen und Suche fliegen beim Scrollen in die Dynamic Island",
-  "Island zeigt laufende Vorbereitungen mit Fortschrittsring, Suche wächst aus der Island",
-  "Klausur-Countdown beim Hover über die Uhr, EKG schlägt schneller, je näher die Klausur rückt"
+  "Als Nächstes und Notenprognose richten sich nach deinem eigenen Stundenplan: Nur Veranstaltungen, die schon dran waren, zählen. Module, die noch kommen, drücken den Lernstand nicht mehr",
+  "Eine fertige Vorbereitung bleibt in der Veranstaltungs-Karte gespeichert, auch nach Neustart und wenn das Fenster im Hintergrund war",
+  "Ist eine Vorbereitung fertig, bleibt oben eine kleine Kapsel stehen, bis du sie öffnest oder mit ✕ schließt",
+  "Neu: ⚡ 2-Minuten-Briefing, ein ganz kurzes Briefing zur Veranstaltung ohne Altfragen-Abgleich",
+  "Unter jeder Vorbereitung kannst du jetzt direkt nachfragen, die Antworten werden mitgespeichert"
  ],
- "news": false
+ "news": true
 }

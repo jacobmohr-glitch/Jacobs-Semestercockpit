@@ -39,16 +39,14 @@ async function exportVault(){
   const fr=[];const fl=await fs.readFile(VAULT+'/Fehlerliste/Fehlerliste.md','utf8').catch(()=>'');
   fl.split('\n').forEach(l=>{if(l.startsWith('| 20')){const c=l.trim().replace(/^\||\|$/g,'').split('|').map(x=>x.trim());const idm=(c[1]||'').match(/\[\[(M\d\d-[^ \]]+)/);fr.push({datum:c[0],id:idm?idm[1]:'',thema:c[2]||'',n:c[3]||'',status:c[c.length-1]})}});
   /* Noten-Schätzung wie im Cockpit */
-  const nb=x=>{const n=parseFloat(x);return isNaN(n)?0:n};const L=window.ckLs;const Lm=rows.length?d3.mean(rows,L):0;let tot=0;
-  ['M17','M18','M19','M20'].forEach(m=>{const a=rows.filter(r=>r.modul===m);const w=a.map(r=>(nb(r.schnitt_gesamt)+nb(r.schnitt_s23))/2);const S=d3.sum(w)||1;a.forEach((r,i)=>tot+=20*w[i]/S*L(r))});
-  const Lq=window.ckQs?window.ckQs(qrows,Lm):Lm;const Lw=(tot+40*Lq)/120,pz=(.35+.6*Math.min(100,Lw)/100)*100,note=pz>=90?1:pz>=80?2:pz>=70?3:pz>=60?4:5;
+  const IST=window.ckIst(rows,qrows);const Lm=IST.Lm,Lq=IST.Lq,Lw=IST.Lw,pz=(.35+.6*Math.min(100,Lw)/100)*100,note=pz>=90?1:pz>=80?2:pz>=70?3:pz>=60?4:5;
   const n=new Date(),heute=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`;
   const vp=VAULT+'/Cockpit/verlauf.csv';const old=d3.csvParse(await fs.readFile(vp,'utf8').catch(()=>'datum\n'));
-  const hist=old.filter(r=>r.datum&&r.datum!==heute).concat([{datum:heute,lernstand:Lm.toFixed(1),lernstand_gewichtet:Lw.toFixed(1),punkte:(pz*1.2).toFixed(1),prozent:pz.toFixed(1),note,qs:Lq.toFixed(1)}]).sort((a,b)=>a.datum.localeCompare(b.datum));
+  const hist=old.filter(r=>r.datum&&r.datum!==heute).concat([{datum:heute,lernstand:Lm.toFixed(1),lernstand_gewichtet:Lw.toFixed(1),punkte:(pz*1.2).toFixed(1),prozent:pz.toFixed(1),note,qs:Lq.toFixed(1),basis:'gehabt'}]).sort((a,b)=>a.datum.localeCompare(b.datum));
   await fs.mkdir(VAULT+'/Cockpit',{recursive:true});
   await fs.writeFile(VAULT+'/Cockpit/veranstaltungen.csv',csv(rows,F),'utf8');
   await fs.writeFile(VAULT+'/Cockpit/fehler.csv',csv(fr,['datum','id','thema','n','status']),'utf8');
-  await fs.writeFile(vp,csv(hist,['datum','lernstand','lernstand_gewichtet','punkte','prozent','note','qs']),'utf8');
+  await fs.writeFile(vp,csv(hist,['datum','lernstand','lernstand_gewichtet','punkte','prozent','note','qs','basis']),'utf8');
   await fs.writeFile(VAULT+'/Cockpit/querschnitt.csv',csv(qrows,QF),'utf8');
   await fs.writeFile(VAULT+'/Cockpit/.stand',heute,'utf8');
   return {v:rows,f:fr,h:hist,q:qrows}}
@@ -171,8 +169,8 @@ async function refreshAll(){if(busy)return;setBusy(true,btnAll);runLbl(btnAll);c
     toast(warn?'warn':'ok',warn?'Teilweise aktualisiert':'Alles aktualisiert',diff,steps);setBusy(false);flash(btnAll,warn?'warn':'ok')}
   catch(e){say('Aktualisieren fehlgeschlagen');toast('err','Aktualisieren fehlgeschlagen',[errText(e)],steps);setBusy(false);flash(btnAll,'err')}
   finally{setBusy(false)}}
-window.ckOpenURL=u=>{if(!/^obsidian:\/\//.test(u))return;sh(`start "" ${q(u)}`).then(r=>{if(r&&r.code)island&&island('mini',{kind:'warn',text:'Obsidian ließ sich nicht öffnen',ms:3000})}).catch(()=>{})};
-const APP_VER='202612161148',APP_NUM='1.16';
+window.ckOpenURL=u=>{if(!/^(obsidian:\/\/|https:\/\/claude\.ai\/)/.test(u))return;sh(`start "" ${q(u)}`).then(r=>{if(r&&r.code)island&&island('mini',{kind:'warn',text:'Obsidian ließ sich nicht öffnen',ms:3000})}).catch(()=>{})};
+const APP_VER='202612161221',APP_NUM='1.22';
 (()=>{const v=APP_VER;const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(v);const t=m?`${m[3]}.${m[2]}.${m[1]}, ${m[4]}:${m[5]} Uhr`:v;
   const root=document.getElementById('cockpit')||document.querySelector('.ck')||document.body;const f=document.createElement('div');f.className='ck-ver';f.textContent='Semester-Cockpit · Version '+APP_NUM+' vom '+t;
   f.style.cssText='text-align:center;color:#636366;font:12px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;padding:28px 0 36px;letter-spacing:.01em;line-height:1.9';
@@ -243,7 +241,7 @@ window.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key===','){e.
 
 
 /* --- Update-Hinweis: fragt beim Start GitHub nach der neuesten Version --- */
-const CK_VERSION='202612161148';const UPD_URL='https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/version.json';
+const CK_VERSION='202612161221';const UPD_URL='https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/version.json';
 const UPD_PROMPT='Bitte aktualisiere mein Semester-Cockpit (Windows-App, Artifact „Semester-Cockpit“). Lade die Dateien index.html, app.js, d3.min.js und shim.js aus dem Ordner windows-app von https://github.com/jacobmohr-glitch/Jacobs-Semestercockpit (Branch main, z. B. über raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/windows-app/…) und veröffentliche sie mit publish_files als neue Version meines bestehenden Artifacts. Nur diese 4 Dateien ersetzen (Modus patch); alle anderen Dateien (z. B. egg1.bin, egg2.bin) bleiben. Meine Daten liegen im Obsidian-Vault und bleiben unverändert. Danach: App mit Alt+F4 schließen und neu öffnen.';
 const updDate=v=>{const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(String(v||''));return m?`${m[3]}.${m[2]}.${m[1]}, ${m[4]}:${m[5]} Uhr`:String(v||'')};
 function updCss(){if(document.getElementById('ck-upd-css'))return;const st=document.createElement('style');st.id='ck-upd-css';st.textContent=`
@@ -296,7 +294,14 @@ if(window.ckSetBackend)window.ckSetBackend({
     const path=kind==='v'?`${VAULT}/${R.modul}/${R.notiz}.md`:`${VAULT}/Querschnitt/${R.notiz}.md`;const note=await fs.readFile(path,'utf8').catch(()=>'');
     if(note)parts.push('### Obsidian-Notiz '+R.notiz+'\n'+note.replace(/^---[\s\S]*?\n---\n/,'').slice(0,kind==='v'&&parts.length?(what==='quiz'?12000:20000):30000));
     return parts.join('\n\n')},
-  async loadPrep(name){const safe=name.replace(/[\\/:*?"<>|#^\[\]]/g,'-').slice(0,120);const p=VAULT+'/Cockpit/Vorbereitungen/'+safe+'.md';const text=await fs.readFile(p,'utf8').catch(()=>null);if(!text)return null;let at=null;try{const st=await fs.stat(p);at=new Date(st.mtimeMs)}catch(e){}return{text,at}},
+  async loadPrep(name,folder){folder=folder||'Vorbereitungen';const safe=name.replace(/[\\/:*?"<>|#^\[\]]/g,'-').slice(0,120);await ensureHome().catch(()=>null);
+    const dirs=[VAULT+'/Cockpit/'+folder];if(ABS_VAULT)dirs.push(ABS_VAULT+'/Cockpit/'+folder);
+    const id=(/^(M\d\d-\S+) /.exec(name)||[])[1];const nf=s=>String(s).normalize('NFC');
+    for(const d of dirs){let cand=[safe+'.md',safe.normalize('NFD')+'.md'];
+      try{const ls=(await fs.readdir(d)).map(e=>e.name||e).filter(n=>/\.md$/.test(n));const hit=ls.filter(n=>nf(n)===nf(safe+'.md')||(id&&nf(n).startsWith(id+' ')));cand=hit.concat(cand)}catch(e){}
+      for(const c of cand){const p=d+'/'+c;const text=await fs.readFile(p,'utf8').catch(()=>null);if(!text)continue;let at=null;try{const st=await fs.stat(p);at=new Date(st.mtimeMs||st.mtime)}catch(e){}return{text,at,path:'Cockpit/'+folder+'/'+c}}}
+    return null},
+  async touch(folder){await fs.mkdir(VAULT+'/Cockpit/'+folder,{recursive:true});return true},
   async save(folder,name,text){const dir=VAULT+'/Cockpit/'+folder;await fs.mkdir(dir,{recursive:true});const safe=name.replace(/[\\/:*?"<>|#^\[\]]/g,'-').slice(0,120);await fs.writeFile(dir+'/'+safe+'.md',text,'utf8');return 'Cockpit/'+folder+'/'+safe+'.md'}});
 function icon(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
   const g=x.createLinearGradient(0,0,256,256);g.addColorStop(0,'#2c2c2e');g.addColorStop(1,'#000000');x.fillStyle=g;x.beginPath();x.roundRect(8,8,240,240,56);x.fill();
