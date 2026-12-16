@@ -1,14 +1,16 @@
 {
- "version": "202612161221",
- "win": "202612161221",
- "web": "202612161221",
- "name": "1.22",
+ "version": "202612161254",
+ "win": "202612161254",
+ "web": "202612161254",
+ "name": "1.24",
  "notes": [
-  "Als Nächstes und Notenprognose richten sich nach deinem eigenen Stundenplan: Nur Veranstaltungen, die schon dran waren, zählen. Module, die noch kommen, drücken den Lernstand nicht mehr",
-  "Eine fertige Vorbereitung bleibt in der Veranstaltungs-Karte gespeichert, auch nach Neustart und wenn das Fenster im Hintergrund war",
-  "Ist eine Vorbereitung fertig, bleibt oben eine kleine Kapsel stehen, bis du sie öffnest oder mit ✕ schließt",
-  "Neu: ⚡ 2-Minuten-Briefing, ein ganz kurzes Briefing zur Veranstaltung ohne Altfragen-Abgleich",
-  "Unter jeder Vorbereitung kannst du jetzt direkt nachfragen, die Antworten werden mitgespeichert"
+  "Als Nächstes und Notenprognose richten sich nach deinem eigenen Stundenplan",
+  "Eine fertige Vorbereitung bleibt gespeichert, auch nach Neustart",
+  "Kapsel oben für fertige Vorbereitungen",
+  "⚡ 2-Minuten-Briefing",
+  "Direkt nachfragen unter jeder Vorbereitung",
+  "Unten: Knopf „Nach Updates suchen“",
+  "Kleine Fehlerbehebungen"
  ],
- "news": true
+ "news": false
 }

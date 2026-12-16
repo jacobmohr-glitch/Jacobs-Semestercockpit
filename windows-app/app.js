@@ -170,7 +170,7 @@ async function refreshAll(){if(busy)return;setBusy(true,btnAll);runLbl(btnAll);c
   catch(e){say('Aktualisieren fehlgeschlagen');toast('err','Aktualisieren fehlgeschlagen',[errText(e)],steps);setBusy(false);flash(btnAll,'err')}
   finally{setBusy(false)}}
 window.ckOpenURL=u=>{if(!/^(obsidian:\/\/|https:\/\/claude\.ai\/)/.test(u))return;sh(`start "" ${q(u)}`).then(r=>{if(r&&r.code)island&&island('mini',{kind:'warn',text:'Obsidian ließ sich nicht öffnen',ms:3000})}).catch(()=>{})};
-const APP_VER='202612161221',APP_NUM='1.22';
+const APP_VER='202612161254',APP_NUM='1.24';
 (()=>{const v=APP_VER;const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(v);const t=m?`${m[3]}.${m[2]}.${m[1]}, ${m[4]}:${m[5]} Uhr`:v;
   const root=document.getElementById('cockpit')||document.querySelector('.ck')||document.body;const f=document.createElement('div');f.className='ck-ver';f.textContent='Semester-Cockpit · Version '+APP_NUM+' vom '+t;
   f.style.cssText='text-align:center;color:#636366;font:12px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;padding:28px 0 36px;letter-spacing:.01em;line-height:1.9';
@@ -181,7 +181,22 @@ const APP_VER='202612161221',APP_NUM='1.22';
 .ck-ver .nm.ema:hover::after{animation:ckHeart 1.1s ease-in-out .35s infinite}
 @keyframes ckHeart{0%,100%{transform:translate(-50%,0) scale(1)}15%{transform:translate(-50%,0) scale(1.15)}30%{transform:translate(-50%,0) scale(1)}45%{transform:translate(-50%,0) scale(1.1)}}`;document.head.append(st);
   const by=document.createElement('span');by.className='by';const nm=(t,c,tip)=>{const e=document.createElement('span');e.className='nm '+c;e.textContent=t;e.dataset.t=tip;return e};
-  by.append('von Jacob für ',nm('Ema','ema','❤️ 🇸🇮'),' und ',nm('Jan','jan','Begründer der MC Arena und Bierballlegende 🍺'));f.append(by);root.append(f)})();
+  by.append('von Jacob für ',nm('Ema','ema','❤️ 🇸🇮'),' und ',nm('Jan','jan','Begründer der MC Arena und Bierballlegende 🍺'));
+  /* Knopf „Nach Updates suchen“ (1.23): prüft version.json im Repo sofort; Freunde-Kopien setzen window.ckUpdCheck (öffnet das Update-Blatt) */
+  const us=document.createElement('style');us.textContent=`.ck-ver .upc{all:unset;display:inline-flex;align-items:center;gap:6px;margin:2px 0 8px;padding:5px 13px;border-radius:14px;background:rgba(120,120,128,.18);color:#aeaeb2;font:600 12px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;cursor:pointer;transition:background .2s,color .2s,transform .15s cubic-bezier(.32,.72,0,1);-webkit-app-region:no-drag;app-region:no-drag}
+.ck-ver .upc:hover{background:rgba(120,120,128,.3);color:#f5f5f7}.ck-ver .upc:active{transform:scale(.95)}.ck-ver .upc[disabled]{cursor:default;opacity:.8}
+.ck-ver .upc.ok{color:#30d158;background:rgba(48,209,88,.14)}.ck-ver .upc.neu{color:#64d2ff;background:rgba(10,132,255,.18)}.ck-ver .upc.err{color:#ff9f0a;background:rgba(255,159,10,.14)}
+.ck-ver .upc i{width:11px;height:11px;border-radius:50%;border:1.5px solid currentColor;border-right-color:transparent;animation:ckUpcSp .8s linear infinite}@keyframes ckUpcSp{to{transform:rotate(360deg)}}`;document.head.append(us);
+  const ub=document.createElement('button');ub.type='button';ub.className='upc';ub.textContent='Nach Updates suchen';const ubr=document.createElement('div');ubr.append(ub);
+  const URL0='https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/version.json';let ubT=0;
+  const plain=async()=>{const r=await sh((/^win/i.test(navigator.platform)?'curl.exe':'curl')+' -fsSL -m 8 '+URL0,12000);if(r.code||!r.stdout)throw new Error('offline');const j=JSON.parse(r.stdout);return {neu:!!j.win&&String(j.win)>APP_VER,j}};
+  ub.onclick=async ev=>{ev.stopPropagation();if(ub.disabled)return;clearTimeout(ubT);ub.disabled=true;ub.className='upc';ub.replaceChildren(document.createElement('i'),'Suche …');let r;
+    try{r=window.ckUpdCheck?await window.ckUpdCheck():await plain()}catch(e){r={err:1}}
+    ub.disabled=false;if(r.err){ub.className='upc err';ub.textContent='Keine Verbindung zu GitHub · nochmal versuchen'}
+    else if(r.neu){ub.className='upc neu';ub.textContent='⬆ Version '+((r.j&&r.j.name)||'')+' verfügbar'+(window.ckUpdCheck?'':' (im Repo)')}
+    else{ub.className='upc ok';ub.textContent='✓ Du hast die neueste Version'}
+    ubT=setTimeout(()=>{ub.className='upc';ub.textContent='Nach Updates suchen'},6000)};
+  f.append(ubr,by);root.append(f)})();
 /* --- Einrichtung zum Durchklicken (erster Start, später Strg+,) --- */
 const ZSTD_WRAP_UNUSED=site=>`#!/usr/bin/python3
 import sys
@@ -241,8 +256,8 @@ window.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key===','){e.
 
 
 /* --- Update-Hinweis: fragt beim Start GitHub nach der neuesten Version --- */
-const CK_VERSION='202612161221';const UPD_URL='https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/version.json';
-const UPD_PROMPT='Bitte aktualisiere mein Semester-Cockpit (Windows-App, Artifact „Semester-Cockpit“). Lade die Dateien index.html, app.js, d3.min.js und shim.js aus dem Ordner windows-app von https://github.com/jacobmohr-glitch/Jacobs-Semestercockpit (Branch main, z. B. über raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/windows-app/…) und veröffentliche sie mit publish_files als neue Version meines bestehenden Artifacts. Nur diese 4 Dateien ersetzen (Modus patch); alle anderen Dateien (z. B. egg1.bin, egg2.bin) bleiben. Meine Daten liegen im Obsidian-Vault und bleiben unverändert. Danach: App mit Alt+F4 schließen und neu öffnen.';
+const CK_VERSION='202612161254';const UPD_URL='https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/version.json';
+const UPD_PROMPT='Bitte aktualisiere mein Semester-Cockpit (Windows-App, Artifact „Semester-Cockpit“). Lade die Dateien index.html, app.js, d3.min.js und shim.js aus dem Ordner windows-app von https://github.com/jacobmohr-glitch/Jacobs-Semestercockpit (Branch main, z. B. über raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/windows-app/…) und veröffentliche sie mit publish_files als neue Version meines bestehenden Artifacts. Nur diese 4 Dateien ersetzen (Modus patch); alle anderen Dateien bleiben unbedingt liegen, vor allem egg1.bin, egg2.bin und ältere Foto-Dateien wie face.webp, prof.webp, face.jpg oder prof.jpg. Meine Daten liegen im Obsidian-Vault und bleiben unverändert. Danach: App mit Alt+F4 schließen und neu öffnen.';
 const updDate=v=>{const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(String(v||''));return m?`${m[3]}.${m[2]}.${m[1]}, ${m[4]}:${m[5]} Uhr`:String(v||'')};
 function updCss(){if(document.getElementById('ck-upd-css'))return;const st=document.createElement('style');st.id='ck-upd-css';st.textContent=`
 button.ck-upd{display:inline-flex!important;align-items:center;gap:7px;margin-left:6px;border:0!important;border-radius:16px!important;padding:6px 12px 6px 10px!important;background:rgba(10,132,255,.18)!important;color:#64d2ff!important;box-shadow:none!important;font:600 12.5px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;cursor:pointer;-webkit-app-region:no-drag;transition:background .2s,transform .15s;animation:ckUpdIn .5s cubic-bezier(.2,.9,.3,1.2)}
@@ -273,6 +288,7 @@ function updSheet(j){const U=window.ckUI;const el=(t,c,p,x)=>{const e=document.c
   const row=el('div','row',sh);el('p',null,row,'Der Auftrag liegt zusätzlich in der Zwischenablage. Deine Daten im Vault bleiben.');const b2=el('button','b2',row,'Später');b2.type='button';const b1=el('a','b1',row,'Mit Claude aktualisieren');b1.href='https://claude.ai/new?q='+encodeURIComponent(UPD_PROMPT);b1.target='_blank';b1.rel='noopener';b1.style.textDecoration='none';
   b2.onclick=()=>U?U.closeOv():ov.remove();b1.onclick=()=>{navigator.clipboard.writeText(UPD_PROMPT).catch(()=>{});setTimeout(()=>{b1.textContent='✓ Claude ist offen · Senden drücken';b1.classList.add('ok')},300)};
   let ov=null;if(U&&U.openOv)U.openOv(sh);else{ov=el('div','ck-ov in',document.body);ov.append(sh)}}
+window.ckUpdCheck=async()=>{const r=await sh((/^win/i.test(navigator.platform)?'curl.exe':'curl')+' -fsSL -m 8 '+UPD_URL,12000);if(r.code||!r.stdout)throw new Error('offline');const j=JSON.parse(r.stdout);if(!j.win||String(j.win)<=CK_VERSION)return {neu:false,j};updCss();updSheet(j);return {neu:true,j}};
 async function checkUpdate(){if(document.visibilityState!=='visible'){const f=()=>{if(document.visibilityState==='visible'){document.removeEventListener('visibilitychange',f);checkUpdate()}};document.addEventListener('visibilitychange',f);return}try{const r=await sh(`curl.exe -fsSL -m 8 ${q(UPD_URL)}`,12000);if(r.code||!r.stdout)return;const j=JSON.parse(r.stdout);if(!j.win||String(j.win)<=CK_VERSION)return;
   if(document.querySelector('.ck-upd'))return;updCss();const b=document.createElement('button');b.className='ck-upd';b.type='button';b.append(document.createElement('i'),'Update verfügbar');b.title='Neue Version '+(j.name||'')+' vom '+updDate(j.win);
   b.onclick=()=>updSheet(j);btnAll.after(b);island('mini',{kind:'ok',text:'Neue Version verfügbar · oben auf „Update verfügbar“ klicken',ms:5000})}catch(e){}}
