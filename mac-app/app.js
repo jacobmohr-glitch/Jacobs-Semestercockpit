@@ -89,13 +89,14 @@ let toastT=null;
 /* Dynamic Island oben in der Mitte (ersetzt die Mitteilung oben rechts) */
 const isl=document.createElement('div');isl.className='ck-isl';isl.setAttribute('role','status');isl.setAttribute('aria-live','polite');document.body.append(isl);
 const islRow=(ic,txt)=>{const r=document.createElement('div');r.className='row';const i=document.createElement('span');i.className='ii';if(ic==='spin'){i.className='ii sp'}else i.textContent=ic;const t=document.createElement('span');t.className='tx';t.textContent=txt;r.append(i,t);return r};
-function island(mode,{kind='ok',title='',lines=[],steps=[],text='',ms=0}={}){clearTimeout(toastT);isl.className='ck-isl on '+mode+' '+kind;isl.replaceChildren();
+function island(mode,{kind='ok',title='',lines=[],steps=[],text='',ms=0,onClick=null}={}){clearTimeout(toastT);isl.className='ck-isl on '+mode+' '+kind+(onClick?' act':'');isl.replaceChildren();isl._cb=onClick;
   if(mode==='mini'){isl.append(islRow(kind==='busy'?'spin':kind==='ok'?'✓':kind==='warn'?'!':'✕',text))}
   else{const hd=islRow(kind==='ok'?'✓':kind==='warn'?'!':'✕',title);const tm=document.createElement('time');tm.textContent=hhmm();hd.append(tm);isl.append(hd);const bd=document.createElement('div');bd.className='bd';
     if(steps.length){const ul=document.createElement('ul');ul.className='st';steps.forEach(([ok,tx])=>{const li=document.createElement('li');li.className=ok===true?'y':ok===false?'n':'s';li.textContent=tx;ul.append(li)});bd.append(ul)}
     if(lines.length){const ul=document.createElement('ul');ul.className='ch';lines.forEach(tx=>{const li=document.createElement('li');li.textContent=tx;ul.append(li)});bd.append(ul)}isl.append(bd)}
   if(ms)toastT=setTimeout(()=>{if(mode==='big'&&kind==='ok'){island('mini',{kind:'ok',text:title,ms:2200})}else isl.classList.remove('on')},ms)}
-isl.addEventListener('click',()=>{if(isl.classList.contains('big'))isl.classList.remove('on')});
+isl.addEventListener('click',()=>{if(isl._cb){const f=isl._cb;isl._cb=null;clearTimeout(toastT);isl.classList.remove('on');f();return}if(isl.classList.contains('big'))isl.classList.remove('on')});
+{const st=document.createElement('style');st.textContent='.ck-isl.act{cursor:pointer}.ck-isl.act .tx{text-decoration:none}.ck-isl.act:hover{transform:translateX(-50%) scale(1.04)}';document.head.append(st)}
 window.ckIsland=island;
 function toast(kind,title,lines,steps){island('big',{kind,title,lines:lines||[],steps:steps||[],ms:kind==='ok'?7000:0})}
 const LS=r=>window.ckLs?window.ckLs(r):0;
@@ -174,7 +175,7 @@ async function refreshAll(){if(busy)return;setBusy(true,btnAll);runLbl(btnAll);c
   catch(e){say('Aktualisieren fehlgeschlagen');toast('err','Aktualisieren fehlgeschlagen',[errText(e)],steps);setBusy(false);flash(btnAll,'err')}
   finally{setBusy(false)}}
 window.ckOpenURL=u=>{if(!/^obsidian:\/\//.test(u))return;sh(`open ${q(u)}`).then(r=>{if(r&&r.code)island&&island('mini',{kind:'warn',text:'Obsidian ließ sich nicht öffnen',ms:3000})}).catch(()=>{})};
-const APP_VER='202612160905',APP_NUM='1.5';
+const APP_VER='202612161011',APP_NUM='1.8';
 (()=>{const v=APP_VER;const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(v);const t=m?`${m[3]}.${m[2]}.${m[1]}, ${m[4]}:${m[5]} Uhr`:v;
   const root=document.getElementById('cockpit')||document.querySelector('.ck')||document.body;const f=document.createElement('div');f.className='ck-ver';f.textContent='Semester-Cockpit · Version '+APP_NUM+' vom '+t;
   f.style.cssText='text-align:center;color:#636366;font:12px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;padding:28px 0 36px;letter-spacing:.01em;line-height:1.9';
@@ -245,7 +246,7 @@ window.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key===','){e.
 
 
 /* --- Update-Hinweis: fragt beim Start GitHub nach der neuesten Version --- */
-const CK_VERSION='202612160905';const UPD_URL='https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/version.json';
+const CK_VERSION='202612161011';const UPD_URL='https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/version.json';
 const UPD_PROMPT='Bitte aktualisiere mein Semester-Cockpit (Mac-App, Artifact „Semester-Cockpit“). Lade die Dateien index.html, app.js, d3.min.js und shim.js aus dem Ordner mac-app von https://github.com/jacobmohr-glitch/Jacobs-Semestercockpit (Branch main, z. B. über raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/mac-app/…) und veröffentliche sie mit publish_files als neue Version meines bestehenden Artifacts. Nur diese 4 Dateien ersetzen (Modus patch); alle anderen Dateien (z. B. egg1.bin, egg2.bin) bleiben. Meine Daten liegen im Obsidian-Vault und bleiben unverändert. Danach: App mit ⌘Q schließen und neu öffnen.';
 const updDate=v=>{const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(String(v||''));return m?`${m[3]}.${m[2]}.${m[1]}, ${m[4]}:${m[5]} Uhr`:String(v||'')};
 function updCss(){if(document.getElementById('ck-upd-css'))return;const st=document.createElement('style');st.id='ck-upd-css';st.textContent=`
@@ -298,6 +299,7 @@ if(window.ckSetBackend)window.ckSetBackend({
     const path=kind==='v'?`${VAULT}/${R.modul}/${R.notiz}.md`:`${VAULT}/Querschnitt/${R.notiz}.md`;const note=await fs.readFile(path,'utf8').catch(()=>'');
     if(note)parts.push('### Obsidian-Notiz '+R.notiz+'\n'+note.replace(/^---[\s\S]*?\n---\n/,'').slice(0,kind==='v'&&parts.length?(what==='quiz'?12000:20000):30000));
     return parts.join('\n\n')},
+  async loadPrep(name){const safe=name.replace(/[\\/:*?"<>|#^\[\]]/g,'-').slice(0,120);const p=VAULT+'/Cockpit/Vorbereitungen/'+safe+'.md';const text=await fs.readFile(p,'utf8').catch(()=>null);if(!text)return null;let at=null;try{const st=await fs.stat(p);at=new Date(st.mtimeMs)}catch(e){}return{text,at}},
   async save(folder,name,text){const dir=VAULT+'/Cockpit/'+folder;await fs.mkdir(dir,{recursive:true});const safe=name.replace(/[\\/:*?"<>|#^\[\]]/g,'-').slice(0,120);await fs.writeFile(dir+'/'+safe+'.md',text,'utf8');return 'Cockpit/'+folder+'/'+safe+'.md'}});
 function icon(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
   const g=x.createLinearGradient(0,0,256,256);g.addColorStop(0,'#2c2c2e');g.addColorStop(1,'#000000');x.fillStyle=g;x.beginPath();x.roundRect(8,8,240,240,56);x.fill();
