@@ -1,1 +1,11 @@
-{"version": "202612161011", "win": "202612161011", "web": "202612161011", "name": "1.8", "notes": ["Hellmodus: Knopf ☀︎ oben rechts (Vorsicht, Explosion)", "Vorbereitung läuft im Hintergrund, Mitteilung oben, fertige Vorbereitung bleibt gespeichert (Mac/Windows)", "Tour ruhiger und schöner"], "news": false}
+{
+ "version": "202612161021",
+ "win": "202612161021",
+ "web": "202612161021",
+ "name": "1.9",
+ "notes": [
+  "Die obere Leiste schrumpft beim Scrollen zu einer Dynamic Island mit zwei Icons für Vault und Anki",
+  "Beim Darüberfahren zeigt die Island, was aktualisiert wird"
+ ],
+ "news": false
+}

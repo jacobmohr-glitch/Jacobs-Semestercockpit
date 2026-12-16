@@ -2125,5 +2125,65 @@ const toggle=()=>light()?dark():boom();
 const mount=()=>{const sb=document.querySelector('.ck-srch');if(!sb){setTimeout(mount,500);return}if(document.querySelector('.ck-thm'))return;
  btn=document.createElement('button');btn.type='button';btn.className='ck-thm';btn.onclick=toggle;setIcon();sb.parentNode.insertBefore(btn,sb)};
 window.ckTheme=toggle;mount()})();
+
+/* ===== Leiste → Dynamic Island beim Scrollen (ck-pill, 1.9) ===== */
+(()=>{const bar=document.getElementById('ck-bar');if(!bar||document.querySelector('.ck-pill'))return;
+const WIN=window.CK_PLATFORM==='win',K=WIN?'Strg+':'⌘',KS=WIN?'Strg+Umschalt+':'⇧⌘';
+const css=`.ck-bar{transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .3s ease}
+.ck-bar.mini{transform:translateY(-110%);opacity:0;pointer-events:none}
+.ck-pill{position:fixed;top:10px;left:50%;z-index:59;display:flex;flex-direction:column;align-items:center;background:#000;color:#f5f5f7;border:.5px solid rgba(255,255,255,.14);box-shadow:0 8px 24px rgba(0,0,0,.45);border-radius:20px;width:330px;max-width:calc(100vw - 40px);overflow:hidden;opacity:0;pointer-events:none;transform:translateX(-50%) scale(.96);font:500 12px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;app-region:no-drag;-webkit-app-region:no-drag;transition:width .5s cubic-bezier(.2,.9,.3,1.1),border-radius .45s,opacity .25s,transform .45s cubic-bezier(.2,.9,.3,1.2)}
+.ck-pill.on{opacity:1;pointer-events:auto;width:96px;transform:translateX(-50%) scale(1)}
+.ck-pill.on.open{width:268px;border-radius:22px}
+body:has(.ck-isl.on) .ck-pill{opacity:0!important;pointer-events:none!important;transform:translateX(-50%) scale(.9)}
+.ck-pill .ic{display:flex;gap:6px;padding:4px 7px;justify-content:center}
+.ck-pill button{all:unset;box-sizing:border-box;width:36px;height:28px;border-radius:14px;display:grid;place-items:center;color:#f5f5f7;cursor:pointer;position:relative;transition:background .2s,color .2s,transform .12s cubic-bezier(.3,.7,.4,1.4)}
+.ck-pill button:hover,.ck-pill button.hv{background:rgba(120,120,128,.36)}
+.ck-pill button:active{transform:scale(.88)}
+.ck-pill button:focus-visible{outline:2px solid #64d2ff;outline-offset:1px}
+.ck-pill button[disabled]{cursor:progress}
+.ck-pill button[hidden]{display:none}
+.ck-pill svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ck-pill button.run svg{opacity:.35}
+.ck-pill button.run::after{content:"";position:absolute;inset:4px 8px;border-radius:50%;border:2px solid rgba(255,255,255,.18);border-top-color:#0a84ff;animation:ckspin 1s linear infinite}
+.ck-pill button.r-ok{background:#30d158;color:#000}.ck-pill button.r-warn{background:#ff9f0a;color:#000}.ck-pill button.r-err{background:#ff453a;color:#fff}
+.ck-pill .lb{max-height:0;opacity:0;width:268px;box-sizing:border-box;padding:0 16px;transition:max-height .45s cubic-bezier(.2,.9,.3,1.05),opacity .25s .05s,padding .45s}
+.ck-pill.open .lb{max-height:140px;opacity:1;padding:2px 16px 12px}
+.ck-pill .lb b{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:600;color:#f5f5f7}
+.ck-pill .lb kbd{font:500 11px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#98989d}
+.ck-pill .lb p{margin:3px 0 0;color:#c7c7cc;font-weight:400}
+.ck-pill .lb small{display:block;margin-top:6px;color:#98989d;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ck-pill .lb small.ok{color:#30d158}
+html.ck-light .ck-pill{background:#000!important;color:#f5f5f7!important;border-color:rgba(255,255,255,.14)!important}
+html.ck-light .ck-pill button:not(.r-ok):not(.r-warn){color:#f5f5f7!important}html.ck-light .ck-pill .lb b{color:#f5f5f7!important}html.ck-light .ck-pill .lb p{color:#c7c7cc!important}html.ck-light .ck-pill .lb small,html.ck-light .ck-pill .lb kbd{color:#98989d!important}html.ck-light .ck-pill .lb small.ok{color:#30d158!important}html.ck-light .ck-pill button:hover,html.ck-light .ck-pill button.hv{background:rgba(120,120,128,.36)!important}
+@media (prefers-reduced-motion:reduce){.ck-bar,.ck-pill,.ck-pill .lb{transition:opacity .2s!important}}`;
+const st=document.createElement('style');st.dataset.ckPill='';st.textContent=css;document.head.append(st);
+const real={v:document.getElementById('ck-refresh'),a:document.getElementById('ck-all')};
+const ICON={v:'<svg viewBox="0 0 20 20"><path d="M5 2.8h7l3.2 3.2v11.2H5z"/><path d="M12 2.8V6h3.2"/><path d="M7.6 10h4.8M7.6 13h4.8"/></svg>',
+ a:'<svg viewBox="0 0 20 20"><rect x="3.2" y="5.6" width="10.4" height="11.6" rx="2"/><path d="M6.6 5.6V4.8a2 2 0 0 1 2-2h6.2a2 2 0 0 1 2 2v8.4a2 2 0 0 1-2 2h-1.2"/><path d="m8.4 8.6.9 1.9 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L5.5 10.8l2-.3z"/></svg>'};
+const INFO={v:['Vault neu lesen',K+'R','Liest deine Obsidian-Notizen neu: Fortschritt, Fehler, Lücken, Stundenplan.'],
+ a:['Alles inkl. Anki',KS+'R','Synchronisiert Anki, übernimmt den Kartenstand ins Vault und liest danach alles neu. Anki muss offen sein.']};
+const pill=document.createElement('div');pill.className='ck-pill';pill.setAttribute('role','toolbar');pill.setAttribute('aria-label','Aktualisieren');
+const ic=document.createElement('div');ic.className='ic';const lb=document.createElement('div');lb.className='lb';pill.append(ic,lb);
+const mine={};
+for(const k of ['v','a']){const b=document.createElement('button');b.type='button';b.innerHTML=ICON[k];b.setAttribute('aria-label',INFO[k][0]);mine[k]=b;ic.append(b);
+ b.addEventListener('click',()=>{const r=real[k];if(r&&!r.disabled)r.click()});
+ b.addEventListener('mouseenter',()=>show(k));b.addEventListener('focus',()=>show(k))}
+let cur=null,hideT=0;
+function show(k){clearTimeout(hideT);cur=k;for(const x in mine)mine[x].classList.toggle('hv',x===k);
+ const [t,kb,d]=INFO[k];const m=(document.getElementById('ck-msg')||{}).textContent||'';
+ lb.innerHTML='';const h=document.createElement('b');h.textContent=t;const kk=document.createElement('kbd');kk.textContent=kb;h.append(kk);
+ const p=document.createElement('p');p.textContent=d;const s=document.createElement('small');s.textContent=m;if(bar.classList.contains('fresh'))s.className='ok';lb.append(h,p);if(m)lb.append(s);pill.classList.add('open')}
+function hide(){hideT=setTimeout(()=>{cur=null;pill.classList.remove('open');for(const x in mine)mine[x].classList.remove('hv')},180)}
+pill.addEventListener('mouseleave',hide);pill.addEventListener('focusout',e=>{if(!pill.contains(e.relatedTarget))hide()});
+const sync=()=>{for(const k in mine){const r=real[k],b=mine[k];if(!r){b.hidden=true;continue}b.hidden=r.hidden;b.disabled=r.disabled;
+ for(const c of ['run','r-ok','r-warn','r-err'])b.classList.toggle(c,r.classList.contains(c))}
+ pill.hidden=!Object.values(mine).some(b=>!b.hidden);if(cur&&pill.classList.contains('open'))show(cur)};
+const mo=new MutationObserver(sync);for(const k in real)if(real[k])mo.observe(real[k],{attributes:true,attributeFilter:['class','hidden','disabled']});
+mo.observe(bar,{attributes:true,attributeFilter:['class']});const msg=document.getElementById('ck-msg');if(msg)mo.observe(msg,{childList:true,characterData:true,subtree:true});
+document.body.append(pill);sync();
+let mini=false;const TH=48;
+const upd=()=>{const y=window.scrollY||document.documentElement.scrollTop||0;const m=y>(mini?TH-20:TH);if(m===mini)return;mini=m;
+ bar.classList.toggle('mini',m);pill.classList.toggle('on',m);if(!m){pill.classList.remove('open');cur=null}};
+addEventListener('scroll',upd,{passive:true});upd()})();
 </script>
 </body></html>
