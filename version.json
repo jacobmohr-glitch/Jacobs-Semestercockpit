@@ -1,11 +1,12 @@
 {
- "version": "202612161021",
- "win": "202612161021",
- "web": "202612161021",
- "name": "1.9",
+ "version": "202612161148",
+ "win": "202612161148",
+ "web": "202612161148",
+ "name": "1.16",
  "notes": [
-  "Die obere Leiste schrumpft beim Scrollen zu einer Dynamic Island mit zwei Icons für Vault und Anki",
-  "Beim Darüberfahren zeigt die Island, was aktualisiert wird"
+  "Vault, Anki, Pharma, Erkrankungen und Suche fliegen beim Scrollen in die Dynamic Island",
+  "Island zeigt laufende Vorbereitungen mit Fortschrittsring, Suche wächst aus der Island",
+  "Klausur-Countdown beim Hover über die Uhr, EKG schlägt schneller, je näher die Klausur rückt"
  ],
  "news": false
 }
