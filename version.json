@@ -1,10 +1,11 @@
 {
- "version": "202612171310",
- "win": "202612171310",
- "web": "202612171310",
- "name": "1.40",
+ "version": "202612172329",
+ "win": "202612172329",
+ "web": "202612172329",
+ "name": "1.42",
  "notes": [
-  "POL-Funktion: POL-Termine im Stundenplan anklickbar, eigene POL-Karte mit allen Fällen, Fallvignette, Befunde, Notizen und Lernziele, Claude als Tutor, Lernziele ausarbeiten, Differenzialdiagnosen, Klausur-Brücke, Spickzettel und Erinnerungen (nur Mac-App)"
+  "Scrollleiste: nur noch ein dezenter Griff beim Scrollen, keine helle Schiene mehr",
+  "Stundenplan: Einrichtung fragt zuerst nach deinem eigenen Stundenplan, einmalige Prüfung nach dem Update, eigener Plan wird zusätzlich im Vault gesichert"
  ],
  "news": true
 }

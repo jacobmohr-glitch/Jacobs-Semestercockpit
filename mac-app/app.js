@@ -174,7 +174,7 @@ async function refreshAll(){if(busy)return;setBusy(true,btnAll);runLbl(btnAll);c
   catch(e){say('Aktualisieren fehlgeschlagen');toast('err','Aktualisieren fehlgeschlagen',[errText(e)],steps);setBusy(false);flash(btnAll,'err')}
   finally{setBusy(false)}}
 window.ckOpenURL=u=>{if(!/^(obsidian:\/\/|https:\/\/claude\.ai\/|https:\/\/next\.amboss\.com\/de\/search\?|https:\/\/viamedici\.thieme\.de\/suche\?|https:\/\/github\.com\/[\w-]+\/[\w-]+\/issues\/new\?)/.test(u))return;sh(`open ${q(u)}`).then(r=>{if(r&&r.code)island&&island('mini',{kind:'warn',text:'Obsidian ließ sich nicht öffnen',ms:3000})}).catch(()=>{})};
-const APP_VER='202612171310',APP_NUM='1.40';
+const APP_VER='202612172329',APP_NUM='1.42';
 (()=>{const v=APP_VER;const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(v);const t=m?`${m[3]}.${m[2]}.${m[1]}, ${m[4]}:${m[5]} Uhr`:v;
   const root=document.getElementById('cockpit')||document.querySelector('.ck')||document.body;const f=document.createElement('div');f.className='ck-ver';f.textContent='Semester-Cockpit · Version '+APP_NUM+' vom '+t;
   f.style.cssText='text-align:center;color:#636366;font:12px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;padding:28px 0 36px;letter-spacing:.01em;line-height:1.9';
@@ -241,15 +241,21 @@ function wizard(){if(document.querySelector('.ck-wiz'))return;const W=document.c
 .ck-wiz .wl{margin-top:14px;display:grid;gap:7px}.ck-wiz .wl div{display:flex;gap:10px;align-items:flex-start}.ck-wiz .wl b{width:20px;flex:none;text-align:center}.ck-wiz .ok{color:#30d158}.ck-wiz .no{color:#ff9f0a}.ck-wiz .wt{color:#8e8e93}`;W.append(st);
   const cd=document.createElement('div');cd.className='cd';W.append(cd);
   const H=t=>{const e=document.createElement(t.split('.')[0]);if(t.includes('.'))e.className=t.split('.')[1];return e};
-  const steps=[s0,s1,s2,s3,s4];let k=0;
+  const steps=[s0,sP,s1,s2,s3,s4];let k=0;
   const show=(dir=1)=>{cd.replaceChildren();const d=H('div.dots');steps.forEach((_,i)=>{const x=H('i');if(i<=k)x.className='on';d.append(x)});cd.append(d);steps[k]();cd.animate([{opacity:0,transform:`translateX(${dir*30}px)`},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.8,.3,1)'})};
   const txt=(t,h)=>{const e=H(t);e.textContent=h;cd.append(e);return e};
   const acts=()=>{const a=H('div.ac');cd.append(a);return a};
   const B=(a,l,p,f)=>{const b=H('button'+(p?'.p':''));b.textContent=l;b.type='button';b.onclick=f;a.append(b);return b};
   const list=()=>{const c=H('div.wl');cd.append(c);return(ok,t)=>{const r=H('div');const i=H('b');i.className=ok===true?'ok':ok===false?'no':'wt';i.textContent=ok===true?'✓':ok===false?'!':'…';const s=H('span');s.textContent=t;r.append(i,s);c.append(r);return r}};
   const next=()=>{k++;show(1)},prev=()=>{k--;show(-1)};
-  function s0(){txt('h2','Willkommen im Semester-Cockpit');txt('p','In vier kurzen Schritten verbinden wir das Cockpit mit deinem Obsidian-Vault und deinem Anki. Jeder Knopf erledigt den Schritt direkt, du musst nichts im Terminal tippen.');
+  function s0(){txt('h2','Willkommen im Semester-Cockpit');txt('p','Zuerst stellst du deinen Stundenplan ein, dann verbinden wir das Cockpit in vier kurzen Schritten mit deinem Obsidian-Vault und deinem Anki. Jeder Knopf erledigt den Schritt direkt, du musst nichts im Terminal tippen.');
     txt('p','Am Anfang steht alles auf 0. Sobald du lernst und auf „Aktualisieren“ drückst, füllen sich Ringe, Landkarte, Notenkurve und Puls.');const a=acts();B(a,'Los geht’s','p',next);B(a,'Später',0,()=>W.remove())}
+  function sP(){txt('h2','Dein Stundenplan');txt('p','Alle Termine, Countdowns und Erinnerungen hängen an deinem Stundenplan. Ohne eigenen Export nutzt das Cockpit den Plan von Gruppe 11. Lade deshalb jetzt deinen eigenen: Charité-Stundenplan öffnen → Exportieren → Excel (.xlsx) oder CSV.');
+    const L=list();const P=window.ckPlan&&window.ckPlan.get();if(P)L(true,'Eigener Stundenplan vom '+new Date(P.at).toLocaleDateString('de-DE')+': '+P.n+' Termine');
+    const fi=H('input');fi.type='file';fi.accept='.xlsx,.csv,.txt';fi.hidden=true;cd.append(fi);const a=acts();
+    fi.onchange=async()=>{const f=fi.files&&fi.files[0];if(!f)return;const r=L(null,'Lese '+f.name+' …');try{const o=await window.ckPlan.importFile(f);r.remove();L(true,o.n+' Termine, '+o.ids+' Veranstaltungen erkannt');try{localStorage.setItem('ck-planchk-142','1')}catch(e){}try{window.ckPlanSync&&window.ckPlanSync()}catch(e){}a.replaceChildren();B(a,'Weiter','p',next);B(a,'Zurück',0,prev)}catch(e){r.remove();L(false,'Ging nicht: '+(e&&e.message||e))}};
+    if(!window.ckPlan){L(false,'Eigener Stundenplan geht nur in der App.');B(a,'Weiter','p',next);B(a,'Zurück',0,prev);return}
+    B(a,P?'Neuen Export laden':'Export laden','p',()=>fi.click());B(a,P?'Passt so':'Ich bin in Gruppe 11',0,()=>{try{if(!P)localStorage.setItem('ck-plan-wahl','g11');localStorage.setItem('ck-planchk-142','1')}catch(e){}try{window.ckPlanSync&&window.ckPlanSync()}catch(e){}next()});B(a,'Zurück',0,prev)}
   function s1(){txt('h2','1 · Zugriff erlauben');txt('p','Das Cockpit liest deine Notizen direkt von der Festplatte und schreibt seine Übersichten in den Ordner „Cockpit“ im Vault. Dafür fragt macOS einmal nach dem Vollzugriff.');
     const L=list();const a=acts();const b=B(a,'Zugriff erlauben','p',async()=>{b.disabled=true;try{const r=await desktop.permissions.request(['full-access']);if(r['full-access']==='granted'){L(true,'Zugriff erteilt');b.remove();B(a,'Weiter','p',next)}else{L(false,'Noch nicht erlaubt ('+r['full-access']+'). Bitte erneut versuchen.');b.disabled=false}}catch(e){L(false,errText(e));b.disabled=false}});B(a,'Zurück',0,prev)}
   async function s2(){txt('h2','2 · Obsidian-Vault');txt('p','Das Cockpit erwartet deinen Vault hier:');const c=H('p');const cc=H('code');cc.textContent=VAULT;c.append(cc);cd.append(c);
@@ -276,7 +282,7 @@ window.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key===','){e.
 
 
 /* --- Update-Hinweis: fragt beim Start GitHub nach der neuesten Version --- */
-const CK_VERSION='202612171310';const UPD_URL='https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/version.json';
+const CK_VERSION='202612172329';const UPD_URL='https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/version.json';
 const UPD_PROMPT='Bitte aktualisiere mein Semester-Cockpit (Mac-App, Artifact „Semester-Cockpit“). Lade die Dateien index.html, app.js, d3.min.js und shim.js aus dem Ordner mac-app von https://github.com/jacobmohr-glitch/Jacobs-Semestercockpit (Branch main, z. B. über raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/mac-app/…) und veröffentliche sie mit publish_files als neue Version meines bestehenden Artifacts. Nur diese 4 Dateien ersetzen (Modus patch); alle anderen Dateien bleiben unbedingt liegen, vor allem egg1.bin, egg2.bin und ältere Foto-Dateien wie face.webp, prof.webp, face.jpg oder prof.jpg. Meine Daten liegen im Obsidian-Vault und bleiben unverändert. Danach: App mit ⌘Q schließen und neu öffnen.';
 const updDate=v=>{const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(String(v||''));return m?`${m[3]}.${m[2]}.${m[1]}, ${m[4]}:${m[5]} Uhr`:String(v||'')};
 function updCss(){if(document.getElementById('ck-upd-css'))return;const st=document.createElement('style');st.id='ck-upd-css';st.textContent=`
@@ -344,6 +350,9 @@ if(window.ckSetBackend)window.ckSetBackend({
   async polSave(c,name,text){if(!/^pol-[\w-]+$/.test(c.id))throw new Error('ungültige Fall-ID');await fs.mkdir(VAULT+'/POL/.daten',{recursive:true});await fs.writeFile(VAULT+'/POL/.daten/'+c.id+'.json',JSON.stringify(c),'utf8');
     const safe=String(name).replace(/[\\/:*?"<>|#^\[\]]/g,'-').slice(0,120);await fs.writeFile(VAULT+'/POL/'+safe+'.md',text,'utf8');return 'POL/'+safe+'.md'},
   async proj(p){return rdProj(p)},
+  /* Stundenplan-Spiegel (1.42): eigener Stundenplan zusätzlich im Vault, damit er ein Update/Neuinstallieren überlebt */
+  async planRead(){return await fs.readFile(VAULT+'/'+CKB()+'/.stundenplan.json','utf8').catch(()=>null)},
+  async planWrite(t){await fs.mkdir(VAULT+'/'+CKB(),{recursive:true});await fs.writeFile(VAULT+'/'+CKB()+'/.stundenplan.json',String(t),'utf8');return true},
   async notify(t,b){const s=x=>JSON.stringify(String(x).replace(/[\n\r]+/g,' ').slice(0,200));await sh('osascript -e '+q('display notification '+s(b)+' with title '+s(t)),8000)},
   async touch(folder){await fs.mkdir(VAULT+'/'+CKB()+'/'+folder,{recursive:true});return true},
   async save(folder,name,text){const dir=VAULT+'/'+CKB()+'/'+folder;await fs.mkdir(dir,{recursive:true});const safe=name.replace(/[\\/:*?"<>|#^\[\]]/g,'-').slice(0,120);await fs.writeFile(dir+'/'+safe+'.md',text,'utf8');return CKB()+'/'+folder+'/'+safe+'.md'}});

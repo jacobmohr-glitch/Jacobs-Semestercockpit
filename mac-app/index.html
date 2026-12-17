@@ -1420,12 +1420,12 @@ function openSettings(){const c=cks();const save=(q)=>{cksPut(c);if(!q&&window.c
     if(P){st.append('Eigener Stundenplan, geladen am '+new Date(P.at).toLocaleDateString('de-DE')+': ');$('b',null,st,P.n+' Termine, '+(P.ids||'?')+' Veranstaltungen erkannt');st.append('. Gleichnamige Termine (z. B. „Vorlesung Prolog“) sind in zeitlicher Reihenfolge zugeordnet; der Titel kann deshalb vereinzelt abweichen.')}
     else{st.append('Aktuell: Stundenplan von ');$('b',null,st,'Gruppe 11');st.append('. Für eine andere Gruppe lade deinen eigenen Export: Charité-Stundenplan öffnen → Exportieren → Excel (.xlsx) oder CSV.')}
     const bt=$('div','bt',st);const fi=$('input',null,st);fi.type='file';fi.accept='.xlsx,.csv,.txt';fi.hidden=true;const ld=$('button','p',bt,P?'Neuen Export laden':'Export laden (.xlsx / .csv)');ld.type='button';ld.onclick=()=>fi.click();
-    if(P){const rs=$('button',null,bt,'Zurück zu Gruppe 11');rs.type='button';rs.onclick=()=>{try{localStorage.removeItem(PLAN_K)}catch(e){}location.reload()}}
-    const msg=$('div',null,st);fi.onchange=async()=>{const f=fi.files&&fi.files[0];if(!f)return;msg.textContent='Lese '+f.name+' …';try{const R=await readTable(f);const o=planFrom(R);const ids=o.ids;delete o.ids;o.ids=ids;localStorage.setItem(PLAN_K,JSON.stringify(o));msg.textContent=`✓ ${o.n} Termine, ${ids} Veranstaltungen erkannt. Lade neu …`;setTimeout(()=>location.reload(),900)}catch(e){msg.textContent='Ging nicht: '+(e&&e.message||e)}}}
+    if(P){const rs=$('button',null,bt,'Zurück zu Gruppe 11');rs.type='button';rs.onclick=()=>{try{localStorage.removeItem(PLAN_K);localStorage.setItem('ck-plan-wahl','g11')}catch(e){}location.reload()}}
+    const msg=$('div',null,st);fi.onchange=async()=>{const f=fi.files&&fi.files[0];if(!f)return;msg.textContent='Lese '+f.name+' …';try{const R=await readTable(f);const o=planFrom(R);const ids=o.ids;delete o.ids;o.ids=ids;localStorage.setItem(PLAN_K,JSON.stringify(o));try{localStorage.setItem('ck-plan-wahl','eigen')}catch(e){}msg.textContent=`✓ ${o.n} Termine, ${ids} Veranstaltungen erkannt. Lade neu …`;setTimeout(()=>location.reload(),900)}catch(e){msg.textContent='Ging nicht: '+(e&&e.message||e)}}}
   const ft=$('p','foot',bd);ft.append('Tokens sind die Text-Stückchen, in denen Claude rechnet (etwa 3 Zeichen deutscher Text). Die Zahlen sind ehrliche Schätzungen (≈); „Zuletzt gemessen“ rechnet aus der Länge deines letzten Durchgangs. ');
   const ra=$('button',null,ft,'Alles zurücksetzen');ra.type='button';ra.onclick=()=>{try{localStorage.removeItem(CKS_K)}catch(e){}closeOv(true);openSettings();if(window.ckIsland)window.ckIsland('mini',{kind:'ok',text:'Einstellungen zurückgesetzt',ms:3000})};
   openOv(sh)}
-window.ckOpenSettings=openSettings;window.ckSettings=cks;
+window.ckOpenSettings=openSettings;window.ckSettings=cks;window.ckPlan={get:planGet,K:PLAN_K,async importFile(f){const R=await readTable(f);const o=planFrom(R);localStorage.setItem(PLAN_K,JSON.stringify(o));try{localStorage.setItem('ck-plan-wahl','eigen')}catch(e){}return o}};
 
 const SECS=[['Heute & nächster Unterrichtstag','stundenplan'],['Noten-Predictor','noten-predictor'],['Semester-Zeitstrahl','zeitstrahl'],['Module & Querschnitt','module'],['Klausur-Landkarte','landkarte'],['Als Nächstes','als-naechstes'],['Offene Baustellen','baustellen']];
 function index(){const out=[];
@@ -2497,7 +2497,7 @@ renderCard();
 })();
 </script>
 <script src="app.js"></script>
-<script>window.CK_NEWS={"num": "1.40", "items": [["🩺", "Es hat sich ausgepolt.", "Die neue Funktion ist jetzt am Start.", "special"]]}</script>
+<script>window.CK_NEWS={"num": "1.42", "items": [["📅", "Bitte prüf deinen Stundenplan", "Nach dem letzten Update konnte statt deines eigenen Stundenplans wieder der von Gruppe 11 aktiv sein. Das Cockpit fragt dich jetzt einmal, ob dein Stundenplan stimmt, und sichert deinen eigenen Plan zusätzlich im Vault, damit er künftige Updates übersteht. Neu eingerichtete Cockpits fragen direkt am Anfang danach."]]}</script>
 <script data-ck-help>/* ===== Tour, Hilfe, Was ist neu (ck-help) ===== */
 (()=>{if(window.__ckHelp)return;window.__ckHelp=1;
 const P=window.CK_PLATFORM||'web',MAC=P==='mac',WIN=P==='win',APP=MAC||WIN,K=WIN?'Strg+':MAC?'⌘':'⌘/Strg+';
@@ -3162,7 +3162,7 @@ function open(){if(ov)return;const S=load();ov=document.createElement('div');ov.
     setTimeout(()=>hit.focus(),30)};
    acts()},RM?0:780)}
  deal()}
-window.ckBJ=open;
+window.ckBJ=open;window.ckWallet={get:wallet,put:wput};
 let bjGT=0;const bjBonus=()=>{const W=wallet();const d=today();let msg;if(W.bd===d)msg='Heute schon abgeholt · '+W.c+' 🪙';else{W.c+=50;W.bd=d;wput(W);msg='+50 🪙 · Stand '+W.c+' 🪙'}if(window.ckIsland)window.ckIsland('mini',{kind:'ok',text:msg,ms:3500})};
 document.addEventListener('input',e=>{const t=e.target;if(!t||t.tagName!=='INPUT'||!t.closest('.ck-spot'))return;const v=t.value.trim().toLowerCase();clearTimeout(bjGT);
  if(v==='geldgeldgeld'){bjBonus();go()}else if(v==='geld'){bjGT=setTimeout(()=>{if(t.value.trim().toLowerCase()==='geld')go()},650)}
@@ -3225,6 +3225,183 @@ if(window.ckSetData&&!window.ckSetData._tw){const RMv=matchMedia('(prefers-reduc
   if(before&&before.size&&!RMv)requestAnimationFrame(()=>{document.querySelectorAll('[data-draw]').forEach(c=>{let i=0;c.querySelectorAll('*').forEach(e=>{if(e.children.length)return;const t=e.textContent.trim();if(!/^\d{1,4}$/.test(t))return;const k=c.dataset.draw+'#'+(i++);const a=before.get(k),b=+t;if(a==null||a===b||Math.abs(a-b)>Math.max(20,b*.5))return;
    const t0=performance.now(),D=700;e._tw=t0;e.textContent=String(a);const st=n=>{if(e._tw!==t0)return;const p=Math.min(1,(n-t0)/D);e.textContent=String(Math.round(a+(b-a)*(1-Math.pow(1-p,3))));if(p<1)requestAnimationFrame(st)};requestAnimationFrame(st)})})});return r};
  f._tw=1;window.ckSetData=f}
+})();
+
+/* ===== 1.41: Scrollleiste nur als Griff beim Scrollen (ck-scr) ===== */
+(()=>{if(document.getElementById('ck-scrbar'))return;const H=document.documentElement;
+const st=document.createElement('style');st.id='ck-scrbar';st.textContent=`
+::-webkit-scrollbar{width:11px;height:11px;background:transparent}
+::-webkit-scrollbar-track,::-webkit-scrollbar-track-piece,::-webkit-scrollbar-corner{background:transparent;border:0}
+::-webkit-scrollbar-button{display:none;width:0;height:0}
+::-webkit-scrollbar-thumb{background-color:transparent;border:3px solid transparent;background-clip:padding-box;border-radius:99px;min-height:44px}
+html.ck-scr::-webkit-scrollbar-thumb,html.ck-scr ::-webkit-scrollbar-thumb{background-color:rgba(235,235,245,.3)}
+html::-webkit-scrollbar-thumb:hover,::-webkit-scrollbar-thumb:hover{background-color:rgba(235,235,245,.45)}
+html.ck-light.ck-scr::-webkit-scrollbar-thumb,html.ck-light.ck-scr ::-webkit-scrollbar-thumb{background-color:rgba(60,60,67,.32)}
+html.ck-light::-webkit-scrollbar-thumb:hover,html.ck-light ::-webkit-scrollbar-thumb:hover{background-color:rgba(60,60,67,.48)}
+@supports not selector(::-webkit-scrollbar){html{scrollbar-width:thin;scrollbar-color:transparent transparent}html.ck-scr{scrollbar-color:rgba(235,235,245,.3) transparent}html.ck-light.ck-scr{scrollbar-color:rgba(60,60,67,.32) transparent}}`;
+document.head.append(st);let t=0;
+const on=()=>{if(!H.classList.contains('ck-scr'))H.classList.add('ck-scr');clearTimeout(t);t=setTimeout(()=>H.classList.remove('ck-scr'),1100)};
+addEventListener('scroll',on,{capture:true,passive:true});addEventListener('wheel',on,{passive:true})})();
+
+/* ===== 1.41 Geheim: „Finn“ in der Suche → Lymphdrainage-Simulator (ck-finn) ===== */
+(()=>{if(window.ckFinn)return;const EZ='cubic-bezier(.32,.72,0,1)';const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;const DAUER=20;
+const st=document.createElement('style');st.id='ck-finn-css';st.textContent=`
+html:has(.ck-finn){overflow:hidden}
+.ck-finn{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);opacity:0;transition:opacity .35s ${EZ};font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;color:#f5f5f7}
+.ck-finn.in{opacity:1}
+.ck-finn .fc{position:relative;width:min(820px,94vw);background:#1c1c1e;border:.5px solid rgba(255,255,255,.12);border-radius:28px;padding:22px 24px 20px;transform:translateY(26px) scale(.97);transition:transform .55s ${EZ};box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.ck-finn.in .fc{transform:none}
+.ck-finn .x{position:absolute;top:16px;right:16px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(120,120,128,.24);color:#d1d1d6;font-size:17px;display:grid;place-items:center;cursor:pointer}
+.ck-finn .ey{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#98989d;font-weight:600}
+.ck-finn h2{margin:4px 0 2px;font-size:24px;font-weight:700;letter-spacing:-.02em}
+.ck-finn .sub{margin:0 0 14px;color:#98989d;font-size:14px}
+.ck-finn .seg{display:inline-flex;gap:2px;background:rgba(120,120,128,.2);border-radius:9px;padding:2px;margin-left:10px;vertical-align:middle}
+.ck-finn .seg button{border:0;background:transparent;color:#d1d1d6;font:500 13px/1 inherit;padding:6px 12px;border-radius:7px;cursor:pointer;transition:background .3s ${EZ}}
+.ck-finn .seg button.on{background:#636366;color:#fff}
+.ck-finn canvas{display:block;width:100%;height:auto;border-radius:18px;background:#111113;touch-action:none;cursor:grab}
+.ck-finn canvas:active{cursor:grabbing}
+.ck-finn .ft{display:flex;align-items:center;gap:14px;margin-top:14px}
+.ck-finn .bar{flex:1;height:6px;border-radius:3px;background:rgba(120,120,128,.24);overflow:hidden}
+.ck-finn .bar i{display:block;height:100%;width:0;background:#30d158;border-radius:3px;transition:width .2s linear}
+.ck-finn .tm{font:600 15px/1 "SF Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;color:#f5f5f7;min-width:42px;text-align:right}
+.ck-finn .ms{min-height:20px;margin-top:10px;font-size:13px;color:#98989d;transition:opacity .3s}
+.ck-finn .win{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;text-align:center;opacity:0;transition:opacity .5s ${EZ}}
+.ck-finn.done .win{opacity:1;pointer-events:auto}
+.ck-finn.done .fc{transform:scale(.94);opacity:0;transition:transform .6s ${EZ},opacity .4s}
+.ck-finn .win h1{margin:0;font-size:clamp(40px,8.4vw,104px);line-height:1.02;font-weight:800;letter-spacing:-.045em;transform:translateY(30px) scale(.96);transition:transform .9s ${EZ}}
+.ck-finn.done .win h1{transform:none}
+.ck-finn .win p{margin:18px 0 0;color:#98989d;font-size:17px}
+.ck-finn .win .coin{display:inline-flex;align-items:center;gap:8px;margin-top:26px;padding:10px 18px;border-radius:999px;background:rgba(255,214,10,.14);color:#ffd60a;font-weight:700;font-size:18px;transform:scale(.6);opacity:0;transition:transform .6s ${EZ} .5s,opacity .4s .5s}
+.ck-finn.done .win .coin{transform:none;opacity:1}
+.ck-finn .win .bt{display:flex;gap:10px;justify-content:center;margin-top:28px}
+.ck-finn .win button{border:0;border-radius:12px;padding:11px 20px;font:600 15px/1 inherit;cursor:pointer;background:rgba(120,120,128,.24);color:#f5f5f7}
+.ck-finn .win button.pr{background:#0a84ff;color:#fff}
+html.ck-light .ck-finn canvas{filter:none!important;mix-blend-mode:normal!important}
+`;document.head.append(st);
+const E=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+const SPRUCH=['Achsel-Lymphknoten: aufnahmebereit.','Ganz sanft. Das ist kein Kneten.','Patient döst ein.','Lymphe fließt herzwärts.','Finn nickt anerkennend.','Leistung: 0,1 PS. Wirkung: legendär.','Noch ein bisschen. Das Ödem spürt es schon.','Krankenkasse genehmigt 6 weitere Sitzungen.'];
+function open(){if(document.querySelector('.ck-finn'))return;
+ let limb=Math.random()<.5?'arm':'bein';
+ const ov=E('div','ck-finn');ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Lymphdrainage-Simulator');
+ const fc=E('div','fc');const x=E('button','x','×');x.setAttribute('aria-label','Schließen');
+ const ey=E('div','ey','Praxis Finn · Manuelle Lymphdrainage');
+ const h2=E('h2',null,'Lymphdrainage-Simulator');const seg=E('span','seg');
+ const bA=E('button',null,'Arm'),bB=E('button',null,'Bein');seg.append(bA,bB);h2.append(seg);
+ const sub=E('p','sub','Mit Maus oder Finger sanft Richtung Körper streichen (oder scrollen). 20 Sekunden, dann ist das Ödem weg.');
+ const cv=document.createElement('canvas');const ft=E('div','ft');const bar=E('div','bar','<i></i>');const tm=E('div','tm','0:20');ft.append(bar,tm);
+ const ms=E('div','ms',SPRUCH[0]);
+ const win=E('div','win','<div><h1>Schon wieder ein<br>Leben gerettet.</h1><p>Das Ödem ist weg. Der Patient weint vor Dankbarkeit.</p><div class="coin">+1 🪙</div><div class="bt"><button class="nx">Nächster Patient</button><button class="pr ok">Fertig</button></div></div>');
+ fc.append(x,ey,h2,sub,cv,ft,ms);ov.append(fc,win);document.body.append(ov);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>ov.classList.add('in')));
+ const W=900,Hh=380,dpr=Math.min(2,devicePixelRatio||1);cv.width=W*dpr;cv.height=Hh*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);
+ let p=0,last=0,dirOk=1,drops=[],trail=[],pulse=0,fertig=false,raf=0,lt=performance.now(),spr=0,sprT=0,wrongT=0,alive=true;
+ const setL=l=>{limb=l;bA.classList.toggle('on',l==='arm');bB.classList.toggle('on',l==='bein');ey.textContent='Praxis Finn · Manuelle Lymphdrainage · '+(l==='arm'?'Armlymphödem links':'Beinlymphödem rechts')};setL(limb);
+ bA.onclick=()=>setL('arm');bB.onclick=()=>setL('bein');
+ /* Gliedmaße: x0 (körpernah, links) → x1 (körperfern, rechts), Breite je Abschnitt */
+ const X0=150,X1=760,CY=190;
+ const prof=t=>limb==='arm'
+  ?(t<.45?62-18*(t/.45):t<.5?44:t<.92?46-(t-.5)/.42*17:29)
+  :(t<.5?80-30*(t/.5):t<.55?50:t<.75?50+6*Math.sin((t-.55)/.2*Math.PI):t<.93?50-(t-.75)/.18*20:30);
+ const bump=t=>limb==='arm'?Math.exp(-Math.pow((t-.68)/.22,2))+.6*Math.exp(-Math.pow((t-.3)/.18,2)):Math.exp(-Math.pow((t-.8)/.16,2))+.7*Math.exp(-Math.pow((t-.4)/.2,2));
+ const half=t=>prof(t)*(1+.42*(1-p)*bump(t));
+ const inside=(mx,my)=>{if(mx<X0-10||mx>X1+90)return false;const t=Math.min(1,Math.max(0,(mx-X0)/(X1-X0)));return Math.abs(my-CY)<half(t)+(mx>X1?60:12)};
+ const NODE={x:X0-36,y:CY-(limb==='arm'?44:30)};
+ function drawLimb(){const N=60;const sk=g.createLinearGradient(0,CY-90,0,CY+90);sk.addColorStop(0,'#f2c9a6');sk.addColorStop(.5,'#e7b38c');sk.addColorStop(1,'#c98f68');
+  g.save();g.fillStyle='#2c2c2e';g.beginPath();g.roundRect(-40,20,X0+56,Hh-40,40);g.fill();/* Rumpf-Andeutung */
+  g.fillStyle=sk;g.beginPath();for(let i=0;i<=N;i++){const t=i/N,xx=X0+t*(X1-X0);g[i?'lineTo':'moveTo'](xx,CY-half(t))}
+  if(limb==='arm'){/* Hand */g.bezierCurveTo(X1+30,CY-36,X1+92,CY-34,X1+104,CY-10);g.bezierCurveTo(X1+112,CY+8,X1+96,CY+30,X1+60,CY+32);g.bezierCurveTo(X1+58,CY+52,X1+34,CY+58,X1+20,CY+40);g.lineTo(X1,CY+half(1))}
+  else{/* Fuß */g.bezierCurveTo(X1+30,CY-30,X1+40,CY-5,X1+52,CY+20);g.bezierCurveTo(X1+70,CY+45,X1+110,CY+52,X1+114,CY+74);g.bezierCurveTo(X1+116,CY+92,X1+40,CY+96,X1-4,CY+88);g.bezierCurveTo(X1-14,CY+70,X1-4,CY+45,X1,CY+half(1))}
+  for(let i=N;i>=0;i--){const t=i/N;g.lineTo(X0+t*(X1-X0),CY+half(t))}g.closePath();g.fill();
+  g.strokeStyle='rgba(120,70,40,.35)';g.lineWidth=1.2;g.stroke();
+  /* Gelenkfalte */const tj=limb==='arm'?.47:.52,xj=X0+tj*(X1-X0);g.strokeStyle='rgba(120,70,40,.28)';g.beginPath();g.moveTo(xj-6,CY-half(tj)*.5);g.quadraticCurveTo(xj+4,CY,xj-6,CY+half(tj)*.5);g.stroke();
+  /* Ödem-Glanz */if(p<1){g.globalAlpha=.18*(1-p);g.fillStyle='#fff';const tb=limb==='arm'?.68:.8,xb=X0+tb*(X1-X0);g.beginPath();g.ellipse(xb,CY-half(tb)*.45,70,half(tb)*.22,0,0,Math.PI*2);g.fill();g.globalAlpha=1}
+  g.restore()}
+ function drawNode(){NODE.y=CY-(limb==='arm'?44:30);const r=13+pulse*6;g.save();for(let k=0;k<3;k++){const ox=[0,-16,10][k],oy=[0,14,18][k];g.fillStyle=`rgba(48,209,88,${.55+pulse*.35})`;g.beginPath();g.arc(NODE.x+ox,NODE.y+oy,(k?8:r)+(k?pulse*3:0),0,Math.PI*2);g.fill()}
+  g.fillStyle='#98989d';g.font='600 12px -apple-system,system-ui,sans-serif';g.fillText(limb==='arm'?'Achsel-Lymphknoten':'Leisten-Lymphknoten',12,NODE.y-30);g.restore()}
+ function frame(n){if(!alive)return;const dt=Math.min(.05,(n-lt)/1000);lt=n;
+  const aktiv=n-last<220;if(aktiv&&!fertig){p=dirOk?Math.min(1,p+dt/DAUER):Math.max(0,p-dt/DAUER*.8)}
+  pulse=Math.max(0,pulse-dt*2.2);
+  g.clearRect(0,0,W,Hh);drawLimb();drawNode();
+  /* Spur der Hand */for(let i=trail.length-1;i>=0;i--){const s=trail[i];s.a-=dt*1.6;if(s.a<=0){trail.splice(i,1);continue}g.fillStyle=`rgba(255,255,255,${s.a*.22})`;g.beginPath();g.arc(s.x,s.y,22*(1.3-s.a*.3),0,Math.PI*2);g.fill()}
+  /* Lymphtropfen wandern zum Knoten */for(let i=drops.length-1;i>=0;i--){const d=drops[i];const dx=NODE.x-d.x,dy=NODE.y-d.y,L=Math.hypot(dx,dy);if(L<14){drops.splice(i,1);pulse=Math.min(1,pulse+.25);continue}
+   d.v=Math.min(520,d.v+dt*700);const sx=dx/L*d.v*dt;d.x+=sx;d.y+=dy/L*d.v*dt*(d.x<X0+40?1:.25)+(CY-d.y)*dt*.6;g.fillStyle='rgba(100,210,255,.85)';g.beginPath();g.arc(d.x,d.y,d.r,0,Math.PI*2);g.fill()}
+  bar.firstChild.style.width=(p*100).toFixed(1)+'%';const rest=Math.ceil((1-p)*DAUER);tm.textContent='0:'+String(rest).padStart(2,'0');
+  if(aktiv&&n-sprT>3200&&!fertig&&dirOk){sprT=n;spr=(spr+1)%SPRUCH.length;ms.textContent=SPRUCH[spr]}
+  if(!dirOk&&aktiv&&n-wrongT>2500){wrongT=n;ms.textContent='Falsche Richtung! Das Ödem kommt zurück. Immer Richtung Körper ausstreichen.'}
+  if(p>=1&&!fertig){fertig=true;setTimeout(done,500)}
+  raf=requestAnimationFrame(frame)}
+ raf=requestAnimationFrame(frame);
+ const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*Hh]};
+ let px=null,down=false;
+ const stroke=(mx,my,dx)=>{if(fertig||!inside(mx,my))return;last=performance.now();dirOk=dx<=0?1:0;trail.push({x:mx,y:my,a:1});if(trail.length>40)trail.shift();
+  if(Math.random()<(dirOk?.55:.15)&&drops.length<90)drops.push({x:mx,y:my+(Math.random()-.5)*20,v:80+Math.random()*80,r:2.5+Math.random()*2.5})};
+ cv.addEventListener('pointerdown',e=>{down=true;px=pos(e);try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+ cv.addEventListener('pointerup',()=>{down=false;px=null});cv.addEventListener('pointercancel',()=>{down=false;px=null});
+ cv.addEventListener('pointermove',e=>{const q=pos(e);if(px&&(down||e.pointerType==='mouse')){const dx=q[0]-px[0];if(Math.abs(dx)+Math.abs(q[1]-px[1])>2)stroke(q[0],q[1],dx)}px=q});
+ cv.addEventListener('pointerleave',()=>{if(!down)px=null});
+ cv.addEventListener('wheel',e=>{e.preventDefault();const q=px||[X0+(X1-X0)*(.3+Math.random()*.5),CY];const d=-(Math.abs(e.deltaY)>Math.abs(e.deltaX)?Math.abs(e.deltaY):-e.deltaX);
+  const mx=q[0],my=q[1];if(inside(mx,my))stroke(mx,my,d);else stroke(X0+(X1-X0)*(.3+Math.random()*.5),CY+(Math.random()-.5)*40,d)},{passive:false});
+ ov.addEventListener('wheel',e=>{if(e.target!==cv)e.preventDefault()},{passive:false});
+ function done(){let stand=null;try{const w=window.ckWallet;if(w){const W0=w.get();W0.c+=1;w.put(W0);stand=W0.c}}catch(_){}
+  win.querySelector('.coin').textContent='+1 🪙'+(stand!=null?'  ·  Stand '+stand:'');ov.classList.add('done');
+  if(window.ckIsland)setTimeout(()=>window.ckIsland('mini',{kind:'ok',text:'+1 🪙 für Lymphdrainage'+(stand!=null?' · Stand '+stand+' 🪙':''),ms:3500}),1400);
+  setTimeout(()=>win.querySelector('.ok').focus(),700)}
+ const close=()=>{if(!alive)return;alive=false;cancelAnimationFrame(raf);document.removeEventListener('keydown',key,true);ov.classList.remove('in');setTimeout(()=>ov.remove(),RM?0:360)};
+ const key=e=>{if(e.key==='Escape'){e.stopPropagation();e.preventDefault();close()}};document.addEventListener('keydown',key,true);
+ x.onclick=close;win.querySelector('.ok').onclick=close;win.querySelector('.nx').onclick=()=>{close();setTimeout(open,RM?0:420)};
+ ov.addEventListener('click',e=>{if(e.target===ov)close()})}
+window.ckFinn=open;let fT=0;
+document.addEventListener('input',e=>{const t=e.target;if(!t||t.tagName!=='INPUT'||!t.closest('.ck-spot'))return;const v=t.value.trim().toLowerCase();clearTimeout(fT);
+ if(v==='finn')fT=setTimeout(()=>{if(t.value.trim().toLowerCase()!=='finn')return;t.value='';const ov0=t.closest('.ck-ov');if(ov0){ov0.style.transition='opacity .2s';ov0.style.opacity='0';setTimeout(()=>{document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));if(ov0.isConnected)ov0.remove()},200)}setTimeout(open,230)},650)},true);
+})();
+
+/* ===== 1.42: Stundenplan absichern (Spiegel im Vault) + einmal nachfragen, ob der Stundenplan stimmt (ck-planchk) ===== */
+(()=>{if(window.__ckPlanChk)return;window.__ckPlanChk=1;const EZ='cubic-bezier(.32,.72,0,1)';const LSG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},LSS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const CHK='ck-planchk-142';
+const be=()=>{const b=window.ckUI&&window.ckUI.backend;return b&&b.planRead?b:null};
+async function sync(){const b=be();if(!b||!window.ckPlan)return;const K=window.ckPlan.K;const P=LSG(K),W=LSG('ck-plan-wahl');
+ try{if(P){const o=JSON.parse(P);await b.planWrite(JSON.stringify({plan:o,at:o.at}))}
+  else if(W==='g11'){await b.planWrite(JSON.stringify({g11:true}))}
+  else{const t=await b.planRead();if(!t)return;const f=JSON.parse(t);
+   if(f&&f.plan&&Array.isArray(f.plan.rows)){LSS(K,JSON.stringify(f.plan));LSS('ck-plan-wahl','eigen');
+    try{if(window.CK_SNAPSHOT&&window.d3)window.ckSetData({s:d3.csvParse(window.CK_SNAPSHOT.s)})}catch(e){}
+    if(window.ckIsland)window.ckIsland('mini',{kind:'ok',text:'Dein eigener Stundenplan ist wieder da',ms:3500})}
+   else if(f&&f.g11)LSS('ck-plan-wahl','g11')}}catch(e){}}
+let tries=0;const waitBe=()=>{if(be()){sync().then(()=>setTimeout(ask,1500))}else if(++tries<40)setTimeout(waitBe,750);else ask()};setTimeout(waitBe,1200);
+const st=document.createElement('style');st.textContent=`
+.ck-pc{position:fixed;inset:0;z-index:2500;display:grid;place-items:center;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);opacity:0;transition:opacity .35s ${EZ};font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;color:#f5f5f7}
+.ck-pc.in{opacity:1}
+.ck-pc .cd{width:min(540px,92vw);background:#1c1c1e;border:.5px solid rgba(255,255,255,.12);border-radius:26px;padding:28px 30px 24px;transform:translateY(24px) scale(.97);transition:transform .5s ${EZ};box-shadow:0 40px 100px rgba(0,0,0,.55)}
+.ck-pc.in .cd{transform:none}
+.ck-pc h2{margin:0 0 6px;font-size:22px;letter-spacing:-.02em}
+.ck-pc p{margin:0 0 12px;color:#98989d}
+.ck-pc .now{background:rgba(120,120,128,.14);border-radius:14px;padding:12px 14px;margin:6px 0 14px;color:#f5f5f7}
+.ck-pc .now small{display:block;color:#98989d;margin-top:2px}
+.ck-pc ul{list-style:none;margin:8px 0 0;padding:0;font-size:13px;color:#c7c7cc}
+.ck-pc li{display:flex;gap:10px;padding:3px 0}.ck-pc li b{font-weight:500;color:#98989d;min-width:92px;font-variant-numeric:tabular-nums}
+.ck-pc .ac{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.ck-pc button{border:0;border-radius:12px;padding:10px 16px;font:600 14px/1 inherit;cursor:pointer;background:rgba(120,120,128,.24);color:#f5f5f7}
+.ck-pc button.p{background:#0a84ff;color:#fff}
+.ck-pc .ms{min-height:18px;margin-top:10px;font-size:13px;color:#98989d}`;document.head.append(st);
+const E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+function busy(){return document.querySelector('.ck-wiz,.ck-tour,.ck-hov,.ck-ov,.ck-sheet,.egg2,.ck-finn,.ck-bj,.ck-news,.ck-hs')}
+function ask(force){if(!window.ckPlan)return;if(!force&&LSG(CHK))return;if(!force&&(document.visibilityState!=='visible'||busy()||!LSG('ck-tour'))){setTimeout(()=>ask(force),3000);return}
+ open()}
+function open(onDone){if(document.querySelector('.ck-pc'))return;const P=window.ckPlan.get();const ov=E('div','ck-pc');const cd=E('div','cd');ov.append(cd);
+ cd.append(E('h2',null,'Stimmt dein Stundenplan?'),E('p',null,'Bitte kurz prüfen: Alle Termine, Countdowns und Erinnerungen hängen am Stundenplan. Ohne eigenen Export nutzt das Cockpit den Plan von Gruppe 11.'));
+ const nw=E('div','now');nw.append(P?'Eigener Stundenplan, geladen am '+new Date(P.at).toLocaleDateString('de-DE'):'Stundenplan von Gruppe 11 (Standard)');
+ const nx=(()=>{try{const d=(window.dash&&dash.data('s').data)||[];const t=new Date().toISOString().slice(0,10);return d.filter(r=>r.datum>=t&&r.id).slice(0,3)}catch(e){return[]}})();
+ if(nx.length){nw.append(E('small',null,'Deine nächsten Termine laut Cockpit:'));const ul=E('ul');nx.forEach(r=>{const li=E('li');li.append(E('b',null,new Date(r.datum+'T12:00').toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'})+' '+(r.von||'')),E('span',null,r.id+' '+String(r.titel||'').slice(0,60)));ul.append(li)});nw.append(ul)}
+ cd.append(nw);const ac=E('div','ac');const ms=E('div','ms');cd.append(ac,ms);
+ const fi=E('input');fi.type='file';fi.accept='.xlsx,.csv,.txt';fi.hidden=true;cd.append(fi);
+ const done=()=>{LSS(CHK,'1');ov.classList.remove('in');setTimeout(()=>ov.remove(),360);onDone&&onDone()};
+ const ld=E('button','p',P?'Neuen Export laden':'Eigenen Export laden');ld.type='button';ld.onclick=()=>fi.click();
+ const ok=E('button',null,P?'Passt so':'Passt, ich bin in Gruppe 11');ok.type='button';ok.onclick=()=>{if(!P)LSS('ck-plan-wahl','g11');sync();done()};
+ ac.append(ld,ok);
+ ms.textContent='Export: Charité-Stundenplan öffnen → Exportieren → Excel (.xlsx) oder CSV.';
+ fi.onchange=async()=>{const f=fi.files&&fi.files[0];if(!f)return;ms.textContent='Lese '+f.name+' …';try{const o=await window.ckPlan.importFile(f);await sync();ms.textContent=`✓ ${o.n} Termine, ${o.ids} Veranstaltungen erkannt. Lade neu …`;LSS(CHK,'1');setTimeout(()=>location.reload(),900)}catch(e){ms.textContent='Ging nicht: '+(e&&e.message||e)}};
+ document.body.append(ov);requestAnimationFrame(()=>requestAnimationFrame(()=>ov.classList.add('in')))}
+window.ckPlanCheck=open;window.ckPlanSync=sync;
 })();
 </script>
 </body></html>
