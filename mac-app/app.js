@@ -174,7 +174,7 @@ async function refreshAll(){if(busy)return;setBusy(true,btnAll);runLbl(btnAll);c
   catch(e){say('Aktualisieren fehlgeschlagen');toast('err','Aktualisieren fehlgeschlagen',[errText(e)],steps);setBusy(false);flash(btnAll,'err')}
   finally{setBusy(false)}}
 window.ckOpenURL=u=>{if(!/^(obsidian:\/\/|https:\/\/claude\.ai\/|https:\/\/next\.amboss\.com\/de\/search\?|https:\/\/viamedici\.thieme\.de\/suche\?|https:\/\/github\.com\/[\w-]+\/[\w-]+\/issues\/new\?)/.test(u))return;sh(`open ${q(u)}`).then(r=>{if(r&&r.code)island&&island('mini',{kind:'warn',text:'Obsidian ließ sich nicht öffnen',ms:3000})}).catch(()=>{})};
-const APP_VER='202612171307',APP_NUM='1.39';
+const APP_VER='202612171310',APP_NUM='1.40';
 (()=>{const v=APP_VER;const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(v);const t=m?`${m[3]}.${m[2]}.${m[1]}, ${m[4]}:${m[5]} Uhr`:v;
   const root=document.getElementById('cockpit')||document.querySelector('.ck')||document.body;const f=document.createElement('div');f.className='ck-ver';f.textContent='Semester-Cockpit · Version '+APP_NUM+' vom '+t;
   f.style.cssText='text-align:center;color:#636366;font:12px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;padding:28px 0 36px;letter-spacing:.01em;line-height:1.9';
@@ -276,7 +276,7 @@ window.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key===','){e.
 
 
 /* --- Update-Hinweis: fragt beim Start GitHub nach der neuesten Version --- */
-const CK_VERSION='202612171307';const UPD_URL='https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/version.json';
+const CK_VERSION='202612171310';const UPD_URL='https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/version.json';
 const UPD_PROMPT='Bitte aktualisiere mein Semester-Cockpit (Mac-App, Artifact „Semester-Cockpit“). Lade die Dateien index.html, app.js, d3.min.js und shim.js aus dem Ordner mac-app von https://github.com/jacobmohr-glitch/Jacobs-Semestercockpit (Branch main, z. B. über raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/mac-app/…) und veröffentliche sie mit publish_files als neue Version meines bestehenden Artifacts. Nur diese 4 Dateien ersetzen (Modus patch); alle anderen Dateien bleiben unbedingt liegen, vor allem egg1.bin, egg2.bin und ältere Foto-Dateien wie face.webp, prof.webp, face.jpg oder prof.jpg. Meine Daten liegen im Obsidian-Vault und bleiben unverändert. Danach: App mit ⌘Q schließen und neu öffnen.';
 const updDate=v=>{const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(String(v||''));return m?`${m[3]}.${m[2]}.${m[1]}, ${m[4]}:${m[5]} Uhr`:String(v||'')};
 function updCss(){if(document.getElementById('ck-upd-css'))return;const st=document.createElement('style');st.id='ck-upd-css';st.textContent=`
@@ -339,6 +339,12 @@ if(window.ckSetBackend)window.ckSetBackend({
       try{const ls=(await fs.readdir(d)).map(e=>e.name||e).filter(n=>/\.md$/.test(n));const hit=ls.filter(n=>nf(n)===nf(safe+'.md')||(id&&nf(n).startsWith(id+' ')));cand=hit.concat(cand)}catch(e){}
       for(const c of cand){const p=d+'/'+c;const text=await fs.readFile(p,'utf8').catch(()=>null);if(!text)continue;let at=null;try{const st=await fs.stat(p);at=new Date(st.mtimeMs||st.mtime)}catch(e){}return{text,at,path:(d.endsWith('/'+CKB()+'/'+folder)?CKB():'Cockpit')+'/'+folder+'/'+c}}}
     return null},
+  /* POL (1.40): eine JSON-Datei pro Fall in POL/.daten (Quelle), dazu eine lesbare Notiz POL/<Name>.md */
+  async polLoad(){const d=VAULT+'/POL/.daten';const out=[];for(const e of await fs.readdir(d).catch(()=>[])){if(!e.isFile||!/^pol-[\w-]+\.json$/.test(e.name))continue;try{out.push(JSON.parse(await fs.readFile(d+'/'+e.name,'utf8')))}catch(x){}}return out},
+  async polSave(c,name,text){if(!/^pol-[\w-]+$/.test(c.id))throw new Error('ungültige Fall-ID');await fs.mkdir(VAULT+'/POL/.daten',{recursive:true});await fs.writeFile(VAULT+'/POL/.daten/'+c.id+'.json',JSON.stringify(c),'utf8');
+    const safe=String(name).replace(/[\\/:*?"<>|#^\[\]]/g,'-').slice(0,120);await fs.writeFile(VAULT+'/POL/'+safe+'.md',text,'utf8');return 'POL/'+safe+'.md'},
+  async proj(p){return rdProj(p)},
+  async notify(t,b){const s=x=>JSON.stringify(String(x).replace(/[\n\r]+/g,' ').slice(0,200));await sh('osascript -e '+q('display notification '+s(b)+' with title '+s(t)),8000)},
   async touch(folder){await fs.mkdir(VAULT+'/'+CKB()+'/'+folder,{recursive:true});return true},
   async save(folder,name,text){const dir=VAULT+'/'+CKB()+'/'+folder;await fs.mkdir(dir,{recursive:true});const safe=name.replace(/[\\/:*?"<>|#^\[\]]/g,'-').slice(0,120);await fs.writeFile(dir+'/'+safe+'.md',text,'utf8');return CKB()+'/'+folder+'/'+safe+'.md'}});
 function icon(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');

@@ -1,17 +1,10 @@
 {
- "version": "202612171307",
- "win": "202612171307",
- "web": "202612171307",
- "name": "1.39",
+ "version": "202612171310",
+ "win": "202612171310",
+ "web": "202612171310",
+ "name": "1.40",
  "notes": [
-  "Kleine Verbesserungen",
-  "AMBOSS- und via-medici-Suche in jeder Übersicht",
-  "Hilfe erklärt „App oder Browser?“: Browser-Version ist abgespeckt, alle Funktionen nur in der App",
-  "Wechsel in den Dunkelmodus mit goldenem Rand-Effekt (1.34, in 1.37 zur Zündschnur ausgebaut)",
-  "Kleine Verbesserungen",
-  "Generalinspektion: goldene Zündschnur beim Dunkelmodus, Island-Flug am Scrollen, „Schon lesbar“ bei Vorbereitungen, ruhigere Grafiken und viele Korrekturen",
-  "Zündschnur: nur erreichte Stellen werden golden, breiter und kräftiger",
-  "AMBOSS und via medici jetzt oben in jeder Übersicht, direkt unter dem Lernstand"
+  "POL-Funktion: POL-Termine im Stundenplan anklickbar, eigene POL-Karte mit allen Fällen, Fallvignette, Befunde, Notizen und Lernziele, Claude als Tutor, Lernziele ausarbeiten, Differenzialdiagnosen, Klausur-Brücke, Spickzettel und Erinnerungen (nur Mac-App)"
  ],
  "news": true
 }
