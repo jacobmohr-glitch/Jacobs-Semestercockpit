@@ -106,6 +106,7 @@ isl.addEventListener('click',()=>{if(isl._cb){const f=isl._cb;isl._cb=null;clear
 window.ckIsland=island;
 function toast(kind,title,lines,steps){island('big',{kind,title,lines:lines||[],steps:steps||[],ms:kind==='ok'?7000:0})}
 const LS=r=>window.ckLs?window.ckLs(r):0;
+const CKB=()=>{let b='Cockpit';try{b=(JSON.parse(localStorage.getItem('ck-settings')||'{}')||{}).ordner||'Cockpit'}catch(e){}b=String(b).replace(/\\/g,'/').split('/').filter(x=>x&&x!=='.'&&x!=='..').join('/');return b||'Cockpit'};
 function gradeOf(rows,qr){const nb=x=>{const n=parseFloat(x);return isNaN(n)?0:n};const Lm=rows.length?d3.mean(rows,LS):0;let tot=0;
   ['M17','M18','M19','M20'].forEach(m=>{const a=rows.filter(r=>r.modul===m);const w=a.map(r=>(nb(r.schnitt_gesamt)+nb(r.schnitt_s23))/2);const S=d3.sum(w)||1;a.forEach((r,i)=>tot+=20*w[i]/S*LS(r))});
   const Lq=window.ckQs?window.ckQs(qr,Lm):Lm;const Lw=(tot+40*Lq)/120,pz=(.35+.6*Math.min(100,Lw)/100)*100;return {Lm,Lq,Lw,pz,note:pz>=90?1:pz>=80?2:pz>=70?3:pz>=60?4:5}}
@@ -133,7 +134,7 @@ async function loadKB(){try{if(ABS_VAULT&&await findPy())await sh(`cd /d ${qp(AB
 async function readAll(){await ensureHome();const d=await exportVault();await loadKB();let k=null,kerr='';try{k=await ankiHeute()}catch(e){kerr=e.message}
   const sets={v:d.v,f:d.f,h:d.h,q:d.q,l:parse(SNAP.l),s:parse(SNAP.s)};if(k)sets.k=k;const diff=changes(d.v,d.f,k,d.q);ckSetData(sets);prevV=d.v;prevF=d.f;prevQ=d.q;if(k)prevK=k;return {d,k,kerr,diff}}
 const isHid=e=>/ENOTSUP|window is hidden|while the app's window/i.test(String(e&&e.message||e));
-const errText=e=>{const m=String(e&&e.message||e);if(isHid(e))return 'Die App lief im Hintergrund, deshalb konnte Windows nicht nach dem Zugriff fragen. Fenster öffnen und auf „↻ Vault“ klicken.';return m.startsWith('EPERM')||/permission/i.test(m)?'Kein Zugriff auf den Vault. Klicke auf „↻ Vault“ und erlaube den Zugriff, wenn macOS fragt.':m.startsWith('ENOENT')?'Vault-Ordner nicht gefunden. Ist iCloud Drive auf diesem Mac aktiv und der Obsidian-Ordner geladen?':'Unerwarteter Fehler: '+m};
+const errText=e=>{const m=String(e&&e.message||e);if(isHid(e))return 'Die App lief im Hintergrund, deshalb konnte Windows nicht nach dem Zugriff fragen. Fenster nach vorne holen und auf „↻ Vault“ klicken.';return m.startsWith('EPERM')||/permission/i.test(m)?'Kein Zugriff auf den Vault. Klicke auf „↻ Vault“ und erlaube den Zugriff, wenn macOS fragt.':m.startsWith('ENOENT')?'Vault-Ordner nicht gefunden. Ist iCloud Drive auf diesem Mac aktiv und der Obsidian-Ordner geladen?':'Unerwarteter Fehler: '+m};
 let pendVis=false;const visible=()=>document.visibilityState==='visible';
 async function refresh(silent){if(busy)return;if(silent&&!visible()){pendVis=true;return}setBusy(true,btn,silent);if(!silent)runLbl(btn);say('Lese deinen Vault …');const t0=performance.now();
   try{const {d,k,kerr,diff}=await readAll();last=Date.now();const sec=((performance.now()-t0)/1000).toLocaleString('de-DE',{maximumFractionDigits:1});
@@ -169,8 +170,8 @@ async function refreshAll(){if(busy)return;setBusy(true,btnAll);runLbl(btnAll);c
     toast(warn?'warn':'ok',warn?'Teilweise aktualisiert':'Alles aktualisiert',diff,steps);setBusy(false);flash(btnAll,warn?'warn':'ok')}
   catch(e){say('Aktualisieren fehlgeschlagen');toast('err','Aktualisieren fehlgeschlagen',[errText(e)],steps);setBusy(false);flash(btnAll,'err')}
   finally{setBusy(false)}}
-window.ckOpenURL=u=>{if(!/^(obsidian:\/\/|https:\/\/claude\.ai\/)/.test(u))return;sh(`start "" ${q(u)}`).then(r=>{if(r&&r.code)island&&island('mini',{kind:'warn',text:'Obsidian ließ sich nicht öffnen',ms:3000})}).catch(()=>{})};
-const APP_VER='202612161254',APP_NUM='1.24';
+window.ckOpenURL=u=>{if(!/^(obsidian:\/\/|https:\/\/claude\.ai\/|https:\/\/github\.com\/[\w-]+\/[\w-]+\/issues\/new\?)/.test(u))return;sh(`start "" ${q(u)}`).then(r=>{if(r&&r.code)island&&island('mini',{kind:'warn',text:'Obsidian ließ sich nicht öffnen',ms:3000})}).catch(()=>{})};
+const APP_VER='202612170822',APP_NUM='1.31';
 (()=>{const v=APP_VER;const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(v);const t=m?`${m[3]}.${m[2]}.${m[1]}, ${m[4]}:${m[5]} Uhr`:v;
   const root=document.getElementById('cockpit')||document.querySelector('.ck')||document.body;const f=document.createElement('div');f.className='ck-ver';f.textContent='Semester-Cockpit · Version '+APP_NUM+' vom '+t;
   f.style.cssText='text-align:center;color:#636366;font:12px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;padding:28px 0 36px;letter-spacing:.01em;line-height:1.9';
@@ -196,7 +197,23 @@ const APP_VER='202612161254',APP_NUM='1.24';
     else if(r.neu){ub.className='upc neu';ub.textContent='⬆ Version '+((r.j&&r.j.name)||'')+' verfügbar'+(window.ckUpdCheck?'':' (im Repo)')}
     else{ub.className='upc ok';ub.textContent='✓ Du hast die neueste Version'}
     ubT=setTimeout(()=>{ub.className='upc';ub.textContent='Nach Updates suchen'},6000)};
-  f.append(ubr,by);root.append(f)})();
+  /* Feedback & Vorschläge (1.26): Text → GitHub-Issue im Repo (vorausgefüllt) oder kopieren; kein Server, keine Adresse im Code */
+  const fs2=document.createElement('style');fs2.textContent=`.ck-ver .fbw{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .55s cubic-bezier(.32,.72,0,1),opacity .35s}.ck-ver .fbw.on{grid-template-rows:1fr;opacity:1}.ck-ver .fbw>div{overflow:hidden}
+.ck-ver .fb{width:min(460px,calc(100% - 40px));margin:6px auto 14px;padding:16px;border-radius:18px;background:#1c1c1e;border:.5px solid rgba(255,255,255,.1);text-align:left;line-height:1.45}
+.ck-ver .fb b{display:block;color:#f5f5f7;font:600 14px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;margin-bottom:2px}.ck-ver .fb p{margin:0 0 10px;color:#8e8e93;font-size:12px}
+.ck-ver .fb textarea{box-sizing:border-box;width:100%;min-height:92px;resize:vertical;border:0;outline:0;border-radius:12px;padding:10px 12px;background:rgba(120,120,128,.16);color:#f5f5f7;font:14px/1.4 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;transition:box-shadow .2s}.ck-ver .fb textarea:focus{box-shadow:0 0 0 3px rgba(10,132,255,.45)}
+.ck-ver .fb .r{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}.ck-ver .fb .upc{margin:0}.ck-ver .fb .upc.go{background:#0a84ff;color:#fff}.ck-ver .fb .upc.go:hover{background:#409cff}.ck-ver .fb .upc[disabled]{opacity:.4}
+html.ck-light .ck-ver .fb{background:#fff;border-color:rgba(0,0,0,.08)}html.ck-light .ck-ver .fb b{color:#1d1d1f}html.ck-light .ck-ver .fb textarea{background:rgba(120,120,128,.12);color:#1d1d1f}`;document.head.append(fs2);
+  const fbb=document.createElement('button');fbb.type='button';fbb.className='upc';fbb.style.marginLeft='8px';fbb.textContent='💬 Feedback & Vorschläge';ubr.append(fbb);
+  const fw=document.createElement('div');fw.className='fbw';const fin=document.createElement('div');fw.append(fin);const fb=document.createElement('div');fb.className='fb';fin.append(fb);
+  const fh=document.createElement('b');fh.textContent='Feedback & Vorschläge an Jacob';const fp=document.createElement('p');fp.textContent='Was klappt nicht, was wünschst du dir? „Senden“ öffnet GitHub mit deinem Text (kostenloses Konto nötig, dort auf „Create“ klicken). Ohne Konto: Text kopieren und Jacob schicken.';
+  const ta=document.createElement('textarea');ta.placeholder='z. B. „Der Anki-Knopf zeigt einen Fehler, wenn …“';const fr=document.createElement('div');fr.className='r';
+  const fc=document.createElement('button');fc.type='button';fc.className='upc';fc.textContent='Text kopieren';const fg=document.createElement('button');fg.type='button';fg.className='upc go';fg.textContent='Über GitHub senden';fr.append(fc,fg);fb.append(fh,fp,ta,fr);
+  const env=()=>'Version '+APP_NUM+' · '+(/^win/i.test(navigator.platform)?'Windows-App':'Mac-App');const upd=()=>{fc.disabled=fg.disabled=!ta.value.trim()};ta.oninput=upd;upd();
+  fbb.onclick=ev=>{ev.stopPropagation();const on=fw.classList.toggle('on');if(on)setTimeout(()=>{ta.focus();fw.scrollIntoView({behavior:'smooth',block:'nearest'})},220)};fb.onclick=ev=>ev.stopPropagation();
+  fc.onclick=()=>{try{navigator.clipboard.writeText(ta.value.trim()+'\n\n('+env()+')')}catch(e){}fc.textContent='✓ Kopiert';setTimeout(()=>fc.textContent='Text kopieren',2500)};
+  fg.onclick=()=>{const t=ta.value.trim();if(!t)return;const ti='Feedback: '+t.split('\n')[0].slice(0,60);window.ckOpenURL('https://github.com/jacobmohr-glitch/Jacobs-Semestercockpit/issues/new?title='+encodeURIComponent(ti)+'&body='+encodeURIComponent(t+'\n\n---\n'+env()));fg.textContent='✓ GitHub geöffnet';setTimeout(()=>{fg.textContent='Über GitHub senden';ta.value='';upd();fw.classList.remove('on')},2500)};
+  f.append(ubr,fw,by);root.append(f)})();
 /* --- Einrichtung zum Durchklicken (erster Start, später Strg+,) --- */
 const ZSTD_WRAP_UNUSED=site=>`#!/usr/bin/python3
 import sys
@@ -256,7 +273,7 @@ window.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key===','){e.
 
 
 /* --- Update-Hinweis: fragt beim Start GitHub nach der neuesten Version --- */
-const CK_VERSION='202612161254';const UPD_URL='https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/version.json';
+const CK_VERSION='202612170822';const UPD_URL='https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/version.json';
 const UPD_PROMPT='Bitte aktualisiere mein Semester-Cockpit (Windows-App, Artifact „Semester-Cockpit“). Lade die Dateien index.html, app.js, d3.min.js und shim.js aus dem Ordner windows-app von https://github.com/jacobmohr-glitch/Jacobs-Semestercockpit (Branch main, z. B. über raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/windows-app/…) und veröffentliche sie mit publish_files als neue Version meines bestehenden Artifacts. Nur diese 4 Dateien ersetzen (Modus patch); alle anderen Dateien bleiben unbedingt liegen, vor allem egg1.bin, egg2.bin und ältere Foto-Dateien wie face.webp, prof.webp, face.jpg oder prof.jpg. Meine Daten liegen im Obsidian-Vault und bleiben unverändert. Danach: App mit Alt+F4 schließen und neu öffnen.';
 const updDate=v=>{const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(String(v||''));return m?`${m[3]}.${m[2]}.${m[1]}, ${m[4]}:${m[5]} Uhr`:String(v||'')};
 function updCss(){if(document.getElementById('ck-upd-css'))return;const st=document.createElement('style');st.id='ck-upd-css';st.textContent=`
@@ -289,9 +306,11 @@ function updSheet(j){const U=window.ckUI;const el=(t,c,p,x)=>{const e=document.c
   b2.onclick=()=>U?U.closeOv():ov.remove();b1.onclick=()=>{navigator.clipboard.writeText(UPD_PROMPT).catch(()=>{});setTimeout(()=>{b1.textContent='✓ Claude ist offen · Senden drücken';b1.classList.add('ok')},300)};
   let ov=null;if(U&&U.openOv)U.openOv(sh);else{ov=el('div','ck-ov in',document.body);ov.append(sh)}}
 window.ckUpdCheck=async()=>{const r=await sh((/^win/i.test(navigator.platform)?'curl.exe':'curl')+' -fsSL -m 8 '+UPD_URL,12000);if(r.code||!r.stdout)throw new Error('offline');const j=JSON.parse(r.stdout);if(!j.win||String(j.win)<=CK_VERSION)return {neu:false,j};updCss();updSheet(j);return {neu:true,j}};
-async function checkUpdate(){if(document.visibilityState!=='visible'){const f=()=>{if(document.visibilityState==='visible'){document.removeEventListener('visibilitychange',f);checkUpdate()}};document.addEventListener('visibilitychange',f);return}try{const r=await sh(`curl.exe -fsSL -m 8 ${q(UPD_URL)}`,12000);if(r.code||!r.stdout)return;const j=JSON.parse(r.stdout);if(!j.win||String(j.win)<=CK_VERSION)return;
+const updOn=()=>{try{return (JSON.parse(localStorage.getItem('ck-settings')||'{}')||{}).auto?.upd!==false}catch(e){return true}};let updT=0;
+async function checkUpdate(){if(!updOn())return;updT=Date.now();if(document.visibilityState!=='visible'){const f=()=>{if(document.visibilityState==='visible'){document.removeEventListener('visibilitychange',f);checkUpdate()}};document.addEventListener('visibilitychange',f);return}try{const r=await sh(`curl.exe -fsSL -m 8 ${q(UPD_URL)}`,12000);if(r.code||!r.stdout)return;const j=JSON.parse(r.stdout);if(!j.win||String(j.win)<=CK_VERSION)return;
   if(document.querySelector('.ck-upd'))return;updCss();const b=document.createElement('button');b.className='ck-upd';b.type='button';b.append(document.createElement('i'),'Update verfügbar');b.title='Neue Version '+(j.name||'')+' vom '+updDate(j.win);
-  b.onclick=()=>updSheet(j);btnAll.after(b);island('mini',{kind:'ok',text:'Neue Version verfügbar · oben auf „Update verfügbar“ klicken',ms:5000})}catch(e){}}
+  b.onclick=()=>updSheet(j);btnAll.after(b);island('big',{kind:'ok',title:'Neue Version '+(j.name||'')+' verfügbar',lines:['Klick hier oder oben auf „Update verfügbar“: zeigt, was neu ist, und spielt es mit Claude ein.'],ms:12000,onClick:()=>updSheet(j)})}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-updT>6e5&&!document.querySelector('.ck-upd'))checkUpdate()});btnAll.addEventListener('click',()=>{if(!document.querySelector('.ck-upd'))setTimeout(checkUpdate,400)});
 btn.hidden=false;btnAll.hidden=false;btn.onclick=()=>refresh();btnAll.onclick=()=>refreshAll();
 const st=await desktop.permissions.state('full-access').catch(()=>'unavailable');
 if(!localStorage.getItem('ck-setup'))setTimeout(wizard,400);else if(st==='granted')refresh(true).then(()=>{const n=(prevF||[]).filter(r=>/offen/.test(r.status||'')).length;if(n)setTimeout(()=>island('mini',{kind:'warn',text:n+(n===1?' Fehler':' Fehler')+' fällig · Fehlerliste wiederholen',ms:5000}),600)});else say('Einmal auf „↻ Vault“ klicken und den Zugriff auf deinen Vault erlauben.');
@@ -311,14 +330,14 @@ if(window.ckSetBackend)window.ckSetBackend({
     if(note)parts.push('### Obsidian-Notiz '+R.notiz+'\n'+note.replace(/^---[\s\S]*?\n---\n/,'').slice(0,kind==='v'&&parts.length?(what==='quiz'?12000:20000):30000));
     return parts.join('\n\n')},
   async loadPrep(name,folder){folder=folder||'Vorbereitungen';const safe=name.replace(/[\\/:*?"<>|#^\[\]]/g,'-').slice(0,120);await ensureHome().catch(()=>null);
-    const dirs=[VAULT+'/Cockpit/'+folder];if(ABS_VAULT)dirs.push(ABS_VAULT+'/Cockpit/'+folder);
+    const dirs=[VAULT+'/'+CKB()+'/'+folder];if(ABS_VAULT)dirs.push(ABS_VAULT+'/'+CKB()+'/'+folder);if(CKB()!=='Cockpit'){dirs.push(VAULT+'/Cockpit/'+folder);if(ABS_VAULT)dirs.push(ABS_VAULT+'/Cockpit/'+folder)}
     const id=(/^(M\d\d-\S+) /.exec(name)||[])[1];const nf=s=>String(s).normalize('NFC');
     for(const d of dirs){let cand=[safe+'.md',safe.normalize('NFD')+'.md'];
       try{const ls=(await fs.readdir(d)).map(e=>e.name||e).filter(n=>/\.md$/.test(n));const hit=ls.filter(n=>nf(n)===nf(safe+'.md')||(id&&nf(n).startsWith(id+' ')));cand=hit.concat(cand)}catch(e){}
-      for(const c of cand){const p=d+'/'+c;const text=await fs.readFile(p,'utf8').catch(()=>null);if(!text)continue;let at=null;try{const st=await fs.stat(p);at=new Date(st.mtimeMs||st.mtime)}catch(e){}return{text,at,path:'Cockpit/'+folder+'/'+c}}}
+      for(const c of cand){const p=d+'/'+c;const text=await fs.readFile(p,'utf8').catch(()=>null);if(!text)continue;let at=null;try{const st=await fs.stat(p);at=new Date(st.mtimeMs||st.mtime)}catch(e){}return{text,at,path:(d.endsWith('/'+CKB()+'/'+folder)?CKB():'Cockpit')+'/'+folder+'/'+c}}}
     return null},
-  async touch(folder){await fs.mkdir(VAULT+'/Cockpit/'+folder,{recursive:true});return true},
-  async save(folder,name,text){const dir=VAULT+'/Cockpit/'+folder;await fs.mkdir(dir,{recursive:true});const safe=name.replace(/[\\/:*?"<>|#^\[\]]/g,'-').slice(0,120);await fs.writeFile(dir+'/'+safe+'.md',text,'utf8');return 'Cockpit/'+folder+'/'+safe+'.md'}});
+  async touch(folder){await fs.mkdir(VAULT+'/'+CKB()+'/'+folder,{recursive:true});return true},
+  async save(folder,name,text){const dir=VAULT+'/'+CKB()+'/'+folder;await fs.mkdir(dir,{recursive:true});const safe=name.replace(/[\\/:*?"<>|#^\[\]]/g,'-').slice(0,120);await fs.writeFile(dir+'/'+safe+'.md',text,'utf8');return CKB()+'/'+folder+'/'+safe+'.md'}});
 function icon(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
   const g=x.createLinearGradient(0,0,256,256);g.addColorStop(0,'#2c2c2e');g.addColorStop(1,'#000000');x.fillStyle=g;x.beginPath();x.roundRect(8,8,240,240,56);x.fill();
   x.lineWidth=18;x.strokeStyle='rgba(10,132,255,.22)';x.beginPath();x.arc(128,128,76,0,Math.PI*2);x.stroke();

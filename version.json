@@ -1,16 +1,18 @@
 {
- "version": "202612161254",
- "win": "202612161254",
- "web": "202612161254",
- "name": "1.24",
+ "version": "202612170822",
+ "win": "202612170822",
+ "web": "202612170822",
+ "name": "1.31",
  "notes": [
-  "Als Nächstes und Notenprognose richten sich nach deinem eigenen Stundenplan",
-  "Eine fertige Vorbereitung bleibt gespeichert, auch nach Neustart",
-  "Kapsel oben für fertige Vorbereitungen",
-  "⚡ 2-Minuten-Briefing",
-  "Direkt nachfragen unter jeder Vorbereitung",
-  "Unten: Knopf „Nach Updates suchen“",
-  "Kleine Fehlerbehebungen"
+  "Neu: ⚙️ Einstellungen über das Zahnrad oben rechts",
+  "Vorbereitung und 2-Minuten-Briefing nach deinem Geschmack: Detailtiefe, Schwerpunkt, Abschnitte und sogar der Prompt selbst",
+  "Abfrage anpassen: 5, 10 oder 20 Fragen, Schwierigkeit, Verständnisfragen an oder aus",
+  "Eigener Stundenplan: Charité-Export (.xlsx oder .csv) laden, dann stimmen Termine und „Als Nächstes“ für deine Gruppe",
+  "Automatische 2-Minuten-Briefings für den nächsten Unterrichtstag",
+  "Fertige Vorbereitungen bleiben in der Island, ein Klick öffnet sie",
+  "💬 Feedback & Vorschläge ganz unten",
+  "Bionic-Lesen, Speicherort und Lernstand-Gewichtung einstellbar",
+  "Weichere Island-Animation und kleine Fehlerbehebungen"
  ],
- "news": false
+ "news": true
 }
