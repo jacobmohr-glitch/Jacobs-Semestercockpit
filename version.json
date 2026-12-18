@@ -1,15 +1,13 @@
 {
- "version": "202612181509",
- "win": "202612181509",
- "web": "202612181509",
- "name": "1.54",
+ "version": "202612181604",
+ "win": "202612181604",
+ "web": "202612181604",
+ "name": "1.59",
  "notes": [
-  "Neu: iPhone-Widget „MC-Klausur Countdown“ im Cockpit-Ring (Home- und Sperrbildschirm, Tage bis zur Klausur, Heute-Routine, Link ins Cockpit)",
-  "Neuer Obsidian-Ordner „Geteilt“: Jacobs Übersichten kommen mit jedem Update automatisch in deinen Vault (Mac-App)",
-  "Poster (Hämatopoese-Grafik) in passenden Artikeln mit Hover-Infos und Vollbild",
-  "Controller: Verbinden-Animation wie bei AirPods und Einrichtungs-Assistent mit zwei Probefragen (ein Knopf pro Antwort oder Steuerkreuz, Richtung frei wählbar)",
-  "Controller: ein Knopf darf Bestätigen und eine Bewertung (z. B. Gut) zugleich sein",
-  "Feinschliff"
+  "Hämatopoese-Grafik: Schalter für AML, ALL, CML, CLL zeigt die Auswirkung auf die Zellen; Grafiken in Artikeln laden jetzt",
+  "Wirkmechanismus-Grafik im Medikament-Blatt (Ibuprofen, Diclofenac, ASS, Metamizol)",
+  "Abkürzungen und Handelsnamen bei Medikamenten und Erkrankungen (z.B. Novalgin → Metamizol, ALL → Akute lymphatische Leukämie)",
+  "Wirkmechanismus-Grafik für alle Medikamente in Pharma: 12 Typen, kompakt, einklappbar (nur Mac-App)"
  ],
  "news": false
 }
