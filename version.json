@@ -1,11 +1,11 @@
 {
- "version": "202612181625",
- "win": "202612181625",
- "web": "202612181625",
- "name": "1.62",
+ "version": "202612181637",
+ "win": "202612181637",
+ "web": "202612181637",
+ "name": "1.64",
  "notes": [
-  "Frag mich ab läuft im Hintergrund: Dynamic Island zeigt den Fortschritt, die fertige Abfrage bleibt oben stehen",
-  "Poster: Vollbild-Knopf"
+  "Wirkmechanismus-Grafik zeigt bei COX-Hemmern, dass die Arachidonsäure in den Leukotrien-Weg ausweicht (Analgetika-Asthma) (nur Mac-App)",
+  "Vorbereitung: breiteres Blatt, Schaubilder und Wirkmechanismen direkt im Text (nur Mac-App)"
  ],
  "news": false
 }

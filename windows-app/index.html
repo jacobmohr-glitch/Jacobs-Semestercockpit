@@ -66,7 +66,7 @@ html,body{margin:0;background:#000}
 .ck-toast .ch li{color:#f5f5f7}
 .ck-toast .x{all:unset;cursor:pointer;color:#98989d;font-size:18px;line-height:1;text-align:center;width:20px;height:20px;border-radius:50%}
 .ck-toast .x:hover{color:#fff;background:rgba(255,255,255,.1)}
-.ck-refs{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 2px}.ck-refs .ck-ref{display:inline-flex;align-items:center;padding:6px 12px;border-radius:14px;background:rgba(120,120,128,.24);color:#f5f5f7;font:500 13px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;text-decoration:none;transition:background .2s,transform .15s cubic-bezier(.32,.72,0,1)}.ck-refs .ck-ref:hover{background:rgba(120,120,128,.36)}.ck-refs .ck-ref:active{transform:scale(.95)}.ck-refs small{color:#8e8e93;font-size:12px}.ck-refs.top{margin:12px 0 14px;gap:6px}.ck-refs.top .ck-ref{padding:4px 11px;font-size:12px;border-radius:12px}.ck-refs.top small{font-size:11px}</style>
+.ck-refs{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 2px}.ck-refs .ck-ref{display:inline-flex;align-items:center;padding:6px 12px;border-radius:14px;background:rgba(120,120,128,.24);color:#f5f5f7;font:500 13px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;text-decoration:none;transition:background .2s,transform .15s cubic-bezier(.32,.72,0,1)}.ck-refs .ck-ref:hover{background:rgba(120,120,128,.36)}.ck-refs .ck-ref:active{transform:scale(.95)}.ck-refs small{color:#8e8e93;font-size:12px}.ck-refs.top{margin:12px 0 14px;gap:6px}.ck-refs.top .ck-ref{padding:4px 11px;font-size:12px;border-radius:12px}.ck-refs.top small{font-size:11px}.ck-prepv{padding:24px clamp(26px,5vw,52px) 32px !important}.ck-prepv .ck-md{font-size:16px;line-height:1.6}.ck-sheet .ck-poster{margin:6px 0 16px}</style>
 </head><body>
 <div class="ck-bar" id="ck-bar"><b>Semester-Cockpit</b><span id="ck-msg">Lade …</span><button id="ck-refresh" type="button" hidden title="Liest deinen Obsidian-Vault neu (1–2 s). Cmd+R">↻ Vault</button><button id="ck-all" class="sec" type="button" hidden title="Anki synchronisieren (iPad), Anki-Abgleich ins Vault, dann Vault neu lesen">⟳ Alles inkl. Anki</button></div>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1536,7 +1536,7 @@ function openSheet(kind,key,opt){let R=null;opt=opt||{};
   $('h3',null,hd,kind==='v'?R.titel:R.erkrankung);const mt=$('div','mt',hd);
   if(kind==='v'){const tm=R.termin?new Date(R.termin.replace(' ','T')):null;[`${R.modul} · ${R.woche}`,tm&&!isNaN(tm)?tm.toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'})+', '+tm.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr':'',`Ø ${nb(R.schnitt_gesamt).toLocaleString('de-DE')} Fragen/Klausur (seit S23: ${nb(R.schnitt_s23).toLocaleString('de-DE')})`].filter(Boolean).forEach(t=>$('span',null,mt,t))}
   else [`Herkunft ${R.modul||'–'}`,`${R.summe||0}× als Grundlagen-Altfrage · ${R.familien||0} Familien`,R.faecher?`Fächer: ${R.faecher}`:''].filter(Boolean).forEach(t=>$('span',null,mt,t));
-  const home=()=>{bd.replaceChildren();const g=$('div','grid',bd);
+  const home=()=>{{const sh=bd.closest('.ck-sheet');if(sh)sh.style.width='';bd.classList.remove('ck-prepv')}bd.replaceChildren();const g=$('div','grid',bd);
     const L=kind==='v'?LSf(R):(window.ckQl?window.ckQl(R):Math.min(100,Math.round(.5*nb(R.anki_gelernt)+.4*nb(R.tellme_sicher)+(R.erklaert==='1'?10:0))));g.append(ring(L,col));const bs=$('div','bars',g);
     if(kind==='v'){bar(bs,'MSC-Karten gelernt',nb(R.anki_gelernt),R.anki_gelernt===''?'–':Math.round(nb(R.anki_gelernt))+' %','#0a84ff');bar(bs,'MSC-Trefferquote',nb(R.anki_trefferquote),R.anki_trefferquote===''?'–':Math.round(nb(R.anki_trefferquote))+' %','#64d2ff');
       bar(bs,'tell.me sicher',nb(R.tellme_sicher),R.tellme_sicher===''?'–':Math.round(nb(R.tellme_sicher))+' %','#30d158');bar(bs,'Altfragen sicher',nb(R.altfragen_sicher),R.altfragen_sicher===''?'–':Math.round(nb(R.altfragen_sicher))+' %','#ffd60a');
@@ -1567,7 +1567,7 @@ function md(el,src){el.replaceChildren();el.classList.add('ck-mdx');const L=src.
     if(/^\s*\|/.test(l)){const rows=[];while(i<L.length&&/^\s*\|/.test(L[i])){rows.push(L[i]);i++}const tb=$('table',null,el);let head=true;rows.forEach(r=>{const c=r.trim().replace(/^\||\|$/g,'').split('|').map(x=>x.trim());if(c.every(x=>/^:?-{2,}:?$/.test(x))){head=false;return}const tr=$('tr',null,tb);c.forEach(x=>inline($(head?'th':'td',null,tr),x));head=false});continue}
     if(/^\s*>/.test(l)){const bq=$('blockquote',null,el);const buf=[];while(i<L.length&&/^\s*>/.test(L[i])){buf.push(L[i].replace(/^\s*>\s?/,''));i++}inline(bq,buf.join(' ').replace(/^\[![^\]]+\][+-]?\s*/,''));continue}
     if(/^\s*([-*•]|\d+[.)])\s+/.test(l)){const ord=/^\s*\d/.test(l);const ul=$(ord?'ol':'ul',null,el);while(i<L.length&&/^\s*([-*•]|\d+[.)])\s+/.test(L[i])){inline($('li',null,ul),L[i].replace(/^\s*([-*•]|\d+[.)])\s+/,''));i++}continue}
-    const buf=[];while(i<L.length&&!/^\s*$/.test(L[i])&&!/^(#{1,4})\s|^\s*\||^\s*>|^\s*([-*•]|\d+[.)])\s+/.test(L[i])){buf.push(L[i]);i++}inline($('p',null,el),buf.join(' '))}}
+    const buf=[];while(i<L.length&&!/^\s*$/.test(L[i])&&!/^(#{1,4})\s|^\s*\||^\s*>|^\s*([-*•]|\d+[.)])\s+/.test(L[i])){buf.push(L[i]);i++}inline($('p',null,el),buf.join(' '))}if(el.dataset&&el.dataset.wirk&&window.ckPrepWirk)try{window.ckPrepWirk(el)}catch(e){}}
 
 /* ---------- Kontext + Claude ---------- */
 async function context(kind,R,what){const parts=[];if(backend&&backend.context){try{parts.push(await backend.context(kind,R,what))}catch(e){}}return parts.join('\n\n').slice(0,60000)}
@@ -1657,17 +1657,17 @@ async function startPrep(kind,R){const k=jkey(kind,R);let J=JOBS.get(k);if(J&&J.
       if(window.ckIsland)window.ckIsland(watching?'mini':'big',watching?{kind:'ok',text:'Vorbereitung '+tag+' gespeichert',ms:3000}:{kind:'ok',title:'Vorbereitung '+tag+' fertig',lines:['Gespeichert in Cockpit/Vorbereitungen · Klicken zum Ansehen'],ms:12000,onClick:()=>openSheet(kind,skey(kind,R),{view:'prep'})})}
     catch(e){if(e&&e.name==='AbortError'){JOBS.delete(k);J.state='abort';emit();return}J.state='err';J.err=e&&e.message||String(e);emit();if(window.ckIsland)window.ckIsland('mini',{kind:'err',text:'Vorbereitung '+tag+' ging nicht',ms:6000,onClick:()=>openSheet(kind,skey(kind,R),{view:'prep'})})}})();
   return J}
-function prepView(kind,R,bd,home,J,saved){if(!J||J.state!=='run')pinDel(jkey(kind,R));bd.replaceChildren();let render=null;const bye=()=>{if(J&&render)J.subs.delete(render)};
+function prepView(kind,R,bd,home,J,saved){if(!J||J.state!=='run')pinDel(jkey(kind,R));bd.replaceChildren();{const sh=bd.closest('.ck-sheet');if(sh){sh.style.transition='transform .35s cubic-bezier(.2,.8,.3,1.05),width .55s cubic-bezier(.32,.72,0,1)';sh.style.width='min(1120px,100%)'}bd.classList.add('ck-prepv')}let render=null;const bye=()=>{if(J&&render)J.subs.delete(render)};
   const bk=$('button','back',bd,'‹ Zurück');bk.onclick=()=>{bye();home()};
   const ld=$('div','ld',bd);$('div','sp',ld);const lt=$('span',null,ld,'');const info=$('p','note',bd,'');const out=$('div','ck-md',bd);const acts=$('div','acts',bd);
   const btn=(cls,txt,fn)=>{const b=$('button',cls,acts,txt);b.type='button';b.onclick=fn;return b};
-  const redo=()=>{bye();if(J&&J.state==='run')return;JOBS.delete(jkey(kind,R));startPrep(kind,R).then(N=>{if(N)prepView(kind,R,bd,home,N)})};
-  if(saved){ld.hidden=true;info.textContent='Gespeicherte Vorbereitung'+(saved.at?' vom '+whenDE(saved.at):'')+(saved.local?' · in der App gespeichert (im Vault nicht gefunden)':' · im Vault unter '+(saved.path||'Cockpit/Vorbereitungen'));md(out,prepBody(saved.text));
+  if(window.ckPoster)window.ckPoster(bd,kind==='v'?`${R.modul}/${R.notiz}.md`:`Querschnitt/${R.notiz}.md`,out);const redo=()=>{bye();if(J&&J.state==='run')return;JOBS.delete(jkey(kind,R));startPrep(kind,R).then(N=>{if(N)prepView(kind,R,bd,home,N)})};
+  if(saved){ld.hidden=true;info.textContent='Gespeicherte Vorbereitung'+(saved.at?' vom '+whenDE(saved.at):'')+(saved.local?' · in der App gespeichert (im Vault nicht gefunden)':' · im Vault unter '+(saved.path||'Cockpit/Vorbereitungen'));out.dataset.wirk='1';md(out,prepBody(saved.text));
     btn('p','✎ Jetzt abfragen',()=>quiz(kind,R,bd,home));btn('s','↻ Neu erstellen',redo);let st=saved.text;askBox(kind,R,bd,{text:()=>st,set:t=>{st=t},k:jkey(kind,R),folder:'Vorbereitungen',name:prepName(kind,R),doc:prepDoc});return}
   let last='';render=J=>{if(!bd.isConnected){J.subs.delete(render);return}if(J.state==='done'&&document.visibilityState==='visible')pinDel(jkey(kind,R));acts.replaceChildren();
     if(J.state==='run'){ld.hidden=!!J.text;lt.textContent=J.phase;info.textContent='Läuft im Hintergrund weiter: Du kannst die Karte schließen und etwas anderes machen. Wenn sie fertig ist, kommt oben eine Mitteilung.';if(J.text&&J.text!==last){last=J.text;md(out,J.text)}
       btn('s','Abbrechen',()=>{J.ctl.abort();bye();home()})}
-    else if(J.state==='done'){ld.hidden=true;md(out,J.text);info.textContent=J.path?'✓ Gespeichert im Vault unter '+J.path+' ('+whenDE(J.at)+')':J.pend?'⏳ '+J.saveErr+' Bis dahin ist sie in der App gesichert.':'Nicht im Vault gespeichert: '+(J.saveErr||'unbekannter Fehler')+' In der App ist sie gesichert.';
+    else if(J.state==='done'){ld.hidden=true;out.dataset.wirk='1';md(out,J.text);info.textContent=J.path?'✓ Gespeichert im Vault unter '+J.path+' ('+whenDE(J.at)+')':J.pend?'⏳ '+J.saveErr+' Bis dahin ist sie in der App gesichert.':'Nicht im Vault gespeichert: '+(J.saveErr||'unbekannter Fehler')+' In der App ist sie gesichert.';
       btn('p','✎ Jetzt abfragen',()=>{bye();quiz(kind,R,bd,home)});btn('s','↻ Neu erstellen',redo);if(!bd.querySelector('.ck-ask'))askBox(kind,R,bd,{text:()=>J.text,set:t=>{J.text=t},k:jkey(kind,R),folder:'Vorbereitungen',name:prepName(kind,R),doc:prepDoc})}
     else if(J.state==='err'){ld.hidden=false;lt.textContent='Ging nicht: '+J.err;info.textContent='';btn('p','Nochmal versuchen',redo)}};
   J.subs.add(render);render(J)}
@@ -1724,7 +1724,7 @@ async function quiz(kind,R,bd,home,again){const s=await needSample(kind,R,'quiz'
   quizWait(kind,R,bd,home,J,s);quizRun(k,J,s)}
 
 function quizSaved(k){try{const x=JSON.parse(localStorage.getItem('ck-quiz:'+k)||'null');return x&&x.Q?{Q:x.Q,at:x.at?new Date(x.at):null}:null}catch(e){return null}}
-function quizShell(bd,home){bd.replaceChildren();const bk=$('button','back',bd,'‹ Zurück');bk.onclick=()=>home()}
+function quizShell(bd,home){{const sh=bd.closest('.ck-sheet');if(sh)sh.style.width='';bd.classList.remove('ck-prepv')}bd.replaceChildren();const bk=$('button','back',bd,'‹ Zurück');bk.onclick=()=>home()}
 function quizWait(kind,R,bd,home,J,s){quizShell(bd,home);const ld=$('div','ld',bd);$('div','sp',ld);const lt=$('span',null,ld,'');
   const view=()=>{if(!ld.isConnected){J.subs.delete(view);return}
     if(J.state==='run'){lt.textContent=J.phase+' – du kannst die Karte schließen, die Abfrage läuft weiter'}
