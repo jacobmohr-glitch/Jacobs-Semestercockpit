@@ -184,7 +184,7 @@ async function refreshAll(){if(busy)return;setBusy(true,btnAll);runLbl(btnAll);c
   catch(e){say('Aktualisieren fehlgeschlagen');toast('err','Aktualisieren fehlgeschlagen',[errText(e)],steps);setBusy(false);flash(btnAll,'err')}
   finally{setBusy(false)}}
 window.ckOpenURL=u=>{if(!/^(obsidian:\/\/|https:\/\/claude\.ai\/|https:\/\/next\.amboss\.com\/de\/search\?|https:\/\/viamedici\.thieme\.de\/suche\?|https:\/\/github\.com\/[\w-]+\/[\w-]+\/issues\/new\?)/.test(u))return;sh(`start "" ${q(u)}`).then(r=>{if(r&&r.code)island&&island('mini',{kind:'warn',text:'Obsidian ließ sich nicht öffnen',ms:3000})}).catch(()=>{})};
-const APP_VER='202612181618',APP_NUM='1.60';
+const APP_VER='202612181625',APP_NUM='1.62';
 (()=>{const v=APP_VER;const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(v);const t=m?`${m[3]}.${m[2]}.${m[1]}, ${m[4]}:${m[5]} Uhr`:v;
   const root=document.getElementById('cockpit')||document.querySelector('.ck')||document.body;const f=document.createElement('div');f.className='ck-ver';f.textContent='Semester-Cockpit · Version '+APP_NUM+' vom '+t;
   f.style.cssText='text-align:center;color:#636366;font:12px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;padding:28px 0 36px;letter-spacing:.01em;line-height:1.9';
@@ -292,7 +292,7 @@ window.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key===','){e.
 
 
 /* --- Update-Hinweis: fragt beim Start GitHub nach der neuesten Version --- */
-const CK_VERSION='202612181618';const UPD_URL='https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/version.json';
+const CK_VERSION='202612181625';const UPD_URL='https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/version.json';
 const UPD_PROMPT='Bitte aktualisiere mein Semester-Cockpit (Windows-App, Artifact „Semester-Cockpit“). Lade die Dateien index.html, app.js, d3.min.js und shim.js aus dem Ordner windows-app von https://github.com/jacobmohr-glitch/Jacobs-Semestercockpit (Branch main, z. B. über raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/windows-app/…) und veröffentliche sie mit publish_files als neue Version meines bestehenden Artifacts. Nur diese 4 Dateien ersetzen (Modus patch); alle anderen Dateien bleiben unbedingt liegen, vor allem egg1.bin, egg2.bin und ältere Foto-Dateien wie face.webp, prof.webp, face.jpg oder prof.jpg. Meine Daten liegen im Obsidian-Vault und bleiben unverändert. Danach: App mit Alt+F4 schließen und neu öffnen.';
 const updDate=v=>{const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(String(v||''));return m?`${m[3]}.${m[2]}.${m[1]}, ${m[4]}:${m[5]} Uhr`:String(v||'')};
 function updCss(){if(document.getElementById('ck-upd-css'))return;const st=document.createElement('style');st.id='ck-upd-css';st.textContent=`
@@ -391,7 +391,7 @@ window.ckPoster=(function(){
 .ck-pt{position:fixed;z-index:2147483600;max-width:320px;background:#1c1c1e;color:#f5f5f7;border:.5px solid rgba(255,255,255,.1);border-radius:16px;padding:12px 14px;font:13px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;letter-spacing:-.01em;pointer-events:none;opacity:0;transform:translateY(4px) scale(.98);transition:opacity .25s ${EZ},transform .35s ${EZ};box-shadow:0 8px 30px rgba(0,0,0,.45)}
 .ck-pt.in{opacity:1;transform:none}.ck-pt b{display:block;font-weight:700;font-size:14px;margin-bottom:4px}.ck-pt ul{margin:0;padding:0 0 0 16px;color:#c7c7cc}.ck-pt li{margin:2px 0}
 .ck-pz{position:fixed;inset:0;z-index:2147483500;background:rgba(0,0,0,.5);backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .45s ${EZ},backdrop-filter .45s ${EZ},-webkit-backdrop-filter .45s ${EZ};cursor:zoom-out}
-.ck-pz.in{opacity:1;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}.ck-pz .bx{width:min(96vw,calc(94vh*1.2183));background:#000;border-radius:24px;overflow:hidden;transform:scale(.96);transition:transform .5s ${EZ}}.ck-pz.in .bx{transform:none}
+.ck-pz.in{opacity:1;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}.ck-pz .bx{width:min(99vw,calc(98vh*1.2183));background:#000;border-radius:24px;overflow:hidden;transform:scale(.96);transition:transform .5s ${EZ}}.ck-pz.in .bx{transform:none}
 .ck-lkw{display:flex;flex-direction:column;gap:10px;padding:12px 14px;cursor:default}.ck-lkw.bot{padding:0 14px}
 .ck-lkb{display:inline-flex;align-self:flex-start;padding:2px;border-radius:999px;background:rgba(120,120,128,.24);gap:2px}
 .ck-lkb button{all:unset;cursor:pointer;padding:6px 14px;border-radius:999px;font:600 13px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;letter-spacing:-.01em;color:#f5f5f7;transition:background .45s ${EZ},color .45s ${EZ},transform .2s ${EZ}}
@@ -399,10 +399,11 @@ window.ckPoster=(function(){
 .ck-lkc{background:#1c1c1e;border:.5px solid rgba(255,255,255,.08);border-radius:16px;color:#f5f5f7;font:14px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;letter-spacing:-.01em;overflow:hidden;max-height:0;opacity:0;padding:0 14px;transition:max-height .45s ${EZ},opacity .45s ${EZ},padding .45s ${EZ}}
 .ck-lkc.in{max-height:260px;opacity:1;padding:12px 14px;margin-bottom:12px}.ck-lkc b{display:block;font-size:15px;font-weight:700;margin-bottom:4px}.ck-lkc p{margin:3px 0;color:#c7c7cc}.ck-lkc p i{font-style:normal;color:#98989d;font-weight:600}
 .ck-poster svg.lk .z.lk-dn,.ck-pz svg.lk .z.lk-dn{opacity:.3}.ck-poster svg.lk .z.lk-ne,.ck-pz svg.lk .z.lk-ne{opacity:.6}
-.ck-pz.lk .bx{width:min(96vw,calc((94vh - 250px)*1.2183));overflow:visible;background:transparent}.ck-pz.lk .bx>svg{border-radius:24px;background:#000}
-.ck-pz.lk .ck-lkw{width:min(96vw,calc((94vh - 250px)*1.2183));background:#000;border-radius:24px;margin-top:10px}.ck-pz.lk{flex-direction:column}.ck-pz.lk .ck-lkw.bot{margin-top:0;border-radius:0 0 24px 24px}
+.ck-pz.lk{flex-direction:column;justify-content:flex-start;gap:6px;padding:14px 0 10px}.ck-pz.lk .bx{width:100%;flex:1 1 0;min-height:0;display:flex;overflow:visible;background:transparent;border-radius:0}.ck-pz.lk .bx>svg{flex:1;min-width:0;min-height:0;width:100%;height:100%;background:transparent}
+.ck-pz.lk .ck-lkw{align-self:center;flex:none;background:transparent;margin:0;padding:0 14px}.ck-pz.lk .ck-lkw.bot{width:min(96vw,780px);padding:0 14px}.ck-pz.lk .ck-lkc.in{background:#1c1c1e;max-height:190px;overflow:auto;margin-bottom:0}
 .ck-pt .lkl{display:block;margin-top:6px;padding-top:6px;border-top:.5px solid rgba(255,255,255,.1);font-weight:600}
-@media(prefers-reduced-motion:reduce){.ck-poster,.ck-pt,.ck-pz,.ck-pz .bx,.ck-poster svg .z{transition:none}}`;
+.ck-poster{position:relative}.ck-pb{position:absolute;top:10px;right:10px;width:34px;height:34px;border:0;border-radius:999px;background:rgba(120,120,128,.36);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#f5f5f7;font:600 17px/34px -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;padding:0;cursor:pointer;opacity:0;transition:opacity .35s ${EZ},transform .25s ${EZ},background .25s ${EZ}}.ck-poster:hover .ck-pb,.ck-pz:hover .ck-pb,.ck-pb:focus-visible{opacity:1}.ck-pb:hover{background:rgba(120,120,128,.5)}.ck-pb:active{transform:scale(.95)}.ck-pz>.ck-pb{z-index:2;position:fixed;top:18px;right:18px;width:38px;height:38px;line-height:38px}
+@media(prefers-reduced-motion:reduce){.ck-pb,.ck-poster,.ck-pt,.ck-pz,.ck-pz .bx,.ck-poster svg .z{transition:none}}`;
   let tip=null;
   /* Leukämie-Schalter (1.55): Zuordnung über den Namen (1. Zeile des Titels) */
   const LKN='Hämatopoese.svg',LKF=['Gesund','AML','ALL','CML','CLL'];
@@ -482,7 +483,7 @@ window.ckPoster=(function(){
     svg.querySelectorAll('.z').forEach(g=>g.addEventListener('blur',hide));
     return svg}
   function full(src,name){
-    const o=document.createElement('div');o.className='ck-pz';const bx=document.createElement('div');bx.className='bx';o.append(bx);
+    const o=document.createElement('div');o.className='ck-pz';const bx=document.createElement('div');bx.className='bx';o.append(bx);const xb=document.createElement('button');xb.type='button';xb.className='ck-pb';xb.textContent='✕';xb.setAttribute('aria-label','Schließen');o.append(xb);
     const el=src.cloneNode(true);if(el.tagName.toLowerCase()==='svg'){bx.append(bind(el))}else bx.append(el);
     document.body.append(o);if(name===LKN&&el.tagName.toLowerCase()==='svg'){o.classList.add('lk');lkMount(bx,el,true)}requestAnimationFrame(()=>requestAnimationFrame(()=>o.classList.add('in')));
     const esc=e=>{if(e.key==='Escape'){e.stopPropagation();close()}};const close=()=>{document.removeEventListener('keydown',esc,true);if(tip)tip.classList.remove('in');o.classList.remove('in');setTimeout(()=>o.remove(),480)};
@@ -503,7 +504,7 @@ window.ckPoster=(function(){
     try{const ns=await names(rel);if(!ns.length||!host.isConnected)return;css();
       for(const n of ns){const src=await load(n);if(!src||!host.isConnected)continue;
         const w=document.createElement('div');w.className='ck-poster';const el=src.cloneNode(true);w.append(el.tagName.toLowerCase()==='svg'?bind(el):el);
-        if(n===LKN&&el.tagName.toLowerCase()==='svg')lkMount(w,el,false);w.addEventListener('click',()=>full(src,n));w.style.opacity='0';w.style.transition+=',opacity .45s '+EZ;
+        if(n===LKN&&el.tagName.toLowerCase()==='svg')lkMount(w,el,false);w.addEventListener('click',()=>full(src,n));const fb=document.createElement('button');fb.type='button';fb.className='ck-pb';fb.textContent='⤢';fb.setAttribute('aria-label','Vollbild');fb.onclick=e=>{e.stopPropagation();full(src,n)};w.append(fb);w.style.opacity='0';w.style.transition+=',opacity .45s '+EZ;
         if(before&&before.parentNode===host)host.insertBefore(w,before);else host.append(w);requestAnimationFrame(()=>w.style.opacity='1')}
     }catch(e){}}
 })();

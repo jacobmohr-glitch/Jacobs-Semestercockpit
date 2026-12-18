@@ -1,10 +1,11 @@
 {
- "version": "202612181618",
- "win": "202612181618",
- "web": "202612181618",
- "name": "1.60",
+ "version": "202612181625",
+ "win": "202612181625",
+ "web": "202612181625",
+ "name": "1.62",
  "notes": [
-  "Hämatopoese-Poster auch für Freunde: Grafik kommt über Obsidian › Geteilt, feste Artikelliste"
+  "Frag mich ab läuft im Hintergrund: Dynamic Island zeigt den Fortschritt, die fertige Abfrage bleibt oben stehen",
+  "Poster: Vollbild-Knopf"
  ],
  "news": false
 }

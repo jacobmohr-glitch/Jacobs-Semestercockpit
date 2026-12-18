@@ -1554,7 +1554,7 @@ function openSheet(kind,key,opt){let R=null;opt=opt||{};
     const a=$('a','s',acts,'↗ In Obsidian öffnen');window.ckRefs(bd,window.ckRefTerm(kind,R));a.href=obsLink(kind==='v'?`${R.modul}/${R.notiz}.md`:`Querschnitt/${R.notiz}.md`);
     if(kind==='v'){const b3=$('button','s',acts,'⌖ In der Landkarte zeigen');b3.type='button';b3.onclick=()=>{closeOv(true);const t=document.querySelector(`.ck-map button[aria-label^="${R.id} "]`);if(t){t.scrollIntoView({behavior:'smooth',block:'center'});t.classList.add('ck-hl');setTimeout(()=>t.classList.remove('ck-hl'),3400)}}}
     $('p','note',bd,backend?'Vorbereitung und Abfrage erstellt Claude direkt hier aus deiner Obsidian-Notiz und der Kurzkarte. Ergebnisse landen im Vault unter Cockpit/.':'Vorbereitung und Abfrage laufen direkt in der Mac-App. Hier im Browser kopiert der Knopf den passenden Auftrag, den du im Projekt-Chat einfügst.')};
-  home();openOv(sh,opt.back||null);if(opt.view==='prep')openPrep(kind,R,bd,home);else if(opt.view==='kurz')kurz(kind,R,bd,home)}
+  home();openOv(sh,opt.back||null);if(opt.view==='prep')openPrep(kind,R,bd,home);else if(opt.view==='kurz')kurz(kind,R,bd,home);else if(opt.view==='quiz')quiz(kind,R,bd,home)}
 window.ckOpenSheet=openSheet;window.ckUI={ring,bar,openOv,closeOv,obsLink,mcol,dv,nb,norm,squash,SCOL,md,regeln,cks,get backend(){return backend}};
 
 /* ---------- Markdown → DOM (sicher, nur Text-Knoten) ---------- */
@@ -1636,13 +1636,13 @@ html.ck-light .ck-pin{background:#000;color:#f5f5f7}`;document.head.append(st)}
   const have=new Set([...pinBox.children].map(e=>e.dataset.k));const list=pinsGet();const want=new Set(list.map(p=>p.k));
   [...pinBox.children].forEach(e=>{if(!want.has(e.dataset.k))e.remove()});
   list.forEach(p=>{if(have.has(p.k))return;const e=document.createElement('div');e.className='ck-pin';e.dataset.k=p.k;
-    const go=document.createElement('button');go.type='button';go.className='go';const i=document.createElement('i');i.textContent='✓';const t=document.createElement('span');t.textContent='Vorbereitung '+p.tag+' fertig';const u=document.createElement('u');u.textContent='Ansehen';go.append(i,t,u);
+    const go=document.createElement('button');go.type='button';go.className='go';const i=document.createElement('i');i.textContent='✓';const t=document.createElement('span');t.textContent=(p.quiz?'Abfrage ':'Vorbereitung ')+p.tag+' fertig';const u=document.createElement('u');u.textContent='Ansehen';go.append(i,t,u);
     const x=document.createElement('button');x.type='button';x.className='x';x.textContent='✕';x.setAttribute('aria-label','Hinweis schließen');
-    go.onclick=()=>{pinDel(p.k);openSheet(p.kind,p.key,{view:p.kurz?'kurz':'prep'})};x.onclick=ev=>{ev.stopPropagation();pinDel(p.k)};e.append(go,x);pinBox.append(e);
+    go.onclick=()=>{pinDel(p.k);openSheet(p.kind,p.key,{view:p.quiz?'quiz':p.kurz?'kurz':'prep'})};x.onclick=ev=>{ev.stopPropagation();pinDel(p.k)};e.append(go,x);pinBox.append(e);
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches)e.animate([{opacity:0,transform:'translateY(-10px) scale(.9)'},{opacity:1,transform:'none'}],{duration:520,easing:'cubic-bezier(.32,.72,0,1)'})})}
 function pinAdd(p){const a=pinsGet().filter(x=>x.k!==p.k);a.push(p);pinsPut(a.slice(-4));pinRender()}
 function pinDel(k){pinsPut(pinsGet().filter(x=>x.k!==k));if(!pinBox)return;const e=[...pinBox.children].find(e=>e.dataset.k===k);if(!e)return;if(matchMedia('(prefers-reduced-motion: reduce)').matches){e.remove();return}e.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.9)'}],{duration:220,easing:'ease-in',fill:'forwards'}).onfinish=()=>e.remove()}
-window.ckPinOpen=p=>{pinDel(p.k);openSheet(p.kind,p.key,{view:p.kurz?'kurz':'prep'})};window.ckPinDel=pinDel;
+window.ckPinOpen=p=>{pinDel(p.k);openSheet(p.kind,p.key,{view:p.quiz?'quiz':p.kurz?'kurz':'prep'})};window.ckPinDel=pinDel;
 if(pinsGet().length)setTimeout(pinRender,600);
 async function startPrep(kind,R){const k=jkey(kind,R);let J=JOBS.get(k);if(J&&J.state==='run')return J;
   const s=await needSample(kind,R,'prep');if(!s)return null;
@@ -1715,10 +1715,24 @@ async function savedPrep(kind,R){let sv=null;if(backend&&backend.loadPrep){try{s
   if(!sv){try{const o=JSON.parse(localStorage.getItem('ck-prep:'+jkey(kind,R))||'null');if(o&&o.text)sv={text:o.text,at:o.at?new Date(o.at):null,local:true}}catch(e){}}return sv}
 async function openPrep(kind,R,bd,home){const J=JOBS.get(jkey(kind,R));if(J&&J.state!=='abort'){prepView(kind,R,bd,home,J);return}const sv=await savedPrep(kind,R);if(sv)prepView(kind,R,bd,home,null,sv);else{const N=await startPrep(kind,R);if(N)prepView(kind,R,bd,home,N)}}
 async function prep(kind,R,bd,home){return openPrep(kind,R,bd,home)}
-async function quiz(kind,R,bd,home){const s=await needSample(kind,R,'quiz');if(!s)return;
-  bd.replaceChildren();const bk=$('button','back',bd,'‹ Zurück');bk.onclick=()=>{sCtl&&sCtl.abort();home()};
-  const ld=$('div','ld',bd);$('div','sp',ld);const lt=$('span',null,ld,'Lese Notiz und Kurzkarte …');
-  const ctx=await context(kind,R,'quiz');lt.textContent='Claude erstellt '+cks().quiz.n+' MC-Fragen'+(cks().quiz.vq?' und '+cks().quiz.vq+' Verständnisfragen':'')+' … (dauert etwa eine Minute)';
+async function quiz(kind,R,bd,home,again){const s=await needSample(kind,R,'quiz');if(!s)return;
+  const k='quiz:'+jkey(kind,R);let J=JOBS.get(k);
+  if(J&&J.state==='run'){quizWait(kind,R,bd,home,J,s);return}
+  if(!again&&!J){const sv=quizSaved(k);if(sv){J={kind,R,state:'done',Q:sv.Q,at:sv.at,subs:new Set(),quiz:true};JOBS.set(k,J)}}
+  if(!again&&J&&J.state==='done'&&J.Q){quizShell(bd,home);playQuiz(kind,R,bd,home,J.Q,s);return}
+  J={kind,R,state:'run',text:'',phase:'Lese Notiz und Kurzkarte …',subs:new Set(),ctl:new AbortController(),quiz:true};JOBS.set(k,J);
+  quizWait(kind,R,bd,home,J,s);quizRun(k,J,s)}
+
+function quizSaved(k){try{const x=JSON.parse(localStorage.getItem('ck-quiz:'+k)||'null');return x&&x.Q?{Q:x.Q,at:x.at?new Date(x.at):null}:null}catch(e){return null}}
+function quizShell(bd,home){bd.replaceChildren();const bk=$('button','back',bd,'‹ Zurück');bk.onclick=()=>home()}
+function quizWait(kind,R,bd,home,J,s){quizShell(bd,home);const ld=$('div','ld',bd);$('div','sp',ld);const lt=$('span',null,ld,'');
+  const view=()=>{if(!ld.isConnected){J.subs.delete(view);return}
+    if(J.state==='run'){lt.textContent=J.phase+' – du kannst die Karte schließen, die Abfrage läuft weiter'}
+    else if(J.state==='done'){J.subs.delete(view);quizShell(bd,home);playQuiz(kind,R,bd,home,J.Q,s)}
+    else{J.subs.delete(view);lt.textContent='Ging nicht: '+(J.err||'unbekannter Fehler')+'. Versuch es gleich noch einmal.';ld.querySelector('.sp')&&ld.querySelector('.sp').remove()}};
+  J.subs.add(view);view()}
+async function quizRun(k,J,s){const {kind,R}=J;const emit=()=>J.subs.forEach(f=>{try{f(J)}catch(e){}});
+  try{const ctx=await context(kind,R,'quiz');J.phase='Claude erstellt '+cks().quiz.n+' MC-Fragen'+(cks().quiz.vq?' und '+cks().quiz.vq+' Verständnisfragen':'')+' …';emit();
   const prompt=`${regeln()}
 
 AUFGABE: Erstelle eine Abfrage zu ${head(kind,R)}.
@@ -1731,10 +1745,15 @@ Antworte NUR mit JSON in genau diesem Format:
 
 MATERIAL (Obsidian-Notiz und Kurzkarte):
 ${ctx||'(kein Material gefunden – dann nur gesichertes Lehrbuchwissen)'}`;
-  sCtl=new AbortController();let Q;
-  try{Q=await s.json(prompt,{modelTier:cks().tier.quiz,signal:sCtl.signal});try{ckUse('quiz',prompt.length,JSON.stringify(Q).length,null)}catch(e){};if(!Q||!Array.isArray(Q.mc)||!Q.mc.length)throw new Error('Antwort unvollständig')}
-  catch(e){if(e&&e.name==='AbortError')return;lt.textContent='Ging nicht: '+(e&&e.message||e)+'. Versuch es gleich noch einmal.';ld.querySelector('.sp').remove();return}
-  ld.remove();const ans=[];let cur=0;const area=$('div',null,bd);const nav=$('div','ck-nav',bd);const dots=$('div','dots',nav);const nx=$('button',null,nav,'Weiter');nx.type='button';
+
+    const Q=await s.json(prompt,{modelTier:cks().tier.quiz,signal:J.ctl.signal});try{ckUse('quiz',prompt.length,JSON.stringify(Q).length,null)}catch(e){};
+    if(!Q||!Array.isArray(Q.mc)||!Q.mc.length)throw new Error('Antwort unvollständig');
+    J.Q=Q;J.state='done';J.at=new Date();try{localStorage.setItem('ck-quiz:'+k,JSON.stringify({Q,at:J.at.toISOString()}))}catch(e){}
+    pinAdd({k,kind,key:skey(kind,R),tag:kind==='v'?R.id:R.erkrankung,name:prepName(kind,R),quiz:1});emit();
+    const watching=[...J.subs].length&&document.visibilityState==='visible';
+    if(window.ckIsland)window.ckIsland(watching?'mini':'big',watching?{kind:'ok',text:'Abfrage fertig',ms:3000}:{kind:'ok',title:'Abfrage fertig',lines:['Klicken zum Beantworten'],ms:12000,onClick:()=>openSheet(kind,skey(kind,R),{view:'quiz'})})}
+  catch(e){if(e&&e.name==='AbortError'){JOBS.delete(k);J.state='abort';emit();return}J.state='err';J.err=e&&e.message||String(e);emit();if(window.ckIsland)window.ckIsland('mini',{kind:'err',text:'Abfrage ging nicht',ms:6000,onClick:()=>openSheet(kind,skey(kind,R),{view:'quiz'})})}}
+function playQuiz(kind,R,bd,home,Q,s){const ans=[];let cur=0;const area=$('div',null,bd);const nav=$('div','ck-nav',bd);const dots=$('div','dots',nav);const nx=$('button',null,nav,'Weiter');nx.type='button';
   const VQ=Array.isArray(Q.verstaendnis)?Q.verstaendnis:[];const total=Q.mc.length+VQ.length;const vres=[];
   const drawDots=()=>{dots.replaceChildren();for(let i=0;i<total;i++){const d=$('i',null,dots);if(i<Q.mc.length&&ans[i])d.className=ans[i].ok?'ok':'no';else if(i>=Q.mc.length&&vres[i-Q.mc.length])d.className=vres[i-Q.mc.length].b==='richtig'?'ok':vres[i-Q.mc.length].b==='falsch'?'no':'';if(i===cur)d.classList.add('cur')}};
   const show=()=>{area.replaceChildren();drawDots();
@@ -1756,13 +1775,14 @@ ${ctx||'(kein Material gefunden – dann nur gesichertes Lehrbuchwissen)'}`;
     else{const ok=ans.filter(a=>a&&a.ok).length;const w=$('div',null,area);const h=$('h3',null,w,`${ok} von ${Q.mc.length} MC-Fragen richtig`);h.style.cssText='margin:6px 0 4px;color:#f5f5f7;font-size:22px';
       $('p','note',w,`Verständnisfragen: ${vres.filter(v=>v&&v.b==='richtig').length}× verstanden, ${vres.filter(v=>v&&v.b==='teilweise').length}× teilweise, ${vres.filter(v=>v&&v.b==='falsch').length}× noch nicht.`);
       const wrong=Q.mc.map((q,i)=>[q,ans[i]]).filter(([q,a])=>a&&!a.ok);if(wrong.length){$('div','gh',w,'Fehler zum Wiederholen').style.cssText='color:#98989d;margin-top:14px;font-weight:600';const ul=$('ul',null,w);ul.style.color='#d1d1d6';wrong.forEach(([q,a])=>{const li=$('li',null,ul);li.append(q.frage.slice(0,140)+(q.frage.length>140?'…':'')+' → ');$('b',null,li,q.richtig+': '+q.optionen[q.richtig])})}
-      const acts=$('div','acts',w);const sv=$('button','p',acts,'💾 Ergebnis im Vault speichern');sv.type='button';const again=$('button','s',acts,'↻ Neue Fragen');again.type='button';again.onclick=()=>quiz(kind,R,bd,home);
+      const acts=$('div','acts',w);const sv=$('button','p',acts,'💾 Ergebnis im Vault speichern');sv.type='button';const again=$('button','s',acts,'↻ Neue Fragen');again.type='button';again.onclick=()=>quiz(kind,R,bd,home,true);
       sv.onclick=async()=>{const lines=[`---\nquelle: Semester-Cockpit\nnotiz: "[[${R.notiz}]]"\ndatum: ${new Date().toISOString().slice(0,10)}\nergebnis: ${ok}/${Q.mc.length}\n---\n# Abfrage ${kind==='v'?R.id+' '+R.titel:R.erkrankung}\n\n→ [[${R.notiz}]] · **${ok}/${Q.mc.length} richtig**\n`];
         Q.mc.forEach((q,i)=>{const a=ans[i];lines.push(`\n## ${i+1}. ${a&&a.ok?'✅':'❌'} ${q.frage}\n`+['A','B','C','D','E'].filter(k=>q.optionen[k]).map(k=>`- ${k}) ${q.optionen[k]}${k===q.richtig?' ✔':''}${a&&k===a.k&&!a.ok?' ← meine Antwort':''}`).join('\n')+`\n\n> [!note]- Erklärung\n`+['A','B','C','D','E'].filter(k=>q.erklaerung&&q.erklaerung[k]).map(k=>`> **${k}:** ${q.erklaerung[k]}`).join('\n>\n'))});
         VQ.forEach((q,j)=>{const v=vres[j];lines.push(`\n## V${j+1}. ${q.frage}\n\n**Meine Antwort:** ${v?v.a:'–'}\n\n**Bewertung:** ${v?v.b+' – '+v.f:'–'}\n\n> [!note]- Musterantwort\n> ${q.musterantwort}`)});
         try{const p=await backend.save('Abfragen',`${new Date().toISOString().slice(0,10)} ${kind==='v'?R.id:R.erkrankung}`,lines.join('\n'));sv.textContent='✓ Gespeichert';sv.disabled=true;$('p','note',w,'Gespeichert unter '+p+'. Falsche Fragen übernimmt der nächste Mac-Thread mit „übernimm meine Abfrage“ in die Fehlerliste.')}catch(e){sv.textContent='Speichern ging nicht: '+(e.message||e)}};
       nav.hidden=true}};
   nx.onclick=()=>{cur++;show();bd.scrollTop=0};show()}
+
 
 /* ---------- Klicks im Cockpit öffnen die Karte ---------- */
 const IDRE=/M\d{2}-[A-Za-z]+-[A-Za-z0-9]+/;
