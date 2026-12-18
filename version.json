@@ -3,11 +3,6 @@
  "win": "202612181604",
  "web": "202612181604",
  "name": "1.59",
- "notes": [
-  "Hämatopoese-Grafik: Schalter für AML, ALL, CML, CLL zeigt die Auswirkung auf die Zellen; Grafiken in Artikeln laden jetzt",
-  "Wirkmechanismus-Grafik im Medikament-Blatt (Ibuprofen, Diclofenac, ASS, Metamizol)",
-  "Abkürzungen und Handelsnamen bei Medikamenten und Erkrankungen (z.B. Novalgin → Metamizol, ALL → Akute lymphatische Leukämie)",
-  "Wirkmechanismus-Grafik für alle Medikamente in Pharma: 12 Typen, kompakt, einklappbar (nur Mac-App)"
- ],
+ "notes": [],
  "news": false
 }
