@@ -1,11 +1,17 @@
 {
- "version": "202612181637",
- "win": "202612181637",
- "web": "202612181637",
- "name": "1.64",
+ "version": "202612181710",
+ "win": "202612181710",
+ "web": "202612181710",
+ "name": "1.72",
  "notes": [
-  "Wirkmechanismus-Grafik zeigt bei COX-Hemmern, dass die Arachidonsäure in den Leukotrien-Weg ausweicht (Analgetika-Asthma) (nur Mac-App)",
-  "Vorbereitung: breiteres Blatt, Schaubilder und Wirkmechanismen direkt im Text (nur Mac-App)"
+  "Wirkmechanismus-Grafik zeigt die Folge der Hemmung (z. B. Methotrexat: Tetrahydrofolat ↓ → DNA-Synthese ↓) bei allen Medikamenten (nur Mac-App)",
+  "Poster automatisch bei allen Veranstaltungen zu Leukämie, Lymphom, Knochenmark, Myelom",
+  "Fix: Wirkmechanismus-Karten erscheinen in der Vorbereitung wieder (nur Mac-App)",
+  "Poster-Laden robuster (Fehlerhinweis)",
+  "Wirkmechanismus: COX-Grafik zeigt jetzt beide Wege (COX → Prostaglandine, 5-LOX → Leukotriene) und die Umleitung; Kern-Rezeptoren und SGLT2 logisch korrigiert (nur Mac-App)",
+  "Poster bei Medikamenten: Wirkung auf die Blutbildung per Klick sichtbar (nur Mac-App)",
+  "Meldung „Fehler wiederholen“ beim Start entfernt",
+  "Wirkmechanismus: Stoffwechselweg-Grafik (z. B. Methotrexat, Statine, Cumarine, Heparin) zeigt, was sich staut und was danach fehlt; Folge- und Achtung-Chips größer (nur Mac-App)"
  ],
  "news": false
 }
