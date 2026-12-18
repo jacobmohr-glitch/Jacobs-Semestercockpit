@@ -175,7 +175,7 @@ async function refreshAll(){if(busy)return;setBusy(true,btnAll);runLbl(btnAll);c
   catch(e){say('Aktualisieren fehlgeschlagen');toast('err','Aktualisieren fehlgeschlagen',[errText(e)],steps);setBusy(false);flash(btnAll,'err')}
   finally{setBusy(false)}}
 window.ckOpenURL=u=>{if(!/^(obsidian:\/\/|https:\/\/claude\.ai\/|https:\/\/next\.amboss\.com\/de\/search\?|https:\/\/viamedici\.thieme\.de\/suche\?|https:\/\/github\.com\/[\w-]+\/[\w-]+\/issues\/new\?)/.test(u))return;sh(`open ${q(u)}`).then(r=>{if(r&&r.code)island&&island('mini',{kind:'warn',text:'Obsidian ließ sich nicht öffnen',ms:3000})}).catch(()=>{})};
-const APP_VER='202612180920',APP_NUM='1.46';
+const APP_VER='202612180941',APP_NUM='1.49';
 (()=>{const v=APP_VER;const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(v);const t=m?`${m[3]}.${m[2]}.${m[1]}, ${m[4]}:${m[5]} Uhr`:v;
   const root=document.getElementById('cockpit')||document.querySelector('.ck')||document.body;const f=document.createElement('div');f.className='ck-ver';f.textContent='Semester-Cockpit · Version '+APP_NUM+' vom '+t;
   f.style.cssText='text-align:center;color:#636366;font:12px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;padding:28px 0 36px;letter-spacing:.01em;line-height:1.9';
@@ -283,7 +283,7 @@ window.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key===','){e.
 
 
 /* --- Update-Hinweis: fragt beim Start GitHub nach der neuesten Version --- */
-const CK_VERSION='202612180920';const UPD_URL='https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/version.json';
+const CK_VERSION='202612180941';const UPD_URL='https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/version.json';
 const UPD_PROMPT='Bitte aktualisiere mein Semester-Cockpit (Mac-App, Artifact „Semester-Cockpit“). Lade die Dateien index.html, app.js, d3.min.js und shim.js aus dem Ordner mac-app von https://github.com/jacobmohr-glitch/Jacobs-Semestercockpit (Branch main, z. B. über raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/mac-app/…) und veröffentliche sie mit publish_files als neue Version meines bestehenden Artifacts. Nur diese 4 Dateien ersetzen (Modus patch); alle anderen Dateien bleiben unbedingt liegen, vor allem egg1.bin, egg2.bin und ältere Foto-Dateien wie face.webp, prof.webp, face.jpg oder prof.jpg. Meine Daten liegen im Obsidian-Vault und bleiben unverändert. Danach: App mit ⌘Q schließen und neu öffnen.';
 const updDate=v=>{const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(String(v||''));return m?`${m[3]}.${m[2]}.${m[1]}, ${m[4]}:${m[5]} Uhr`:String(v||'')};
 function updCss(){if(document.getElementById('ck-upd-css'))return;const st=document.createElement('style');st.id='ck-upd-css';st.textContent=`
@@ -417,7 +417,7 @@ function toItem(n){const f=n.fields;const opts=[];for(let i=1;i<=8;i++){const k=
   const exp=f.Explanation_A?LET.split('').slice(0,opts.length).map(l=>fv(f,'Explanation_'+l)):null;
   return {nid:n.noteId,cid:(n.cards||[])[0],q:fv(f,'Question'),opts,ans:LET.indexOf(fv(f,'Ans').replace(/<[^>]*>/g,'').trim().toUpperCase().charAt(0)),
     exp,exp1:fv(f,'Explanation'),sem:fv(f,'Semester').split(/[;,]/).map(s=>s.trim()).filter(Boolean),ver:fv(f,'Veranstaltung')||fv(f,'Course'),num:+fv(f,'Question_Number')||0}}
-async function notes(query){const ids=await anki('findNotes',{query},30000);const out=[];
+async function notes(query){const ids=await anki('findNotes',{query:query+FS()},30000);const out=[];
   for(let i=0;i<ids.length;i+=150){const r=await anki('notesInfo',{notes:ids.slice(i,i+150)},60000);out.push(...r.filter(n=>n&&n.fields).map(toItem))}
   return out.filter(x=>x.opts.length&&x.ans>=0)}
 const arr=r=>Array.isArray(r)?r:(r&&Array.isArray(r.result))?r.result:[];
@@ -541,8 +541,10 @@ const css=`
 .akx-g{text-align:center;border-radius:14px;padding:11px 6px 10px!important;background:#2c2c2e;transition:background .25s ${EZ},transform .15s ${EZ},box-shadow .3s ${EZ}}
 .akx-g:hover{background:#3a3a3c}.akx-g:active{transform:scale(.96)}
 .akx-g span{display:block}.akx-g .k{font-size:17px;line-height:1;color:#f5f5f7}.akx-g .l{font-weight:600;font-size:14px;margin-top:5px}.akx-g .i{font-size:11px;color:#8e8e93;margin-top:1px}
-.akx-g.c1 .l{color:#ff453a}.akx-g.c2 .l{color:#ff9f0a}.akx-g.c3 .l{color:#30d158}.akx-g.c4 .l{color:#64d2ff}
-.akx-g.sug.c1{box-shadow:inset 0 0 0 2px #ff453a}.akx-g.sug.c2{box-shadow:inset 0 0 0 2px #ff9f0a}.akx-g.sug.c3{box-shadow:inset 0 0 0 2px #30d158}.akx-g.sug.c4{box-shadow:inset 0 0 0 2px #64d2ff}
+.akx-g.c1 .l{color:#ff453a}.akx-g.c2 .l{color:#ff9f0a}.akx-g.c3 .l{color:#30d158}.akx-g.c4 .l{color:#0a84ff}
+.akx-flt{margin:-6px 0 18px}.akx-flt .akx-seg{margin:0 0 4px}.akx-flt .akx-why{margin-top:8px;max-width:680px}
+.akx-ex.akx-none{opacity:.38}
+.akx-g.sug.c1{box-shadow:inset 0 0 0 2px #ff453a}.akx-g.sug.c2{box-shadow:inset 0 0 0 2px #ff9f0a}.akx-g.sug.c3{box-shadow:inset 0 0 0 2px #30d158}.akx-g.sug.c4{box-shadow:inset 0 0 0 2px #0a84ff}
 .akx-why{color:#8e8e93;font-size:13px;margin:10px 0 0;line-height:1.5}
 .akx-big{font:700 52px/1 -apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif!important;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:6px 0 8px}
 .akx-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}.akx-sum div{background:#2c2c2e;border-radius:14px;padding:11px 13px}.akx-sum b{font-size:22px;display:block;font-variant-numeric:tabular-nums}.akx-sum small{color:#8e8e93;font-size:12px}
@@ -596,14 +598,34 @@ function seg(items,cur,on){const w=E('div','akx-seg');const knob=E('span','knob'
 const tile=(g,n,s,done,ok,tot,foot,fn)=>{const b=E('button','akx-ex',null,g);b.dataset.nav=1;
   b.innerHTML=`<span class="n">${esc(n)}</span><span class="s">${esc(s)}</span><span class="akx-bar"><i style="width:${tot?ok/tot*100:0}%;background:#30d158"></i><i style="width:${tot?(done-ok)/tot*100:0}%;background:#ff453a"></i></span><span class="f"><span>${esc(foot)}</span><span>${done?Math.round(ok/done*100)+' %':''}</span></span>`;b.onclick=fn;return b};
 const stand=(key,n)=>{const r=DB.res[key],p=DB.prog[key];const done=p?p.a.filter(Boolean).length:r?r.n:0,ok=p?p.a.filter(x=>x&&x.ok).length:r?r.ok:0;
-  return {done,ok,foot:p?'Pausiert bei Frage '+(p.i+1):r?'Zuletzt '+new Date(r.at).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+(r.mode==='pruef'?' · Prüfung':''):'Noch nicht gekreuzt'}};
+  return {done,ok,own:!!(p||r),foot:p?'Pausiert bei Frage '+(p.i+1):r?'Zuletzt '+new Date(r.at).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+(r.mode==='pruef'?' · Prüfung':''):'Lade Anki-Stand …'}};
+/* Stand direkt aus Anki: neu (blau), gelernt, heute fällig – egal ob in Anki oder hier gekreuzt */
+const AST={};
+const FL={alle:['','Alle'],faellig:[' (is:due OR is:learn)','Heute fällig'],falsch:[' (rated:365:1 OR rated:365:2)','Falsch']};
+let FILT=FL[SET.filt]?SET.filt:'alle';const FS=()=>FL[FILT][0];const KS=()=>FILT==='alle'?'':'|'+FILT;
+async function ankiFill(tiles){const todo=tiles.filter(t=>!AST[t.q]);
+  if(todo.length){const acts=[];todo.forEach(t=>{acts.push({action:'findCards',params:{query:t.q}},{action:'findCards',params:{query:t.q+' is:new'}},{action:'findCards',params:{query:t.q+FL.faellig[0]}},{action:'findCards',params:{query:t.q+FL.falsch[0]}})});
+    try{for(let i=0;i<acts.length;i+=150){const r=await anki('multi',{actions:acts.slice(i,i+150)},60000);r.forEach((x,j)=>{const k=i+j,t=todo[Math.floor(k/4)];const A=AST[t.q]=AST[t.q]||{};A[['n','neu','due','bad'][k%4]]=arr(x).length})}}catch(e){}}
+  tiles.forEach(t=>{const A=AST[t.q];if(!A||A.n==null||!t.b.isConnected)return;const n=A.n||1,gel=A.n-A.neu,bad=Math.min(A.bad||0,gel),ok=Math.max(0,gel-bad);
+    const bar=t.b.querySelector('.akx-bar');bar.innerHTML=`<i style="width:${ok/n*100}%;background:#30d158"></i><i style="width:${bad/n*100}%;background:#ff9f0a"></i>`;
+    const parts=!gel?[`${A.neu} neu`]:[A.neu?`${gel} gelernt`:'Alles gelernt'];if(bad)parts.push(`${bad} falsch`);if(A.due)parts.push(`${A.due} fällig`);if(gel&&A.neu)parts.push(`${A.neu} neu`);
+    const sel=FILT==='faellig'?A.due:FILT==='falsch'?bad:A.n;t.b.classList.toggle('akx-none',FILT!=='alle'&&!sel);
+    const f=t.b.querySelector('.f span');f.textContent=(t.own?f.textContent+' · ':'')+parts.join(' · ');
+    if(FILT!=='alle'){const sn=t.b.querySelector('.s');sn.textContent=sel?`${sel} ${FILT==='faellig'?'heute fällig':'falsch'} von ${A.n}`:`nichts ${FILT==='faellig'?'fällig':'falsch'} · ${A.n} Fragen`}
+    t.b.title=`In Anki: ${A.n} Karten · ${gel} gelernt · ${bad} schon mal falsch (Rot/Orange) · ${A.due} heute fällig · ${A.neu} neu`})}
+function filterBox(){const w=E('div','akx-flt');w.append(seg(Object.keys(FL).map(k=>[k,FL[k][1]]),FILT,k=>{FILT=k;SET.filt=k;saveSet();list(false)}));
+  E('p','akx-why','Farben wie in Anki: <b style="color:#ff453a">Rot</b> = Katastrophe · <b style="color:#ff9f0a">Orange</b> = falsch · <b style="color:#30d158">Grün</b> = gut · <b style="color:#0a84ff">Blau</b> = sicher. „Falsch“ sind alle Karten, die du in den letzten 12 Monaten mindestens einmal mit Rot oder Orange beantwortet hast. „Heute fällig“ sind die, die Anki heute abfragen will.',w);return w}
 
 /* ---------- Übersicht: Altklausuren | tell.me ---------- */
 async function list(back,keepTab){view='list';S=null;const body=E('div');
-  const v=show([bar(null),E('h1','akx-h1','Altfragen'),E('p','akx-sub',tab==='mc'?'Alle Altklausuren aus „'+MC+'“. Ergebnisse gehen direkt an Anki.':'tell.me-Fragen je Veranstaltung. Ergebnisse gehen direkt an Anki.'),seg([['mc','Altklausuren'],['tm','tell.me']],tab,k=>{tab=k;list(false)}),body],back);
+  const v=show([bar(null),E('h1','akx-h1','Altfragen'),E('p','akx-sub',tab==='mc'?'Alle Altklausuren aus „'+MC+'“. Ergebnisse gehen direkt an Anki.':'tell.me-Fragen je Veranstaltung. Ergebnisse gehen direkt an Anki.'),seg([['mc','Altklausuren'],['tm','tell.me']],tab,k=>{tab=k;list(false)}),filterBox(),body],back);
   legend([['up','wählen'],['ok','öffnen'],['back','schließen']]);
   if(!await checkAnki()){body.append(E('div','akx-card','<h2>Anki ist nicht offen</h2><p class="akx-p">Öffne Anki, dann hier nochmal versuchen. Ergebnisse, die noch warten, gehen danach automatisch raus.</p>'));
-    const r=E('div','akx-row',null,body.lastChild);const b=E('button','akx-btn','Nochmal versuchen',r);b.dataset.nav=1;b.onclick=()=>list();return}
+    const c=body.lastChild;const r=E('div','akx-row',null,c);const b=E('button','akx-btn','Nochmal versuchen',r);b.dataset.nav=1;const info=E('p','akx-why','Startet dasselbe wie „Alles inkl. Anki aktualisieren“, damit die Verbindung zu Anki wieder steht.',c);
+    b.onclick=async()=>{if(b.dataset.busy)return;b.dataset.busy=1;b.textContent='Verbinde mit Anki …';info.textContent='Synchronisiere alles inkl. Anki, das dauert einen Moment.';
+      try{if(window.ckRefreshAll)await window.ckRefreshAll()}catch(e){}
+      for(let i=0;i<8&&!(await ankiOk());i++)await new Promise(r=>setTimeout(r,1500));
+      if(ov)list()};return}
   if(tab==='tm')return listTm(body,back);
   let D;try{D=await decks()}catch(e){body.append(E('p','akx-empty','Konnte die Klausurliste nicht lesen: '+esc(e.message)));return}
   const rp=E('div','akx-card',null,body);const cur=DB.repN||5;
@@ -613,28 +635,28 @@ async function list(back,keepTab){view='list';S=null;const body=E('div');
   const paint=()=>{const n=+rg.value;rg.style.setProperty('--p',((n-2)/8*100)+'%');[...tk.children].forEach((t,i)=>t.classList.toggle('on',i+2===n));rp.querySelector('#akx-rn').textContent=n};paint();
   let ct=null;rg.oninput=()=>{paint();DB.repN=+rg.value;saveDB();clearTimeout(ct);ct=setTimeout(cnt,250)};
   const rb=E('button','akx-btn','Lernmodus',rr);rb.dataset.nav=1;const rb2=E('button','akx-btn s','Prüfungsmodus',rr);rb2.dataset.nav=1;
-  const cnt=async()=>{const n=DB.repN||5;try{const ids=await anki('findNotes',{query:repQuery(n)});if((DB.repN||5)===n)rc.innerHTML=`<span class="akx-cnt">${ids.length}</span> Karten im Stapel · gleiche Fragen werden beim Start zusammengelegt`}catch(e){rc.textContent=''}};cnt();
+  const cnt=async()=>{const n=DB.repN||5;try{const ids=await anki('findNotes',{query:repQuery(n)+FS()});if((DB.repN||5)===n)rc.innerHTML=`<span class="akx-cnt">${ids.length}</span> Karten im Stapel · gleiche Fragen werden beim Start zusammengelegt`}catch(e){rc.textContent=''}};cnt();
   const startRep=async mode=>{const n=DB.repN||5;rc.textContent='Lade Fragen …';const it=await notes(repQuery(n));const seen=new Map();
     it.forEach(x=>{const k=squash(x.q).slice(0,160);const o=seen.get(k);if(!o||yk(x.sem[x.sem.length-1]||'')>yk(o.sem[o.sem.length-1]||''))seen.set(k,x)});
     const items=[...seen.values()].sort((a,b)=>b.sem.length-a.sem.length);start({key:'rep:'+n,title:`Wiederholer ab ${n}×`,items,mode,kind:'rep'})};
   rb.onclick=()=>startRep('lern');rb2.onclick=()=>startRep('pruef');
-  const by={};D.forEach(d=>(by[yk(d.name)]=by[yk(d.name)]||[]).push(d));
+  const TL=[];const by={};D.forEach(d=>(by[yk(d.name)]=by[yk(d.name)]||[]).push(d));
   Object.keys(by).sort((a,b)=>b-a).forEach(y=>{E('div','akx-gh',esc(yName(by[y][0].name)),body);const g=E('div','akx-grid',null,body);
-    by[y].forEach(d=>{const s=stand(d.deck,d.n);tile(g,nice(d.name),d.n+' Fragen',s.done,s.ok,d.n,s.foot,()=>startSheet({key:d.deck,title:nice(d.name),n:d.n,kind:'mc',load:async()=>(await notes(`"deck:${d.deck}"`)).sort((a,b)=>a.num-b.num)}))})});
+    by[y].forEach(d=>{const s=stand(d.deck+KS(),d.n);TL.push({q:`"deck:${d.deck}"`,own:s.own,b:tile(g,nice(d.name),d.n+' Fragen',s.done,s.ok,d.n,s.foot,()=>startSheet({key:d.deck,q:`"deck:${d.deck}"`,title:nice(d.name),n:d.n,kind:'mc',load:async()=>(await notes(`"deck:${d.deck}"`)).sort((a,b)=>a.num-b.num)}))})})});ankiFill(TL);
   refocus(v,back)}
 async function listTm(body,back){const p=E('p','akx-empty','Lade tell.me aus Anki …',body);let I;try{I=await tmIndex()}catch(e){p.textContent='Ging nicht: '+e.message;return}p.remove();
-  const rows=dvV().filter(r=>I[r.id]);if(!rows.length){body.append(E('p','akx-empty','Keine tell.me-Karten gefunden.'));return}
+  const TL=[];const rows=dvV().filter(r=>I[r.id]);if(!rows.length){body.append(E('p','akx-empty','Keine tell.me-Karten gefunden.'));return}
   const WO={Pro:'Prolog',W1:'Woche 1',W2:'Woche 2',W3:'Woche 3',Epi:'Epilog'};const grp={};
   rows.forEach(r=>{const k=r.modul+' · '+(WO[r.id.split('-')[1]]||r.woche||'');(grp[k]=grp[k]||[]).push(r)});
   const ord=k=>{const [m,w]=k.split(' · ');return m+'-'+(['Prolog','Woche 1','Woche 2','Woche 3','Epilog'].indexOf(w))};
   Object.keys(grp).sort((a,b)=>ord(a).localeCompare(ord(b))).forEach(k=>{E('div','akx-gh',esc(k),body);const g=E('div','akx-grid',null,body);
-    grp[k].sort((a,b)=>a.id.localeCompare(b.id)).forEach(r=>{const n=I[r.id].n,s=stand('tm:'+r.id,n);tile(g,String(r.titel||r.id).replace(/^[^:]{0,40}:\s*/,''),r.id+' · '+n+' Fragen',s.done,s.ok,n,s.foot,()=>startSheet(tmDef(r)))})});
+    grp[k].sort((a,b)=>a.id.localeCompare(b.id)).forEach(r=>{const n=I[r.id].n,s=stand('tm:'+r.id+KS(),n);TL.push({q:tmQuery(I[r.id].tags),own:s.own,b:tile(g,String(r.titel||r.id).replace(/^[^:]{0,40}:\s*/,''),r.id+' · '+n+' Fragen',s.done,s.ok,n,s.foot,()=>startSheet(tmDef(r)))})})});ankiFill(TL);
   refocus(body.parentNode,back)}
-const tmDef=r=>({key:'tm:'+r.id,title:String(r.titel||r.id).replace(/^[^:]{0,40}:\s*/,''),sub:r.id+' · tell.me',n:TMIDX&&TMIDX[r.id]?TMIDX[r.id].n:0,kind:'tm',load:async()=>notes(tmQuery((await tmIndex())[r.id].tags))});
+const tmDef=r=>({key:'tm:'+r.id,q:TMIDX&&TMIDX[r.id]?tmQuery(TMIDX[r.id].tags):'',title:String(r.titel||r.id).replace(/^[^:]{0,40}:\s*/,''),sub:r.id+' · tell.me',n:TMIDX&&TMIDX[r.id]?TMIDX[r.id].n:0,kind:'tm',load:async()=>notes(tmQuery((await tmIndex())[r.id].tags))});
 let lastKey=null;
 function refocus(v,back){if(!back||!lastKey)return;const t=[...ov.querySelectorAll('[data-nav]')].findIndex(x=>x.dataset.key===lastKey||x.textContent.includes(lastKey));if(t>=0)focusNav(t)}
-function startSheet(d){view='start';lastKey=d.title;const p=DB.prog[d.key],r=DB.res[d.key];const c=E('div','akx-card');
-  c.innerHTML=`<p class="akx-p">${esc(d.sub||(d.kind==='tm'?'tell.me':'Altklausur'))} · ${d.n} Fragen</p><p class="akx-p" style="margin-top:6px">${r?`Zuletzt am ${new Date(r.at).toLocaleDateString('de-DE')}: <b style="color:#f5f5f7">${r.ok} von ${r.n}</b> richtig (${Math.round(r.ok/r.n*100)} %)${r.mode==='pruef'?' im Prüfungsmodus':''}.`:'Noch nicht gekreuzt.'}</p>`;
+function startSheet(d){view='start';lastKey=d.title;const p=DB.prog[d.key+KS()],r=DB.res[d.key+KS()];const c=E('div','akx-card');
+  c.innerHTML=`<p class="akx-p">${esc(d.sub||(d.kind==='tm'?'tell.me':'Altklausur'))} · ${d.n} Fragen</p><p class="akx-p" style="margin-top:6px">${r?`Zuletzt am ${new Date(r.at).toLocaleDateString('de-DE')}: <b style="color:#f5f5f7">${r.ok} von ${r.n}</b> richtig (${Math.round(r.ok/r.n*100)} %)${r.mode==='pruef'?' im Prüfungsmodus':''}.`:'Hier noch nicht gekreuzt.'}${d.q&&AST[d.q]&&AST[d.q].n!=null?` In Anki: ${AST[d.q].n-AST[d.q].neu} von ${AST[d.q].n} gelernt, ${AST[d.q].bad||0} schon mal falsch, ${AST[d.q].due} heute fällig.`+(FILT!=='alle'?` <b style="color:#f5f5f7">Gekreuzt werden nur die ${FILT==='faellig'?'heute fälligen':'falschen'} (${FILT==='faellig'?AST[d.q].due:AST[d.q].bad||0}).</b>`:''):''}</p>`;
   const row=E('div','akx-row',null,c);const info=E('p','akx-why','',c);
   const go=(mode,resume)=>async()=>{info.textContent='Lade Fragen aus Anki …';try{const items=await d.load();start({key:d.key,title:d.title,items,mode,kind:d.kind,resume})}catch(e){info.textContent='Ging nicht: '+e.message}};
   if(p){const b=E('button','akx-btn',`Weitermachen bei Frage ${p.i+1}`,row);b.dataset.nav=1;b.onclick=go(p.mode,true)}
@@ -644,7 +666,7 @@ function startSheet(d){view='start';lastKey=d.title;const p=DB.prog[d.key],r=DB.
   show([bar({label:'‹  Übersicht',fn:()=>list(true)}),E('h1','akx-h1',esc(d.title)),E('p','akx-sub',''),c]);focusNav(0);legend([['up','wählen'],['ok','starten'],['back','zurück']])}
 
 /* ---------- Kreuzen ---------- */
-function start(o){const p=o.resume&&DB.prog[o.key];
+function start(o){o.key=o.key+KS();const p=o.resume&&DB.prog[o.key];
   S={key:o.key,title:o.title,kind:o.kind,mode:o.mode,items:o.items,i:0,a:[],round:'main',start:Date.now(),acc:0};
   if(p&&p.ids&&p.ids.length===o.items.length){S.i=Math.min(p.i,o.items.length-1);S.a=p.a||[];S.acc=p.acc||0}
   if(!S.items.length){isl('err','Keine Fragen gefunden');return}
@@ -681,7 +703,7 @@ function lock(){if(phase!=='q'||opt<0)return;const it=S.items[S.i],ok=opt===it.a
   ov.querySelectorAll('.akx-opt').forEach((b,j)=>{b.disabled=true;b.classList.remove('sel');if(j===it.ans)b.classList.add('right','open');else if(j===opt)b.classList.add('wrong','open');else b.classList.add('dim')});
   const a=ov.querySelector('.akx-after');E('p','akx-verd',ok?'Richtig':'Falsch · richtig ist '+LET[it.ans],a).style.color=ok?'#30d158':'#ff453a';
   if(!it.exp&&it.exp1){const x=E('div','akx-xp1',null,a);x.append(html(it.exp1))}
-  if(ok){const gr=E('div','akx-gr',null,a);[['○','Nochmal'],['△','Schwer'],['□','Gut'],['✕','Leicht']].forEach(([k,l],j)=>{const b=E('button','akx-g c'+(j+1)+(j+1===g?' sug':''),`<span class="k">${pad.on?esc(padShort((SET.pad['g'+(j+1)]||[])[0]||'')||k):esc(keyName((SET.keys['g'+(j+1)]||[''])[0]||''))}</span><span class="l">${l}</span><span class="i">${j+1===g?'Vorschlag':'&nbsp;'}</span>`,gr);b.onclick=()=>grade(j+1)});
+  if(ok){const gr=E('div','akx-gr',null,a);[['○','Nochmal'],['△','Schwer'],['□','Gut'],['✕','Leicht']].forEach(([k,l],j)=>{const b=E('button','akx-g c'+(j+1)+(j+1===g?' sug':''),`<span class="k">${pad.on?esc(padShort((SET.pad['g'+(j+1)]||[])[0]||'')||k):esc(keyName((SET.keys['g'+(j+1)]||[''])[0]||''))}</span><span class="l">${l}</span><span class="i">${j+1===g?'Vorschlag · ':''}${['Katastrophe','falsch','gut','sicher'][j]}</span>`,gr);b.onclick=()=>grade(j+1)});
     E('p','akx-why',['',`Richtig, aber ${Math.round(sec)} s gebraucht (über ${SET.hard} s), deshalb Schwer.`,'Richtig in normalem Tempo, deshalb Gut.',`Richtig in ${Math.round(sec)} s und schon früher gewusst, deshalb Leicht.`][g-1]+` ${bindLabel('ok')} nimmt den Vorschlag.`,a);
     legend([['g1','Nochmal'],['g2','Schwer'],['g3','Gut'],['g4','Leicht'],['ok','Vorschlag']])}
   else{E('p','akx-why',`Zählt als falsch und geht als „Nochmal“ an Anki. Am Ende siehst du alle Fehler noch einmal. ${bindLabel('ok')} = weiter.`,a);legend([['ok','weiter'],['back','Übersicht']])}
@@ -694,7 +716,7 @@ function undo(){if(S.i===0||phase!=='q')return;S.i--;const r=S.a[S.i];
   S.a[S.i]=undefined;saveProg();ask(true)}
 
 /* ---------- Ergebnis ---------- */
-function finish(){clearInterval(tick);S.done=true;const A=S.a.filter(Boolean),ok=A.filter(x=>x.ok).length,n=S.items.length,pct=Math.round(ok/Math.max(1,n)*100);
+function finish(){clearInterval(tick);S.done=true;Object.keys(AST).forEach(k=>delete AST[k]);const A=S.a.filter(Boolean),ok=A.filter(x=>x.ok).length,n=S.items.length,pct=Math.round(ok/Math.max(1,n)*100);
   if(S.mode==='pruef')S.items.forEach((it,k)=>{const r=S.a[k];if(r&&!r.sent){r.grade=r.sug;commit(it,r)}});
   if(S.round==='main'){DB.res[S.key]={at:Date.now(),n,ok,mode:S.mode,ms:elapsed()};delete DB.prog[S.key];saveDB()}
   flush();view='done';

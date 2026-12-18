@@ -1,12 +1,12 @@
 {
- "version": "202612180920",
- "win": "202612180920",
- "web": "202612180920",
- "name": "1.46",
+ "version": "202612180941",
+ "win": "202612180941",
+ "web": "202612180941",
+ "name": "1.49",
  "notes": [
-  "Altklausuren kreuzen: 43 Klausuren aus MC 5.FS, Lern- und Prüfungsmodus, Wiederholer, Controller, Ergebnis direkt in Anki; tell.me je Veranstaltung kreuzen",
-  "Startseite: POL als kleine Kachel neben dem nächsten Unterrichtstag, Noten-Predictor einklappbar unter der Landkarte, Als Nächstes/Baustellen entfernt; Altfragen-Fenster neu gestaltet mit tell.me-Reiter, Controller-Hinweis in der Notch",
-  "Startseite: rechte Spalte kompakter ohne Lücke, Noten-Predictor-Leiste zeigt Note heute und bei deinem Tempo; Altfragen-Fenster überall abgerundet, schöner Slider bei Wiederholer"
+  "Altfragen: „Nochmal versuchen“ synchronisiert alles inkl. Anki, damit die Verbindung sofort steht",
+  "Altfragen und tell.me: Kacheln zeigen den echten Anki-Stand (gelernt, neu, fällig)",
+  "Altfragen und tell.me: Auswahl Alle / Heute fällig / Falsch (Rot oder Orange in Anki), Farben erklärt"
  ],
  "news": false
 }
