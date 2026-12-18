@@ -187,7 +187,7 @@ async function refreshAll(){if(busy)return;setBusy(true,btnAll);runLbl(btnAll);c
   catch(e){say('Aktualisieren fehlgeschlagen');toast('err','Aktualisieren fehlgeschlagen',[errText(e)],steps);setBusy(false);flash(btnAll,'err')}
   finally{setBusy(false)}}
 window.ckOpenURL=u=>{if(!/^(obsidian:\/\/|https:\/\/claude\.ai\/|https:\/\/next\.amboss\.com\/de\/search\?|https:\/\/viamedici\.thieme\.de\/suche\?|https:\/\/github\.com\/[\w-]+\/[\w-]+\/issues\/new\?)/.test(u))return;sh(`open ${q(u)}`).then(r=>{if(r&&r.code)island&&island('mini',{kind:'warn',text:'Obsidian ließ sich nicht öffnen',ms:3000})}).catch(()=>{})};
-const APP_VER='202612181604',APP_NUM='1.59';
+const APP_VER='202612181618',APP_NUM='1.60';
 (()=>{const v=APP_VER;const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(v);const t=m?`${m[3]}.${m[2]}.${m[1]}, ${m[4]}:${m[5]} Uhr`:v;
   const root=document.getElementById('cockpit')||document.querySelector('.ck')||document.body;const f=document.createElement('div');f.className='ck-ver';f.textContent='Semester-Cockpit · Version '+APP_NUM+' vom '+t;
   f.style.cssText='text-align:center;color:#636366;font:12px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;padding:28px 0 36px;letter-spacing:.01em;line-height:1.9';
@@ -295,7 +295,7 @@ window.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key===','){e.
 
 
 /* --- Update-Hinweis: fragt beim Start GitHub nach der neuesten Version --- */
-const CK_VERSION='202612181604';const UPD_URL='https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/version.json';
+const CK_VERSION='202612181618';const UPD_URL='https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/version.json';
 const UPD_PROMPT='Bitte aktualisiere mein Semester-Cockpit (Mac-App, Artifact „Semester-Cockpit“). Lade die Dateien index.html, app.js, d3.min.js und shim.js aus dem Ordner mac-app von https://github.com/jacobmohr-glitch/Jacobs-Semestercockpit (Branch main, z. B. über raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/mac-app/…) und veröffentliche sie mit publish_files als neue Version meines bestehenden Artifacts. Nur diese 4 Dateien ersetzen (Modus patch); alle anderen Dateien bleiben unbedingt liegen, vor allem egg1.bin, egg2.bin und ältere Foto-Dateien wie face.webp, prof.webp, face.jpg oder prof.jpg. Meine Daten liegen im Obsidian-Vault und bleiben unverändert. Danach: App mit ⌘Q schließen und neu öffnen.';
 const updDate=v=>{const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(String(v||''));return m?`${m[3]}.${m[2]}.${m[1]}, ${m[4]}:${m[5]} Uhr`:String(v||'')};
 function updCss(){if(document.getElementById('ck-upd-css'))return;const st=document.createElement('style');st.id='ck-upd-css';st.textContent=`
@@ -386,6 +386,8 @@ function icon(){const c=document.createElement('canvas');c.width=c.height=256;co
 /* --- CK-POSTER (1.51): Grafiken aus Charite/Bilder (![[x.svg]] im Abschnitt „## 🧠“) in Artikeln zeigen; nur Mac-App --- */
 window.ckPoster=(function(){
   const EZ='cubic-bezier(.32,.72,0,1)',SVGS=new Map(),NOTES=new Map();
+  /* feste Liste (1.60): diese Notizen zeigen das Hämatopoese-Poster auch ohne Embed-Zeile (Freunde); Grafik kommt über Obsidian › Geteilt › Bilder */
+  const FEST=new Set(["Erkrankungen/Agammaglobulinämie Bruton.md", "Erkrankungen/Akute lymphatische Leukämie.md", "Erkrankungen/Akute myeloische Leukämie.md", "Erkrankungen/Burkitt-Lymphom.md", "Erkrankungen/Chronische lymphatische Leukämie.md", "Erkrankungen/Chronische myeloische Leukämie.md", "Erkrankungen/Eisenmangelanämie.md", "Erkrankungen/Essenzielle Thrombozythämie.md", "Erkrankungen/G6PD-Mangel.md", "Erkrankungen/Hereditäre Sphärozytose.md", "Erkrankungen/Hodgkin-Lymphom.md", "Erkrankungen/Immunthrombozytopenie.md", "Erkrankungen/Multiples Myelom.md", "Erkrankungen/Myelodysplastisches Syndrom.md", "Erkrankungen/Non-Hodgkin-Lymphome.md", "Erkrankungen/Paroxysmale nächtliche Hämoglobinurie.md", "Erkrankungen/Perniziöse Anämie und Vitamin-B12-Mangel.md", "Erkrankungen/Polycythaemia vera.md", "Erkrankungen/Primäre Myelofibrose.md", "Erkrankungen/Pyruvatkinase-Mangel.md", "Erkrankungen/Schwerer kombinierter Immundefekt.md", "Erkrankungen/Sichelzellanämie.md", "Erkrankungen/Systemische Mastozytose.md", "Erkrankungen/Thalassämie.md", "Erkrankungen/Variables Immundefektsyndrom.md", "M17/M17-W1-P2 Das Knochenmark und seine pathologischen Veränderungen.md", "M17/M17-W1-S1 Grundlagen genetischer Erkrankungen am Beispiel der….md", "M17/M17-W1-U Patientin mit Erkrankung des Blutes.md", "M19/M19-W2-V2 Vom normalen lymphatischen Gewebe zum Lymphom.md", "M19/M19-W3-P1 Histologische und zytologische Differentialdiagnose der….md", "M19/M19-W3-S5 Chronische Myeloische Leukämie.md", "M19/M19-W3-S6 Medikamentöse Tumortherapie.md", "M19/M19-W3-U Patientin mit hämatologischer Neoplasie.md", "M19/M19-W3-V1 Akute Leukämien und myeloproliferative Erkrankungen.md", "M19/M19-W3-V2 Patientin mit Multiplem Myelom.md", "Medikamente/Anthrazykline.md", "Medikamente/CAR-T-Zellen.md", "Medikamente/Cyclophosphamid und Ifosfamid.md", "Medikamente/Gemcitabin und Cytarabin.md", "Medikamente/Imatinib.md", "Medikamente/JAK-Inhibitoren.md", "Medikamente/Metamizol.md", "Medikamente/Methotrexat.md", "Medikamente/Rituximab.md", "Querschnitt/Q Anämien.md", "Querschnitt/Q Lymphome.md", "Querschnitt/Q Myelodysplastisches Syndrom.md"]);
   const CSS=`.ck-poster{margin:14px 0 6px;border-radius:16px;overflow:hidden;background:#000;border:.5px solid rgba(255,255,255,.1);cursor:zoom-in;transition:transform .35s ${EZ}}.ck-poster:active{transform:scale(.995)}
 .ck-poster svg,.ck-pz svg{display:block;width:100%;height:auto}.ck-poster img{display:block;width:100%;height:auto}
 .ck-poster svg .z,.ck-pz svg .z{transition:opacity .35s ${EZ};outline:none}.ck-poster svg.dim .z:not(.on),.ck-pz svg.dim .z:not(.on){opacity:.55}
@@ -490,14 +492,14 @@ window.ckPoster=(function(){
     o.addEventListener('click',close);document.addEventListener('keydown',esc,true)}
   async function load(name){
     if(SVGS.has(name))return SVGS.get(name);
-    const p=(async()=>{const path=window.__ckVault+'/Bilder/'+name;
+    const p=(async()=>{let path=window.__ckVault+'/Bilder/'+name;if(!await window.__ckFs.exists(path).catch(()=>false))path=window.__ckVault+'/Geteilt/Bilder/'+name;
       if(/\.svg$/i.test(name)){const t=await window.__ckFs.readFile(path,'utf8');const d=new DOMParser().parseFromString(t,'image/svg+xml').documentElement;if(!d||d.tagName.toLowerCase()!=='svg')return null;
         d.querySelectorAll('script,foreignObject').forEach(x=>x.remove());const r=document.importNode(d,true);r.querySelectorAll('svg > title').forEach(x=>x.remove());return r}
       const b=await window.__ckFs.readFile(path,'base64');if(!b||typeof b!=='string')return null;const i=document.createElement('img');i.src='data:image/'+(/\.png$/i.test(name)?'png':'jpeg')+';base64,'+b;return i})().catch(()=>null);
     SVGS.set(name,p);return p}
   async function names(rel){
     if(NOTES.has(rel))return NOTES.get(rel);
-    const p=window.__ckFs.readFile(window.__ckVault+'/'+rel,'utf8').then(t=>{const m=t.match(/^##\s*🧠[^\n]*\n([\s\S]*?)(?=^##\s|(?![\s\S]))/m);if(!m)return[];const out=[];const re=/!\[\[([^\]|]+\.(?:svg|png|jpe?g))(?:\|[^\]]*)?\]\]/gi;let x;while((x=re.exec(m[1])))if(!out.includes(x[1].trim()))out.push(x[1].trim());return out}).catch(()=>[]);
+    const fest=FEST.has(rel)?['Hämatopoese.svg']:[];const p=window.__ckFs.readFile(window.__ckVault+'/'+rel,'utf8').catch(()=>'').then(t=>{const m=t.match(/^##\s*🧠[^\n]*\n([\s\S]*?)(?=^##\s|(?![\s\S]))/m);if(!m)return fest;const out=[...fest];const re=/!\[\[([^\]|]+\.(?:svg|png|jpe?g))(?:\|[^\]]*)?\]\]/gi;let x;while((x=re.exec(m[1])))if(!out.includes(x[1].trim()))out.push(x[1].trim());return out}).catch(()=>fest);
     NOTES.set(rel,p);return p}
   /* ckPoster(container, 'Medikamente/Imatinib.md', beforeEl?) */
   return async function(host,rel,before){

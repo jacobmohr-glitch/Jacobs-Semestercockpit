@@ -1,8 +1,10 @@
 {
- "version": "202612181604",
- "win": "202612181604",
- "web": "202612181604",
- "name": "1.59",
- "notes": [],
+ "version": "202612181618",
+ "win": "202612181618",
+ "web": "202612181618",
+ "name": "1.60",
+ "notes": [
+  "Hämatopoese-Poster auch für Freunde: Grafik kommt über Obsidian › Geteilt, feste Artikelliste"
+ ],
  "news": false
 }
