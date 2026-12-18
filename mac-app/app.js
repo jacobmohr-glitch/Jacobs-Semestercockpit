@@ -148,8 +148,9 @@ async function refresh(silent){if(busy)return;if(silent&&!visible()){pendVis=tru
   catch(e){if(silent&&isHid(e)){pendVis=true;say('Wartet, bis das Fenster offen ist … Im Vollbild? Erst verlassen (⌃⌘F).');setBusy(false);return}say('Aktualisieren fehlgeschlagen');bar.classList.remove('fresh');toast('err','Vault nicht aktualisiert',[errText(e)]);setBusy(false);flash(btn,'err')}
   finally{setBusy(false)}}
 /* --- Alles: Anki-Sync (iPad) + Live-Export + Anki-Abgleich-Skript + Vault --- */
-async function ankiConnect(action,params,t=20000){const f=CACHE+'/req.json';await fs.writeFile(f,JSON.stringify({action,version:6,params:params||{}}),'utf8');
+let reqN=0;async function ankiConnect(action,params,t=20000){const f=CACHE+'/req'+(reqN++%8)+'.json';await fs.writeFile(f,JSON.stringify({action,version:6,params:params||{}}),'utf8');
   const r=await sh(`curl -s -m ${Math.round(t/1000)} -X POST http://127.0.0.1:8765 -d @${q(f)}`,t+5000);if(r.code!==0||!r.stdout)throw new Error('ANKI_ZU');const j=JSON.parse(r.stdout);if(j.error)throw new Error(j.error);return j.result}
+window.ckAnki=ankiConnect;window.ckRefreshAll=()=>refreshAll();
 async function refreshAll(){if(busy)return;setBusy(true,btnAll);runLbl(btnAll);const t0=performance.now();const steps=[];let warn=false;await ensureHome();
   try{await fs.mkdir(CACHE,{recursive:true});
     let live=false;say('1/4 · Anki suchen …');
@@ -174,7 +175,7 @@ async function refreshAll(){if(busy)return;setBusy(true,btnAll);runLbl(btnAll);c
   catch(e){say('Aktualisieren fehlgeschlagen');toast('err','Aktualisieren fehlgeschlagen',[errText(e)],steps);setBusy(false);flash(btnAll,'err')}
   finally{setBusy(false)}}
 window.ckOpenURL=u=>{if(!/^(obsidian:\/\/|https:\/\/claude\.ai\/|https:\/\/next\.amboss\.com\/de\/search\?|https:\/\/viamedici\.thieme\.de\/suche\?|https:\/\/github\.com\/[\w-]+\/[\w-]+\/issues\/new\?)/.test(u))return;sh(`open ${q(u)}`).then(r=>{if(r&&r.code)island&&island('mini',{kind:'warn',text:'Obsidian ließ sich nicht öffnen',ms:3000})}).catch(()=>{})};
-const APP_VER='202612180135',APP_NUM='1.43';
+const APP_VER='202612180920',APP_NUM='1.46';
 (()=>{const v=APP_VER;const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(v);const t=m?`${m[3]}.${m[2]}.${m[1]}, ${m[4]}:${m[5]} Uhr`:v;
   const root=document.getElementById('cockpit')||document.querySelector('.ck')||document.body;const f=document.createElement('div');f.className='ck-ver';f.textContent='Semester-Cockpit · Version '+APP_NUM+' vom '+t;
   f.style.cssText='text-align:center;color:#636366;font:12px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;padding:28px 0 36px;letter-spacing:.01em;line-height:1.9';
@@ -282,7 +283,7 @@ window.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key===','){e.
 
 
 /* --- Update-Hinweis: fragt beim Start GitHub nach der neuesten Version --- */
-const CK_VERSION='202612180135';const UPD_URL='https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/version.json';
+const CK_VERSION='202612180920';const UPD_URL='https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/version.json';
 const UPD_PROMPT='Bitte aktualisiere mein Semester-Cockpit (Mac-App, Artifact „Semester-Cockpit“). Lade die Dateien index.html, app.js, d3.min.js und shim.js aus dem Ordner mac-app von https://github.com/jacobmohr-glitch/Jacobs-Semestercockpit (Branch main, z. B. über raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/mac-app/…) und veröffentliche sie mit publish_files als neue Version meines bestehenden Artifacts. Nur diese 4 Dateien ersetzen (Modus patch); alle anderen Dateien bleiben unbedingt liegen, vor allem egg1.bin, egg2.bin und ältere Foto-Dateien wie face.webp, prof.webp, face.jpg oder prof.jpg. Meine Daten liegen im Obsidian-Vault und bleiben unverändert. Danach: App mit ⌘Q schließen und neu öffnen.';
 const updDate=v=>{const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(String(v||''));return m?`${m[3]}.${m[2]}.${m[1]}, ${m[4]}:${m[5]} Uhr`:String(v||'')};
 function updCss(){if(document.getElementById('ck-upd-css'))return;const st=document.createElement('style');st.id='ck-upd-css';st.textContent=`
@@ -369,3 +370,431 @@ function icon(){const c=document.createElement('canvas');c.width=c.height=256;co
   const a=x.createLinearGradient(40,40,216,216);a.addColorStop(0,'#0a84ff');a.addColorStop(1,'#64d2ff');x.strokeStyle=a;x.lineCap='round';x.beginPath();x.arc(128,128,76,-Math.PI/2,Math.PI*1.05);x.stroke();
   x.fillStyle='#fff';x.font='bold 64px -apple-system, Helvetica, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('MC',128,132);return c.toDataURL('image/png')}
 })();
+/* CK-ALTKLAUSUREN-START: Altklausuren + tell.me kreuzen mit Anki und Controller (nur Mac-App, 18.12.2026) */
+(function(){
+const MC='MC 5.FS (Stand WiSe25)',TM='Tellme 05.Semester (M17-M20)',LET='ABCDEFGH',PASS=60;
+const LS='ck-ak',LSQ='ck-ak-queue',LSS='ck-ak-set';
+const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const E=(t,c,h,p)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;if(p)p.append(e);return e};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const isl=(kind,text)=>{if(window.ckIsland)window.ckIsland('mini',{kind,text,ms:2600})};
+async function anki(a,p,t){
+  if(window.ckAnki)return window.ckAnki(a,p||{},t||20000);
+  if(window.CK_ANKI_PROXY){const r=await fetch(window.CK_ANKI_PROXY,{method:'POST',body:JSON.stringify({action:a,version:6,params:p||{}})});const j=await r.json();if(j.error)throw new Error(j.error);return j.result}
+  throw new Error('ANKI_ZU')}
+const ankiOk=async()=>{try{await anki('version',{},4000);return true}catch(e){return false}};
+const dvV=()=>(window.ckUI&&window.ckUI.dv('v'))||[];
+
+/* ---------- Einstellungen ---------- */
+const ACTS=[['A','Antwort A'],['B','Antwort B'],['C','Antwort C'],['D','Antwort D'],['E','Antwort E'],['F','Antwort F'],
+  ['up','Hoch'],['down','Runter'],['ok','Einloggen · Weiter · Vorschlag'],['g1','Nochmal'],['g2','Schwer'],['g3','Gut'],['g4','Leicht'],['undo','Rückgängig'],['back','Zurück']];
+const DEF={keys:{A:['a'],B:['b'],C:['c'],D:['d'],E:['e'],F:['f'],up:['ArrowUp'],down:['ArrowDown'],ok:[' ','Enter'],g1:['1'],g2:['2'],g3:['3'],g4:['4'],undo:['z'],back:['Escape']},
+  pad:{up:['b12','a2-'],down:['b13','a2+'],ok:['b0','b2'],g1:['b1'],g2:['b3'],g3:['b2'],g4:['b0'],undo:['b5'],back:['b4']},instant:true,showPad:false,hard:60,easy:15};
+let SET=Object.assign(JSON.parse(JSON.stringify(DEF)),ld(LSS,{}));SET.keys=Object.assign({},DEF.keys,SET.keys);SET.pad=Object.assign({},DEF.pad,SET.pad);
+const saveSet=()=>sv(LSS,SET);
+const keyName=k=>({' ':'Leertaste',Enter:'Enter',Escape:'Esc',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Backspace:'⌫',Tab:'Tab'}[k]||k.toUpperCase());
+const PADN={b0:'✕',b1:'○',b2:'□',b3:'△',b4:'L1',b5:'R1',b6:'L2',b7:'R2',b8:'Share',b9:'Options',b10:'L3',b11:'R3',b12:'↑',b13:'↓',b14:'←',b15:'→',b16:'PS'};
+const padShort=c=>PADN[c]||(c[0]==='a'?'Achse '+c.slice(1):c);
+const padName=c=>PADN[c]?PADN[c]+' · Knopf '+c.slice(1):c[0]==='a'?'Achse '+c.slice(1,-1)+' '+(c.endsWith('-')?'−':'+'):c;
+
+/* ---------- Speicher ---------- */
+let DB=Object.assign({prog:{},res:{},hist:{}},ld(LS,{}));const saveDB=()=>sv(LS,DB);
+let Q=ld(LSQ,[]);const saveQ=()=>sv(LSQ,Q);
+let flushing=false;
+async function flush(){if(flushing||!Q.length)return;flushing=true;
+  try{const batch=Q.slice(0,50);const r=await anki('answerCards',{answers:batch.map(x=>({cardId:x.cid,ease:x.ease}))},30000);
+    const keep=batch.filter((x,i)=>!(r&&r[i]));keep.forEach(x=>x.n=(x.n||0)+1);
+    Q=keep.filter(x=>x.n<6).concat(Q.slice(50));saveQ();if(Q.length&&keep.length<batch.length)setTimeout(flush,500)}
+  catch(e){}finally{flushing=false;drawStatus()}}
+function send(cid,ease){if(!cid)return;Q.push({cid,ease,t:Date.now()});saveQ();drawStatus();clearTimeout(send.t);send.t=setTimeout(flush,4000)}
+function unsend(cid){const i=Q.map(x=>x.cid).lastIndexOf(cid);if(i>=0){Q.splice(i,1);saveQ();drawStatus();return true}return false}
+
+/* ---------- Anki-Daten ---------- */
+const fv=(f,k)=>(f[k]&&f[k].value)||'';
+function toItem(n){const f=n.fields;const opts=[];for(let i=1;i<=8;i++){const k=Object.keys(f).find(x=>x.startsWith('option_'+i+' '));opts.push(k?fv(f,k).trim():'')}
+  while(opts.length&&!opts[opts.length-1].replace(/<[^>]*>|&nbsp;/g,'').trim())opts.pop();
+  const exp=f.Explanation_A?LET.split('').slice(0,opts.length).map(l=>fv(f,'Explanation_'+l)):null;
+  return {nid:n.noteId,cid:(n.cards||[])[0],q:fv(f,'Question'),opts,ans:LET.indexOf(fv(f,'Ans').replace(/<[^>]*>/g,'').trim().toUpperCase().charAt(0)),
+    exp,exp1:fv(f,'Explanation'),sem:fv(f,'Semester').split(/[;,]/).map(s=>s.trim()).filter(Boolean),ver:fv(f,'Veranstaltung')||fv(f,'Course'),num:+fv(f,'Question_Number')||0}}
+async function notes(query){const ids=await anki('findNotes',{query},30000);const out=[];
+  for(let i=0;i<ids.length;i+=150){const r=await anki('notesInfo',{notes:ids.slice(i,i+150)},60000);out.push(...r.filter(n=>n&&n.fields).map(toItem))}
+  return out.filter(x=>x.opts.length&&x.ans>=0)}
+const arr=r=>Array.isArray(r)?r:(r&&Array.isArray(r.result))?r.result:[];
+let DECKS=null;
+async function decks(){if(DECKS)return DECKS;const names=(await anki('deckNames')).filter(d=>d.startsWith(MC+'::'));
+  const counts=await anki('multi',{actions:names.map(d=>({action:'findCards',params:{query:`"deck:${d}"`}}))},30000);
+  DECKS=names.map((d,i)=>({deck:d,name:d.slice(MC.length+2),n:arr(counts[i]).length}));return DECKS}
+const nice=d=>{const m=d.match(/^(SoSe|WiSe)_?(\d\d)_?(M\d\d_)?(\w+)$/);return m?`${m[1]} ${m[2]} · ${m[3]?m[3].replace('_','')+' · ':''}Teil ${m[4]}`:d};
+const yk=d=>{const m=d.match(/(SoSe|WiSe)_?(\d\d)/);return m?(+m[2])*2+(m[1]==='WiSe'?1:0):0};
+const yName=d=>{const m=d.match(/(SoSe|WiSe)_?(\d\d)/);return !m?'Andere':m[1]==='WiSe'?`Wintersemester 20${m[2]}/${+m[2]+1}`:`Sommersemester 20${m[2]}`};
+const repQuery=n=>`"deck:${MC}" "Semester:re:(?:[^;]*;){${Math.max(0,n-1)}}"`;
+const squash=t=>String(t).replace(/<[^>]*>/g,' ').toLowerCase().replace(/[^a-z0-9äöüß]+/g,'');
+
+/* tell.me: gleiche Zuordnung wie claude_anki_sync.py (Schlagwort → Veranstaltung) */
+const nrm=t=>String(t||'').trim().replace(/^(Vorlesung( Prolog| Epilog)?|Seminar( \d+)?|Histologiepraktikum|Praktikum|Histologiekurs|UaK( 2:1| \[6\])?|Patientenvorstellung|KIT)\s*:?\s*/i,'').toLowerCase().replace(/[^a-zäöüß0-9 ]/g,' ');
+function matchLect(mod,weeks,title,L){const t=title.trim();const s=t.match(/^Seminar\s*(\d+)/);
+  if(s)for(const wk of weeks.concat(['Pro','W1','W2','W3','Epi']))if(L[`${mod}-${wk}-S${s[1]}`]!=null)return `${mod}-${wk}-S${s[1]}`;
+  const typ=/^UaK/.test(t)?'U':t.startsWith('Seminar')?'S':/^(Praktikum|Histologie)/.test(t)?'P':/^(Vorlesung|Patientenvorstellung)/.test(t)?'V':t.startsWith('KIT')?'KIT':'';
+  if(typ==='U')for(const wk of weeks)if(L[`${mod}-${wk}-U`]!=null)return `${mod}-${wk}-U`;
+  const ids=Object.keys(L);let c=ids.filter(i=>{const p=i.split('-');return p[0]===mod&&weeks.includes(p[1])&&(!typ||(p[2]||'').startsWith(typ))});if(!c.length)c=ids.filter(i=>{const p=i.split('-');return p[0]===mod&&weeks.includes(p[1])});
+  const a=new Set(nrm(title).split(/\s+/).filter(w=>w.length>3));let best=null,bs=-1;
+  c.forEach(i=>{const b=new Set(nrm(L[i]).split(/\s+/).filter(w=>w.length>3));let k=0;a.forEach(w=>{if(b.has(w))k++});const sc=k/Math.max(1,a.size);if(sc>bs){bs=sc;best=i}});return best}
+const tmQuery=tags=>`"deck:${TM}" (${tags.map(t=>`"tag:${t.replace(/["\\]/g,'')}"`).join(' OR ')})`;
+let TMIDX=null;
+async function tmIndex(){if(TMIDX)return TMIDX;const L={};dvV().forEach(r=>L[r.id]=r.titel||'');const tags=await anki('getTags',{},30000);const map={};
+  tags.forEach(t=>{const p=t.split('::');if(p.length<3)return;const mod=p[0].toUpperCase();if(!/^M(17|18|19|20)$/.test(mod))return;
+    const title=p[2].replace(/_/g,' ').replace(/^UaK 2 1/,'UaK 2:1');const weeks=/^MW/i.test(p[1])?['W'+p[1].slice(-1)]:/Prolog/.test(title)?['Pro']:/Epilog/.test(title)?['Epi']:['Pro','Epi'];
+    const id=matchLect(mod,weeks,title,L);if(id)(map[id]=map[id]||[]).push(t)});
+  const ids=Object.keys(map);const res=ids.length?await anki('multi',{actions:ids.map(id=>({action:'findNotes',params:{query:tmQuery(map[id])}}))},60000):[];
+  TMIDX={};ids.forEach((id,i)=>{const n=arr(res[i]).length;if(n)TMIDX[id]={tags:map[id],n}});return TMIDX}
+
+/* ---------- Bilder und HTML aus Anki ---------- */
+const IMG=new Map();
+async function media(fn){if(IMG.has(fn))return IMG.get(fn);const p=anki('retrieveMediaFile',{filename:fn},30000).then(b=>{if(!b)throw 0;const ext=(fn.split('.').pop()||'').toLowerCase();
+  return `data:${ext==='svg'?'image/svg+xml':ext==='png'?'image/png':ext==='gif'?'image/gif':ext==='webp'?'image/webp':'image/jpeg'};base64,${b}`}).catch(()=>null);IMG.set(fn,p);return p}
+function html(h){const d=new DOMParser().parseFromString('<div>'+(h||'')+'</div>','text/html');const root=d.body.firstChild;
+  root.querySelectorAll('script,style,iframe,object,embed,link,meta,audio,video').forEach(e=>e.remove());
+  root.querySelectorAll('*').forEach(e=>{[...e.attributes].forEach(a=>{if(/^on/i.test(a.name)||a.name==='color'||a.name==='bgcolor'||a.name==='face'||(a.name==='href'&&/^\s*javascript/i.test(a.value)))e.removeAttribute(a.name)});
+    if(e.style){e.style.color='';e.style.background='';e.style.backgroundColor='';e.style.fontSize='';e.style.fontFamily=''}});
+  root.querySelectorAll('img').forEach(im=>{const s=im.getAttribute('src')||'';im.removeAttribute('src');im.removeAttribute('width');im.removeAttribute('height');im.className='akx-img';
+    if(s&&!/^(https?:|data:)/.test(s)){im.alt='Bild lädt …';media(decodeURIComponent(s)).then(u=>{if(u)im.src=u;else im.alt='Bild fehlt in Anki: '+s})}else if(s)im.src=s;
+    im.addEventListener('click',e=>{e.stopPropagation();zoom(im.src)})});
+  const f=document.createDocumentFragment();while(root.firstChild)f.append(root.firstChild);return f}
+const prefetch=it=>{if(!it)return;(it.q+it.opts.join('')).replace(/<img[^>]+src="([^"]+)"/g,(m,s)=>{if(!/^(https?:|data:)/.test(s))media(decodeURIComponent(s));return m})};
+function zoom(src){if(!src||!ov)return;const z=E('div','akx-zoom',null,ov);const im=E('img',null,null,z);im.src=src;requestAnimationFrame(()=>z.classList.add('in'));z.onclick=()=>{z.classList.remove('in');setTimeout(()=>z.remove(),350)}}
+
+/* ---------- Stil (Cockpit-Designsprache: #1c1c1e, SF, Systemfarben, eine Bewegungskurve) ---------- */
+const EZ='cubic-bezier(.32,.72,0,1)';
+const css=`
+.akx-ov{position:fixed;inset:0;z-index:960;background:#000;color:#f5f5f7;overflow:auto;opacity:0;transform:scale(.985);transition:opacity .5s ${EZ},transform .5s ${EZ};-webkit-font-smoothing:antialiased}
+.akx-ov.in{opacity:1;transform:none}
+.akx-ov,.akx-ov *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+:where(.akx-ov) button{all:unset;box-sizing:border-box;cursor:pointer;font-family:inherit}
+.akx-ov{overscroll-behavior:contain}
+.akx-ov button:focus-visible{outline:none}
+.akx-w{max-width:900px;margin:0 auto;padding:30px 24px 90px}
+.akx-hd{display:flex;align-items:center;gap:10px;margin-bottom:6px;min-height:34px}
+.akx-hd .sp{flex:1}
+.akx-ib{display:inline-flex!important;align-items:center;gap:6px;height:32px;padding:0 13px!important;border-radius:980px;background:rgba(120,120,128,.24);color:#f5f5f7;font:500 14px -apple-system,BlinkMacSystemFont,system-ui,sans-serif!important;transition:background .25s ${EZ},transform .15s ${EZ}}
+.akx-ib:hover{background:rgba(120,120,128,.36)}.akx-ib:active{transform:scale(.96)}
+.akx-ib.round{width:32px;padding:0!important;justify-content:center}
+.akx-h1{font:700 30px/1.15 -apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif!important;letter-spacing:-.02em;margin:14px 0 4px}
+.akx-sub{color:#98989d;font-size:14.5px;margin:0 0 18px}
+.akx-st{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:980px;background:#1c1c1e;font-size:13px;color:#d1d1d6;white-space:nowrap}
+.akx-st i{width:7px;height:7px;border-radius:50%;background:#30d158;transition:background .4s ${EZ}}.akx-st.off i{background:#636366}.akx-st.warn i{background:#ff9f0a}
+.akx-seg{display:inline-flex;background:rgba(118,118,128,.24);border-radius:10px;padding:2px;margin:4px 0 18px;position:relative}
+.akx-seg button{position:relative;z-index:1;padding:7px 18px!important;font:600 13.5px -apple-system,BlinkMacSystemFont,system-ui,sans-serif!important;color:#d1d1d6;border-radius:8px;transition:color .3s ${EZ}}
+.akx-seg button.on{color:#fff}
+.akx-seg .knob{position:absolute;top:2px;bottom:2px;border-radius:8px;background:#636366;box-shadow:0 3px 8px rgba(0,0,0,.25);transition:left .45s ${EZ},width .45s ${EZ}}
+.akx-v{animation:akxIn .55s ${EZ} both}.akx-v.bk{animation-name:akxBk}
+@keyframes akxIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}@keyframes akxBk{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+.akx-gh{margin:26px 0 10px;font:600 12px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:#8e8e93;text-transform:uppercase;letter-spacing:.05em}
+.akx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.akx-ex{display:block!important;background:#1c1c1e;border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:14px 15px 13px!important;transition:background .3s ${EZ},border-color .3s ${EZ},transform .2s ${EZ}}
+.akx-ex:hover{background:#232325;border-color:rgba(255,255,255,.16)}.akx-ex:active{transform:scale(.98)}
+.akx-ex .n{display:block;font-weight:600;font-size:15px;line-height:1.3;color:#f5f5f7}
+.akx-ex .s{display:block;color:#8e8e93;font-size:12.5px;margin-top:2px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.akx-ex .f{display:flex;justify-content:space-between;color:#98989d;font-size:12px;margin-top:8px;font-variant-numeric:tabular-nums}
+.akx-bar{height:4px;border-radius:2px;background:rgba(120,120,128,.24);margin-top:11px;overflow:hidden;display:flex}.akx-bar i{display:block;height:100%;transition:width .6s ${EZ}}
+.akx-kf{box-shadow:0 0 0 2px rgba(10,132,255,.75)!important}
+.akx-card{background:#1c1c1e;border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:22px}
+.akx-card h2{margin:0 0 4px;font:700 20px/1.25 -apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif!important;letter-spacing:-.01em}
+.akx-p{color:#98989d;font-size:14px;margin:0;line-height:1.5}
+.akx-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.akx-btn{display:inline-flex!important;align-items:center;gap:7px;font:600 14.5px -apple-system,BlinkMacSystemFont,system-ui,sans-serif!important;border-radius:12px;padding:11px 16px!important;background:#0a84ff;color:#fff;transition:background .2s ${EZ},transform .12s ${EZ}}
+.akx-btn:hover{background:#2491ff}.akx-btn:active{transform:scale(.96)}
+.akx-btn.s{background:rgba(120,120,128,.24);color:#f5f5f7}.akx-btn.s:hover{background:rgba(120,120,128,.36)}
+.akx-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.akx-chips button{min-width:44px;text-align:center;padding:6px 12px!important;border-radius:980px;background:rgba(120,120,128,.24);color:#98989d;font:600 13px -apple-system,BlinkMacSystemFont,system-ui,sans-serif!important;font-variant-numeric:tabular-nums;transition:background .3s ${EZ},color .3s ${EZ}}
+.akx-chips button:hover{background:rgba(120,120,128,.36)}.akx-chips button.on{background:rgba(10,132,255,.24);color:#64d2ff}
+.akx-cnt{font-variant-numeric:tabular-nums;color:#f5f5f7;font-weight:600}
+.akx-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}.akx-top .t{flex:1;min-width:0}
+.akx-top .t b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.akx-top .t small{color:#8e8e93;font-size:12.5px}
+.akx-score{display:inline-flex;align-items:center;height:32px;padding:0 13px;border-radius:980px;background:#1c1c1e;font:600 14px -apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums;transition:color .4s ${EZ}}
+.akx-mini{display:flex;gap:2px;margin-bottom:16px}.akx-mini i{flex:1;height:4px;border-radius:2px;background:rgba(120,120,128,.24);transition:background .5s ${EZ}}
+.akx-mini i.ok{background:#30d158}.akx-mini i.no{background:#ff453a}.akx-mini i.x{background:#8e8e93}.akx-mini i.cur{background:#0a84ff}
+.akx-meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.akx-chip{font-size:12px;font-weight:600;padding:3px 9px;border-radius:7px;background:rgba(120,120,128,.24);color:#98989d}.akx-chip.n{background:rgba(255,69,58,.15);color:#ff6961}
+.akx-q{font-size:17px;font-weight:600;margin:0 0 16px;line-height:1.5;color:#f5f5f7}
+.akx-img{max-width:100%;max-height:360px;border-radius:12px;display:block;margin:12px 0;cursor:zoom-in;background:#2c2c2e;min-height:40px}
+.akx-opts{display:flex;flex-direction:column;gap:8px}
+.akx-opt{position:relative;display:flex!important;gap:12px;align-items:flex-start;background:#2c2c2e;border-radius:14px;padding:12px 15px!important;overflow:hidden;
+  transition:background .35s ${EZ},opacity .35s ${EZ},transform .35s ${EZ},box-shadow .3s ${EZ}}
+.akx-opt .lt{display:flex;gap:5px;align-items:center;flex:none}
+.akx-opt .lt b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;background:rgba(255,255,255,.08);transition:background .35s ${EZ},color .35s ${EZ},transform .35s ${EZ}}
+.akx-opt .lt kbd{font:600 11px -apple-system,system-ui,sans-serif;color:#98989d;background:rgba(120,120,128,.24);border-radius:6px;padding:2px 6px}
+.akx-opt .tx{padding-top:2px;line-height:1.45}
+.akx-opt:not([disabled]):hover,.akx-opt.sel{background:#3a3a3c}
+.akx-opt:not([disabled]):hover .lt b,.akx-opt.sel .lt b{background:rgba(10,132,255,.3);color:#fff;transform:scale(1.06)}
+.akx-opt:not([disabled]):active{transform:scale(.985)}
+.akx-opt[disabled]{cursor:default}.akx-opt.dim{opacity:.45}
+.akx-opt.right{background:rgba(48,209,88,.16)}.akx-opt.right .lt b{background:#30d158;color:#000}
+.akx-opt.wrong{background:rgba(255,69,58,.16)}.akx-opt.wrong .lt b{background:#ff453a;color:#fff}
+.akx-opt.picked{background:#3a3a3c}.akx-opt.picked .lt b{background:#0a84ff;color:#fff}
+.akx-opt .xp{display:block;color:#a1a1a6;font-size:13px;margin-top:6px;max-height:0;overflow:hidden;opacity:0;transition:max-height .6s ${EZ},opacity .45s ${EZ}}
+.akx-opt.open .xp{max-height:700px;opacity:1}
+.akx-after{overflow:hidden;max-height:0;opacity:0;transition:max-height .65s ${EZ},opacity .45s ${EZ}}.akx-after.show{max-height:1600px;opacity:1}
+.akx-xp1{color:#a1a1a6;font-size:14px;margin:14px 0 0;max-height:340px;overflow:auto;line-height:1.5}
+.akx-verd{margin:16px 0 4px;font-weight:600;font-size:15px}
+.akx-gr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.akx-g{text-align:center;border-radius:14px;padding:11px 6px 10px!important;background:#2c2c2e;transition:background .25s ${EZ},transform .15s ${EZ},box-shadow .3s ${EZ}}
+.akx-g:hover{background:#3a3a3c}.akx-g:active{transform:scale(.96)}
+.akx-g span{display:block}.akx-g .k{font-size:17px;line-height:1;color:#f5f5f7}.akx-g .l{font-weight:600;font-size:14px;margin-top:5px}.akx-g .i{font-size:11px;color:#8e8e93;margin-top:1px}
+.akx-g.c1 .l{color:#ff453a}.akx-g.c2 .l{color:#ff9f0a}.akx-g.c3 .l{color:#30d158}.akx-g.c4 .l{color:#64d2ff}
+.akx-g.sug.c1{box-shadow:inset 0 0 0 2px #ff453a}.akx-g.sug.c2{box-shadow:inset 0 0 0 2px #ff9f0a}.akx-g.sug.c3{box-shadow:inset 0 0 0 2px #30d158}.akx-g.sug.c4{box-shadow:inset 0 0 0 2px #64d2ff}
+.akx-why{color:#8e8e93;font-size:13px;margin:10px 0 0;line-height:1.5}
+.akx-big{font:700 52px/1 -apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif!important;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:6px 0 8px}
+.akx-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}.akx-sum div{background:#2c2c2e;border-radius:14px;padding:11px 13px}.akx-sum b{font-size:22px;display:block;font-variant-numeric:tabular-nums}.akx-sum small{color:#8e8e93;font-size:12px}
+.akx-list{list-style:none;margin:8px 0 0;padding:0}.akx-list li{padding:11px 0;border-top:.5px solid rgba(255,255,255,.09);font-size:14px;line-height:1.45}.akx-list li:first-child{border-top:0}.akx-list small{display:block;color:#8e8e93;font-size:12.5px;margin-top:3px}
+.akx-leg{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:18px;padding:14px 16px 18px;background:linear-gradient(transparent,rgba(0,0,0,.95) 45%);font-size:13px;color:#8e8e93;flex-wrap:wrap;pointer-events:none}
+.akx-leg span{display:flex;gap:7px;align-items:center}.akx-leg kbd{font:600 12px -apple-system,system-ui,sans-serif;background:#2c2c2e;color:#f5f5f7;border-radius:7px;padding:3px 8px;min-width:24px;text-align:center}
+.akx-zoom{position:fixed;inset:0;z-index:5;background:rgba(0,0,0,.9);display:grid;place-items:center;opacity:0;transition:opacity .35s ${EZ};cursor:zoom-out}.akx-zoom.in{opacity:1}.akx-zoom img{max-width:94vw;max-height:92vh;border-radius:12px}
+.akx-grp{background:#1c1c1e;border-radius:14px;overflow:hidden}
+.akx-r{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 16px;min-height:48px;font-size:15px;color:#f5f5f7}
+.akx-r+.akx-r{border-top:.5px solid rgba(255,255,255,.09)}
+.akx-r small{display:block;color:#8e8e93;font-size:12px;margin-top:2px}
+.akx-r .bd{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.akx-key{padding:5px 10px!important;border-radius:8px;background:rgba(120,120,128,.24);color:#f5f5f7;font:600 13px -apple-system,system-ui,sans-serif!important;transition:background .25s ${EZ}}
+.akx-key:hover{background:rgba(120,120,128,.36)}.akx-key.add{color:#0a84ff;background:transparent}.akx-key.add:hover{background:rgba(10,132,255,.14)}
+.akx-key.cap{background:rgba(255,159,10,.2);color:#ff9f0a}
+.akx-key.pad{color:#64d2ff}
+.akx-sw{appearance:none;-webkit-appearance:none;width:51px;height:31px;border-radius:31px;background:rgba(120,120,128,.32);position:relative;cursor:pointer;flex:none;margin:0;transition:background .3s ${EZ}}
+.akx-sw::after{content:'';position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.25);transition:transform .3s ${EZ}}
+.akx-sw:checked{background:#30d158}.akx-sw:checked::after{transform:translateX(20px)}
+.akx-rg{-webkit-appearance:none;appearance:none;width:170px;height:28px;background:transparent;margin:0;cursor:pointer;--p:50%}
+.akx-rg::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#0a84ff var(--p),rgba(120,120,128,.32) var(--p))}
+.akx-rg::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.35),0 0 0 .5px rgba(0,0,0,.04);margin-top:-10px;transition:transform .25s ${EZ}}
+.akx-rg:active::-webkit-slider-thumb{transform:scale(1.1)}
+.akx-rg:focus{outline:none}
+.akx-sl{margin-top:16px}.akx-sl .akx-rg{width:100%}
+.akx-tk{display:flex;justify-content:space-between;padding:0 6px;margin-top:4px}
+.akx-tk span{width:20px;text-align:center;color:#636366;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;transition:color .3s ${EZ}}.akx-tk span.on{color:#f5f5f7}
+.akx-test{padding:13px 16px;font-size:14px;color:#d1d1d6;line-height:1.55}.akx-test b{color:#64d2ff;font-weight:600}
+.akx-test .big{display:block;font:700 22px -apple-system,system-ui,sans-serif;color:#f5f5f7;margin:2px 0}
+.akx-foot{color:#8e8e93;font-size:12.5px;line-height:1.5;margin:10px 4px 0}
+.akx-empty{color:#8e8e93;font-size:14px;padding:24px 4px}
+`;
+let ov=null,wrap=null,leg=null,view='list',tab='mc',S=null,pad={on:false,id:'',err:'',last:''};
+function ensureCss(){if(!document.getElementById('akx-css')){const s=E('style');s.id='akx-css';s.textContent=css;document.head.append(s)}}
+function openOv(){ensureCss();if(!ov){document.documentElement.style.overflow='hidden';ov=E('div','akx-ov',null,document.body);wrap=E('div','akx-w',null,ov);leg=E('div','akx-leg',null,ov);requestAnimationFrame(()=>ov.classList.add('in'));
+  addEventListener('keydown',onKey,true);padLoop()}flush()}
+function closeOv(){if(!ov)return;saveProg();document.documentElement.style.overflow='';const o=ov;ov=null;o.classList.remove('in');setTimeout(()=>o.remove(),500);removeEventListener('keydown',onKey,true);flush();card()}
+function bar(back,extra){const h=E('div','akx-hd');const b=E('button','akx-ib',back?esc(back.label):'✕  Schließen',h);b.onclick=back?back.fn:closeOv;E('span','sp',null,h);
+  if(extra)h.append(extra);const st=E('span','akx-st','<i></i><span>Anki …</span>',h);st.id='akx-st';const pd=E('span','akx-st off','<i></i><span>Controller</span>',h);pd.id='akx-pd';
+  if(view!=='set'){const g=E('button','akx-ib round','⚙︎',h);g.title='Einstellungen';g.onclick=()=>settings()}return h}
+let ankiUp=null;
+function drawStatus(){if(!ov)return;const st=ov.querySelector('#akx-st');if(st){st.className='akx-st'+(ankiUp===false?' off':Q.length?' warn':'');
+  st.lastChild.textContent=ankiUp===false?(Q.length?`Anki zu · ${Q.length} warten`:'Anki ist zu'):Q.length?`${Q.length} gehen an Anki`:'Anki'}
+  const pd=ov.querySelector('#akx-pd');if(pd){pd.className='akx-st'+(pad.on?'':' off');pd.lastChild.textContent=pad.on?'Controller':'kein Controller'}}
+async function checkAnki(){ankiUp=await ankiOk();drawStatus();return ankiUp}
+function show(nodes,back){wrap.replaceChildren();const v=E('div','akx-v'+(back?' bk':''),null,wrap);nodes.filter(Boolean).forEach(n=>v.append(n));drawStatus();ov.scrollTop=0;kf=-1;return v}
+function legend(L){leg.replaceChildren(...L.map(([a,t])=>{const s=E('span',null,null);s.innerHTML=`<kbd>${esc(bindLabel(a))}</kbd>${esc(t)}`;return s}))}
+function bindLabel(a){const p=(SET.pad[a]||[])[0],k=(SET.keys[a]||[])[0];return pad.on&&p?padShort(p):k?keyName(k):'–'}
+function seg(items,cur,on){const w=E('div','akx-seg');const knob=E('span','knob',null,w);const bs=items.map(([k,l])=>{const b=E('button',k===cur?'on':'',esc(l),w);b.dataset.nav=1;b.onclick=()=>{if(k!==cur)on(k)};return b});
+  requestAnimationFrame(()=>{const b=bs[items.findIndex(x=>x[0]===cur)];if(b){knob.style.left=b.offsetLeft+'px';knob.style.width=b.offsetWidth+'px'}});return w}
+const tile=(g,n,s,done,ok,tot,foot,fn)=>{const b=E('button','akx-ex',null,g);b.dataset.nav=1;
+  b.innerHTML=`<span class="n">${esc(n)}</span><span class="s">${esc(s)}</span><span class="akx-bar"><i style="width:${tot?ok/tot*100:0}%;background:#30d158"></i><i style="width:${tot?(done-ok)/tot*100:0}%;background:#ff453a"></i></span><span class="f"><span>${esc(foot)}</span><span>${done?Math.round(ok/done*100)+' %':''}</span></span>`;b.onclick=fn;return b};
+const stand=(key,n)=>{const r=DB.res[key],p=DB.prog[key];const done=p?p.a.filter(Boolean).length:r?r.n:0,ok=p?p.a.filter(x=>x&&x.ok).length:r?r.ok:0;
+  return {done,ok,foot:p?'Pausiert bei Frage '+(p.i+1):r?'Zuletzt '+new Date(r.at).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+(r.mode==='pruef'?' · Prüfung':''):'Noch nicht gekreuzt'}};
+
+/* ---------- Übersicht: Altklausuren | tell.me ---------- */
+async function list(back,keepTab){view='list';S=null;const body=E('div');
+  const v=show([bar(null),E('h1','akx-h1','Altfragen'),E('p','akx-sub',tab==='mc'?'Alle Altklausuren aus „'+MC+'“. Ergebnisse gehen direkt an Anki.':'tell.me-Fragen je Veranstaltung. Ergebnisse gehen direkt an Anki.'),seg([['mc','Altklausuren'],['tm','tell.me']],tab,k=>{tab=k;list(false)}),body],back);
+  legend([['up','wählen'],['ok','öffnen'],['back','schließen']]);
+  if(!await checkAnki()){body.append(E('div','akx-card','<h2>Anki ist nicht offen</h2><p class="akx-p">Öffne Anki, dann hier nochmal versuchen. Ergebnisse, die noch warten, gehen danach automatisch raus.</p>'));
+    const r=E('div','akx-row',null,body.lastChild);const b=E('button','akx-btn','Nochmal versuchen',r);b.dataset.nav=1;b.onclick=()=>list();return}
+  if(tab==='tm')return listTm(body,back);
+  let D;try{D=await decks()}catch(e){body.append(E('p','akx-empty','Konnte die Klausurliste nicht lesen: '+esc(e.message)));return}
+  const rp=E('div','akx-card',null,body);const cur=DB.repN||5;
+  rp.innerHTML=`<h2>Nur Wiederholer</h2><p class="akx-p">Fragen, die schon in mindestens <span class="akx-cnt" id="akx-rn">${cur}</span> Altklausuren dran waren. Jede Frage nur einmal, die häufigsten zuerst.</p>`;
+  const sl=E('div','akx-sl',null,rp);const rg=E('input','akx-rg',null,sl);rg.type='range';rg.min=2;rg.max=10;rg.step=1;rg.value=cur;const tk=E('div','akx-tk',null,sl);
+  for(let n=2;n<=10;n++)E('span',null,n+'×',tk);const rc=E('p','akx-why','…',rp);const rr=E('div','akx-row',null,rp);
+  const paint=()=>{const n=+rg.value;rg.style.setProperty('--p',((n-2)/8*100)+'%');[...tk.children].forEach((t,i)=>t.classList.toggle('on',i+2===n));rp.querySelector('#akx-rn').textContent=n};paint();
+  let ct=null;rg.oninput=()=>{paint();DB.repN=+rg.value;saveDB();clearTimeout(ct);ct=setTimeout(cnt,250)};
+  const rb=E('button','akx-btn','Lernmodus',rr);rb.dataset.nav=1;const rb2=E('button','akx-btn s','Prüfungsmodus',rr);rb2.dataset.nav=1;
+  const cnt=async()=>{const n=DB.repN||5;try{const ids=await anki('findNotes',{query:repQuery(n)});if((DB.repN||5)===n)rc.innerHTML=`<span class="akx-cnt">${ids.length}</span> Karten im Stapel · gleiche Fragen werden beim Start zusammengelegt`}catch(e){rc.textContent=''}};cnt();
+  const startRep=async mode=>{const n=DB.repN||5;rc.textContent='Lade Fragen …';const it=await notes(repQuery(n));const seen=new Map();
+    it.forEach(x=>{const k=squash(x.q).slice(0,160);const o=seen.get(k);if(!o||yk(x.sem[x.sem.length-1]||'')>yk(o.sem[o.sem.length-1]||''))seen.set(k,x)});
+    const items=[...seen.values()].sort((a,b)=>b.sem.length-a.sem.length);start({key:'rep:'+n,title:`Wiederholer ab ${n}×`,items,mode,kind:'rep'})};
+  rb.onclick=()=>startRep('lern');rb2.onclick=()=>startRep('pruef');
+  const by={};D.forEach(d=>(by[yk(d.name)]=by[yk(d.name)]||[]).push(d));
+  Object.keys(by).sort((a,b)=>b-a).forEach(y=>{E('div','akx-gh',esc(yName(by[y][0].name)),body);const g=E('div','akx-grid',null,body);
+    by[y].forEach(d=>{const s=stand(d.deck,d.n);tile(g,nice(d.name),d.n+' Fragen',s.done,s.ok,d.n,s.foot,()=>startSheet({key:d.deck,title:nice(d.name),n:d.n,kind:'mc',load:async()=>(await notes(`"deck:${d.deck}"`)).sort((a,b)=>a.num-b.num)}))})});
+  refocus(v,back)}
+async function listTm(body,back){const p=E('p','akx-empty','Lade tell.me aus Anki …',body);let I;try{I=await tmIndex()}catch(e){p.textContent='Ging nicht: '+e.message;return}p.remove();
+  const rows=dvV().filter(r=>I[r.id]);if(!rows.length){body.append(E('p','akx-empty','Keine tell.me-Karten gefunden.'));return}
+  const WO={Pro:'Prolog',W1:'Woche 1',W2:'Woche 2',W3:'Woche 3',Epi:'Epilog'};const grp={};
+  rows.forEach(r=>{const k=r.modul+' · '+(WO[r.id.split('-')[1]]||r.woche||'');(grp[k]=grp[k]||[]).push(r)});
+  const ord=k=>{const [m,w]=k.split(' · ');return m+'-'+(['Prolog','Woche 1','Woche 2','Woche 3','Epilog'].indexOf(w))};
+  Object.keys(grp).sort((a,b)=>ord(a).localeCompare(ord(b))).forEach(k=>{E('div','akx-gh',esc(k),body);const g=E('div','akx-grid',null,body);
+    grp[k].sort((a,b)=>a.id.localeCompare(b.id)).forEach(r=>{const n=I[r.id].n,s=stand('tm:'+r.id,n);tile(g,String(r.titel||r.id).replace(/^[^:]{0,40}:\s*/,''),r.id+' · '+n+' Fragen',s.done,s.ok,n,s.foot,()=>startSheet(tmDef(r)))})});
+  refocus(body.parentNode,back)}
+const tmDef=r=>({key:'tm:'+r.id,title:String(r.titel||r.id).replace(/^[^:]{0,40}:\s*/,''),sub:r.id+' · tell.me',n:TMIDX&&TMIDX[r.id]?TMIDX[r.id].n:0,kind:'tm',load:async()=>notes(tmQuery((await tmIndex())[r.id].tags))});
+let lastKey=null;
+function refocus(v,back){if(!back||!lastKey)return;const t=[...ov.querySelectorAll('[data-nav]')].findIndex(x=>x.dataset.key===lastKey||x.textContent.includes(lastKey));if(t>=0)focusNav(t)}
+function startSheet(d){view='start';lastKey=d.title;const p=DB.prog[d.key],r=DB.res[d.key];const c=E('div','akx-card');
+  c.innerHTML=`<p class="akx-p">${esc(d.sub||(d.kind==='tm'?'tell.me':'Altklausur'))} · ${d.n} Fragen</p><p class="akx-p" style="margin-top:6px">${r?`Zuletzt am ${new Date(r.at).toLocaleDateString('de-DE')}: <b style="color:#f5f5f7">${r.ok} von ${r.n}</b> richtig (${Math.round(r.ok/r.n*100)} %)${r.mode==='pruef'?' im Prüfungsmodus':''}.`:'Noch nicht gekreuzt.'}</p>`;
+  const row=E('div','akx-row',null,c);const info=E('p','akx-why','',c);
+  const go=(mode,resume)=>async()=>{info.textContent='Lade Fragen aus Anki …';try{const items=await d.load();start({key:d.key,title:d.title,items,mode,kind:d.kind,resume})}catch(e){info.textContent='Ging nicht: '+e.message}};
+  if(p){const b=E('button','akx-btn',`Weitermachen bei Frage ${p.i+1}`,row);b.dataset.nav=1;b.onclick=go(p.mode,true)}
+  const b1=E('button','akx-btn'+(p?' s':''),'Lernmodus',row);b1.dataset.nav=1;b1.onclick=go('lern');
+  const b2=E('button','akx-btn s','Prüfungsmodus',row);b2.dataset.nav=1;b2.onclick=go('pruef');
+  E('p','akx-foot','Lernmodus: nach jeder Frage Auflösung und Erklärung, oben rechts deine Quote. Prüfungsmodus: Uhr läuft, Auflösung erst am Ende. In beiden Fällen gehen die Ergebnisse an Anki.',c);
+  show([bar({label:'‹  Übersicht',fn:()=>list(true)}),E('h1','akx-h1',esc(d.title)),E('p','akx-sub',''),c]);focusNav(0);legend([['up','wählen'],['ok','starten'],['back','zurück']])}
+
+/* ---------- Kreuzen ---------- */
+function start(o){const p=o.resume&&DB.prog[o.key];
+  S={key:o.key,title:o.title,kind:o.kind,mode:o.mode,items:o.items,i:0,a:[],round:'main',start:Date.now(),acc:0};
+  if(p&&p.ids&&p.ids.length===o.items.length){S.i=Math.min(p.i,o.items.length-1);S.a=p.a||[];S.acc=p.acc||0}
+  if(!S.items.length){isl('err','Keine Fragen gefunden');return}
+  delete DB.prog[o.key];saveDB();ask()}
+function saveProg(){if(!S||S.round!=='main'||S.done)return;if(!S.a.some(Boolean))return;
+  DB.prog[S.key]={i:S.i,a:S.a,mode:S.mode,ids:S.items.map(x=>x.nid),acc:S.acc+(Date.now()-S.start)};saveDB()}
+const elapsed=()=>S.acc+(Date.now()-S.start);
+const clock=ms=>{const s=Math.floor(ms/1000),h=Math.floor(s/3600);return `${h?h+':':''}${String(Math.floor(s/60)%60).padStart(h?2:1,'0')}:${String(s%60).padStart(2,'0')}`};
+let tick=null,opt=-1,phase='q',t0=0;
+const optPad=k=>SET.showPad&&(SET.pad[LET[k]]||[])[0];
+function ask(back){view='q';phase='q';opt=-1;clearInterval(tick);const it=S.items[S.i];prefetch(S.items[S.i+1]);
+  const sc=E('span','akx-score','');sc.id='akx-sc';
+  const top=bar({label:'‹  Übersicht',fn:()=>{saveProg();list(true)}},sc);
+  const tt=E('div','akx-top');E('div','t',`<b>${esc(S.round==='fehler'?'Fehler-Runde · '+S.title:S.title)}</b><small>Frage ${S.i+1} von ${S.items.length} · ${S.mode==='pruef'?'Prüfungsmodus':'Lernmodus'}</small>`,tt);
+  const mini=E('div','akx-mini');const N=S.items.length;if(N<=200)for(let k=0;k<N;k++){const i=E('i',null,null,mini);const a=S.a[k];if(a)i.className=S.mode==='pruef'?'x':a.ok?'ok':'no';else if(k===S.i)i.className='cur'}
+  const c=E('div','akx-card');const m=E('div','akx-meta',null,c);
+  if(it.sem.length>1)E('span','akx-chip n',`kam in ${it.sem.length} Klausuren`,m);if(it.ver)E('span','akx-chip',esc(it.ver),m);
+  const qp=E('div','akx-q',null,c);qp.append(html(it.q));const os=E('div','akx-opts',null,c);
+  it.opts.forEach((t,k)=>{const b=E('button','akx-opt',null,os);const lt=E('span','lt',null,b);E('b',null,LET[k],lt);const pk=optPad(k);if(pk)E('kbd',null,esc(padShort(pk)),lt);
+    const sp=E('span','tx',null,b);sp.append(html(t));if(it.exp&&it.exp[k]){const xp=E('span','xp',null,sp);xp.append(html(it.exp[k]))}b.onclick=()=>{pick(k);lock()}});
+  E('div','akx-after',null,c);show([top,tt,mini,c],back);t0=Date.now();score();
+  tick=setInterval(score,1000);legend([['A','A–E'],['up','wählen'],['ok','einloggen'],['undo','zurück'],['back','Übersicht']])}
+function score(){const sc=ov&&ov.querySelector('#akx-sc');if(!sc||!S)return;
+  if(S.mode==='pruef'){sc.textContent='⏱ '+clock(elapsed());sc.style.color='#f5f5f7';return}
+  const d=S.a.filter(Boolean),ok=d.filter(x=>x.ok).length;if(!d.length){sc.textContent='– %';sc.style.color='#8e8e93';return}
+  const p=Math.round(ok/d.length*100);sc.textContent=p+' % richtig';sc.style.color=p>=PASS+10?'#30d158':p>=PASS?'#ffd60a':'#ff453a'}
+function pick(k){if(phase!=='q')return;opt=k;ov.querySelectorAll('.akx-opt').forEach((b,j)=>b.classList.toggle('sel',j===k));const s=ov.querySelector('.akx-opt.sel');if(s)s.scrollIntoView({block:'nearest',behavior:'smooth'})}
+function moveOpt(d){const n=S.items[S.i].opts.length;pick(opt<0?(d>0?0:n-1):(opt+d+n)%n)}
+function suggest(ok,sec,nid){if(!ok)return 1;if(sec>SET.hard)return 2;if(sec<SET.easy&&(DB.hist[nid]||0)>0)return 4;return 3}
+function lock(){if(phase!=='q'||opt<0)return;const it=S.items[S.i],ok=opt===it.ans,sec=(Date.now()-t0)/1000;const g=suggest(ok,sec,it.nid);
+  S.a[S.i]={pick:opt,ok,sec:Math.round(sec),sug:g,grade:null};
+  if(S.mode==='pruef'){ov.querySelectorAll('.akx-opt').forEach((b,j)=>{b.classList.remove('sel');b.classList.toggle('picked',j===opt)});phase='x';setTimeout(next,280);return}
+  phase='a';clearInterval(tick);score();
+  ov.querySelectorAll('.akx-opt').forEach((b,j)=>{b.disabled=true;b.classList.remove('sel');if(j===it.ans)b.classList.add('right','open');else if(j===opt)b.classList.add('wrong','open');else b.classList.add('dim')});
+  const a=ov.querySelector('.akx-after');E('p','akx-verd',ok?'Richtig':'Falsch · richtig ist '+LET[it.ans],a).style.color=ok?'#30d158':'#ff453a';
+  if(!it.exp&&it.exp1){const x=E('div','akx-xp1',null,a);x.append(html(it.exp1))}
+  if(ok){const gr=E('div','akx-gr',null,a);[['○','Nochmal'],['△','Schwer'],['□','Gut'],['✕','Leicht']].forEach(([k,l],j)=>{const b=E('button','akx-g c'+(j+1)+(j+1===g?' sug':''),`<span class="k">${pad.on?esc(padShort((SET.pad['g'+(j+1)]||[])[0]||'')||k):esc(keyName((SET.keys['g'+(j+1)]||[''])[0]||''))}</span><span class="l">${l}</span><span class="i">${j+1===g?'Vorschlag':'&nbsp;'}</span>`,gr);b.onclick=()=>grade(j+1)});
+    E('p','akx-why',['',`Richtig, aber ${Math.round(sec)} s gebraucht (über ${SET.hard} s), deshalb Schwer.`,'Richtig in normalem Tempo, deshalb Gut.',`Richtig in ${Math.round(sec)} s und schon früher gewusst, deshalb Leicht.`][g-1]+` ${bindLabel('ok')} nimmt den Vorschlag.`,a);
+    legend([['g1','Nochmal'],['g2','Schwer'],['g3','Gut'],['g4','Leicht'],['ok','Vorschlag']])}
+  else{E('p','akx-why',`Zählt als falsch und geht als „Nochmal“ an Anki. Am Ende siehst du alle Fehler noch einmal. ${bindLabel('ok')} = weiter.`,a);legend([['ok','weiter'],['back','Übersicht']])}
+  requestAnimationFrame(()=>a.classList.add('show'));setTimeout(()=>a.scrollIntoView({block:'nearest',behavior:'smooth'}),220)}
+function grade(g){if(phase!=='a')return;const r=S.a[S.i];r.grade=r.ok?g:1;commit(S.items[S.i],r);phase='x';setTimeout(next,220)}
+function commit(it,r){send(it.cid,r.grade);if(r.ok)DB.hist[it.nid]=(DB.hist[it.nid]||0)+1;r.sent=1}
+function next(){if(S.i<S.items.length-1){S.i++;saveProg();ask()}else finish()}
+function undo(){if(S.i===0||phase!=='q')return;S.i--;const r=S.a[S.i];
+  if(r&&r.sent){const it=S.items[S.i];if(!unsend(it.cid))isl('warn','War schon an Anki geschickt, zählt dort trotzdem');if(r.ok&&DB.hist[it.nid])DB.hist[it.nid]--}
+  S.a[S.i]=undefined;saveProg();ask(true)}
+
+/* ---------- Ergebnis ---------- */
+function finish(){clearInterval(tick);S.done=true;const A=S.a.filter(Boolean),ok=A.filter(x=>x.ok).length,n=S.items.length,pct=Math.round(ok/Math.max(1,n)*100);
+  if(S.mode==='pruef')S.items.forEach((it,k)=>{const r=S.a[k];if(r&&!r.sent){r.grade=r.sug;commit(it,r)}});
+  if(S.round==='main'){DB.res[S.key]={at:Date.now(),n,ok,mode:S.mode,ms:elapsed()};delete DB.prog[S.key];saveDB()}
+  flush();view='done';
+  const c=E('div','akx-card');E('p','akx-p',`${S.mode==='pruef'?'Prüfungsmodus':'Lernmodus'} · ${clock(elapsed())}`,c);E('div','akx-big',`${ok} / ${n}`,c);
+  E('p','akx-p',`${pct} % richtig`+(S.round==='main'&&S.kind!=='tm'?(pct>=PASS?` · bestanden (Grenze ${PASS} %)`:` · bestanden wäre ab ${Math.ceil(n*PASS/100)} richtigen`):''),c).style.color=pct>=PASS?'#30d158':'#ff9f0a';
+  const sm=E('div','akx-sum',null,c);['Nochmal','Schwer','Gut','Leicht'].forEach((l,j)=>E('div',null,`<b>${A.filter(r=>r.grade===j+1).length}</b><small>${l}</small>`,sm));
+  E('p','akx-why',`Alles ist an Anki gegangen${Q.length?' oder wartet, bis Anki offen ist':''}. Die falschen kommen in Anki bald wieder dran.`,c);
+  const row=E('div','akx-row',null,c);const wrong=S.items.map((it,k)=>[it,S.a[k]]).filter(([,r])=>r&&!r.ok);
+  if(wrong.length){const b=E('button','akx-btn',`Fehler-Runde (${wrong.length})`,row);b.dataset.nav=1;b.onclick=()=>{const key=S.key,title=S.title,kind=S.kind;
+    S={key,title,kind,mode:'lern',items:wrong.map(([it])=>it),i:0,a:[],round:'fehler',start:Date.now(),acc:0};ask()}}
+  if(window.ckRefreshAll){const b=E('button','akx-btn s','In Notenprognose übernehmen',row);b.dataset.nav=1;b.onclick=()=>{closeOv();setTimeout(()=>window.ckRefreshAll(),500)}}
+  const bo=E('button','akx-btn s','Zur Übersicht',row);bo.dataset.nav=1;bo.onclick=()=>list(true);
+  if(wrong.length){E('div','akx-gh','Deine Fehler',c);const ul=E('ul','akx-list',null,c);
+    wrong.forEach(([it,r])=>{const li=E('li',null,null,ul);const t=E('div',null,null,li);t.append(html(it.q));t.querySelectorAll('.akx-img').forEach(i=>i.remove());
+      E('small',null,`Deine Antwort ${LET[r.pick]} · richtig ${LET[it.ans]}: ${esc(it.opts[it.ans].replace(/<[^>]*>/g,''))}`,li)})}
+  show([bar({label:'‹  Übersicht',fn:()=>list(true)}),E('h1','akx-h1',esc(S.round==='fehler'?'Fehler-Runde · '+S.title:S.title)),E('p','akx-sub','Ergebnis'),c]);focusNav(0);legend([['up','wählen'],['ok','auswählen'],['back','Übersicht']])}
+
+/* ---------- Einstellungen ---------- */
+let cap=null,setBack='list';
+function settings(){if(view!=='set')setBack=view;view='set';const prev=setBack;
+  const back=()=>{cap=null;prev==='q'&&S&&!S.done?ask(true):prev==='done'&&S?finish():prev==='start'?list(true):list(true)};
+  const body=E('div');const gh=t=>E('div','akx-gh',t,body);const grp=()=>E('div','akx-grp',null,body);
+  const row=(g,t,sm)=>{const r=E('div','akx-r',null,g);const l=E('div',null,esc(t),r);if(sm)E('small',null,esc(sm),l);return r};
+  gh('Controller');const g1=grp();const tb=E('div','akx-test',null,g1);tb.id='akx-padtest';padTest(tb);
+  const r0=row(g1,'Controller-Knopf neben A–E zeigen','Zeigt den Knopf, den du unten bei „Antwort A–E“ zugeordnet hast');const sw0=E('input','akx-sw',null,r0);sw0.type='checkbox';sw0.checked=SET.showPad;sw0.onchange=()=>{SET.showPad=sw0.checked;saveSet()};
+  E('p','akx-foot','Belegung wie in deinem Contanki-Profil. Tipp: In Contanki die Belegung „Focus Main Window“ leeren, sonst springt Anki beim Drücken nach vorne.',body);
+  gh('Tasten und Knöpfe');const g2=grp();
+  ACTS.forEach(([a,l])=>{const r=row(g2,l);const bd=E('div','bd',null,r);
+    (SET.keys[a]||[]).forEach((x,i)=>{const b=E('button','akx-key',esc(keyName(x)),bd);b.title='Rechtsklick: entfernen';b.oncontextmenu=e=>{e.preventDefault();SET.keys[a].splice(i,1);saveSet();settings()}});
+    (SET.pad[a]||[]).forEach((x,i)=>{const b=E('button','akx-key pad',esc(padShort(x)),bd);b.title=padName(x)+' · Rechtsklick: entfernen';b.oncontextmenu=e=>{e.preventDefault();SET.pad[a].splice(i,1);saveSet();settings()}});
+    const on=t=>cap&&cap.a===a&&cap.t===t;
+    const kb=E('button','akx-key add'+(on('k')?' cap':''),on('k')?'Taste drücken …':'+ Taste',bd);kb.onclick=()=>{cap={a,t:'k'};settings()};
+    const pb=E('button','akx-key add'+(on('p')?' cap':''),on('p')?'Knopf drücken …':'+ Knopf',bd);pb.onclick=()=>{cap={a,t:'p'};settings()}});
+  E('p','akx-foot','Auf „+ Taste“ oder „+ Knopf“ klicken, dann drücken. Rechtsklick auf eine Belegung entfernt sie. Eine Taste gehört immer nur zu einer Aktion.',body);
+  gh('Kreuzen');const g3=grp();const r1=row(g3,'Antwort-Taste loggt sofort ein','Sonst erst auswählen, dann mit Einloggen bestätigen');const sw=E('input','akx-sw',null,r1);sw.type='checkbox';sw.checked=SET.instant;sw.onchange=()=>{SET.instant=sw.checked;saveSet()};
+  [['hard','„Schwer“ vorschlagen ab','wenn richtig, aber langsam',20,180],['easy','„Leicht“ vorschlagen unter','wenn richtig, schnell und schon früher gewusst',5,40]].forEach(([k,l,sm,mn,mx])=>{const r=row(g3,l,sm);const w=E('div','bd',null,r);w.style.alignItems='center';
+    const o=E('span','akx-cnt','',w);const rg=E('input','akx-rg',null,w);rg.type='range';rg.min=mn;rg.max=mx;rg.value=SET[k];const u=()=>{o.textContent=rg.value+' s';rg.style.setProperty('--p',((rg.value-mn)/(mx-mn)*100)+'%')};u();rg.oninput=()=>{SET[k]=+rg.value;saveSet();u()}});
+  const rw=E('div','akx-row',null,body);const rs=E('button','akx-btn s','Alles auf Standard',rw);rs.onclick=()=>{SET=JSON.parse(JSON.stringify(DEF));saveSet();settings()};
+  E('p','akx-foot',Q.length?`${Q.length} Bewertungen warten noch auf Anki.`:'Keine Bewertungen offen.',body);
+  const v=show([bar({label:'‹  Zurück',fn:back}),E('h1','akx-h1','Einstellungen'),E('p','akx-sub','Altfragen und tell.me · gelten nur auf diesem Mac'),body]);legend([['back','zurück']])}
+function padTest(el){el=el||ov&&ov.querySelector('#akx-padtest');if(!el)return;
+  if(pad.err){el.innerHTML='Diese App darf den Controller nicht lesen ('+esc(pad.err)+'). Bitte Tastatur nehmen.';return}
+  if(!pad.on){el.innerHTML='<span class="big">Kein Controller</span>Einschalten und einmal einen Knopf drücken, während dieses Fenster vorne ist.';return}
+  const l=pad.last;const what=ph=>{const a=actFor(l,ph);return a?ACTS.find(x=>x[0]===a)[1]:'nichts'};
+  el.innerHTML=`<span class="big">${esc(pad.id.replace(/\(.*?\)/g,'').trim()||'Controller')}</span>`+(l?`Gedrückt: <b>${esc(padName(l))}</b><br>Beim Kreuzen: <b>${esc(what('q'))}</b> · nach dem Einloggen: <b>${esc(what('a'))}</b> · in Listen: <b>${esc(what('nav'))}</b>`:'Erkannt. Drück einen Knopf zum Testen.')}
+
+/* ---------- Eingabe ---------- */
+const PH={q:['A','B','C','D','E','F','up','down','ok','undo','back'],a:['g1','g2','g3','g4','ok','back'],nav:['up','down','ok','back']};
+function actFor(code,ph,isKey){const M=isKey?SET.keys:SET.pad;const L=PH[ph]||PH.nav;
+  if(ph==='a'){for(const a of ['g1','g2','g3','g4'])if((M[a]||[]).includes(code))return a}
+  for(const a of L)if((M[a]||[]).includes(code))return a;return null}
+const curPh=()=>view==='q'?(phase==='a'?'a':phase==='q'?'q':'x'):'nav';
+let kf=-1;
+function focusNav(i){const n=[...ov.querySelectorAll('[data-nav]')];if(!n.length)return;kf=Math.max(0,Math.min(n.length-1,i));n.forEach((x,j)=>x.classList.toggle('akx-kf',j===kf));n[kf].scrollIntoView({block:'nearest',behavior:'smooth'})}
+function act(a){if(!ov||!a)return;const ph=curPh();if(ph==='x')return;
+  if(ph==='nav'){if(a==='up')focusNav(kf<0?0:kf-1);else if(a==='down')focusNav(kf<0?0:kf+1);else if(a==='ok'){const n=[...ov.querySelectorAll('[data-nav]')];if(n[Math.max(0,kf)])n[Math.max(0,kf)].click()}
+    else if(a==='back'){if(view==='list')closeOv();else ov.querySelector('.akx-hd .akx-ib').click()}return}
+  if(a==='back'){ov.querySelector('.akx-hd .akx-ib').click();return}
+  if(ph==='q'){if(LET.includes(a)){const k=LET.indexOf(a);if(k<S.items[S.i].opts.length){pick(k);if(SET.instant)lock()}}else if(a==='up')moveOpt(-1);else if(a==='down')moveOpt(1);else if(a==='ok')lock();else if(a==='undo')undo();return}
+  if(ph==='a'){const r=S.a[S.i];if(!r.ok){if(a==='ok'||/^g/.test(a))grade(1);return}if(/^g/.test(a))grade(+a[1]);else if(a==='ok')grade(r.sug)}}
+function onKey(e){if(!ov)return;const tg=(document.activeElement||{}).tagName||'';
+  if(cap&&cap.t==='k'){e.preventDefault();e.stopPropagation();const a=cap.a,kk=e.key.length===1?e.key.toLowerCase():e.key;Object.keys(SET.keys).forEach(x=>{if(x!==a)SET.keys[x]=(SET.keys[x]||[]).filter(k=>k!==kk)});SET.keys[a]=(SET.keys[a]||[]).filter(k=>k!==kk).concat(kk);saveSet();cap=null;settings();return}
+  if(tg==='INPUT'&&/Arrow/.test(e.key))return;if(e.metaKey||e.ctrlKey||e.altKey)return;
+  const k=e.key.length===1?e.key.toLowerCase():e.key;const a=actFor(k,curPh(),true);
+  e.stopPropagation();if(a){e.preventDefault();act(a)}}
+let prevB=[],prevA=[];
+function padLoop(){if(!ov)return;let pads=[];try{pads=[...(navigator.getGamepads?navigator.getGamepads():[])].filter(Boolean);pad.err=''}catch(e){pad.err=e.message||'gesperrt'}
+  const was=pad.on;pad.on=pads.length>0;if(pad.on)pad.id=pads[0].id;if(was!==pad.on){drawStatus();padTest()}
+  if(pad.on){const p=pads[0];const hit=c=>{pad.last=c;padTest();if(cap&&cap.t==='p'){const a=cap.a;SET.pad[a]=(SET.pad[a]||[]).filter(x=>x!==c).concat(c);saveSet();cap=null;settings();return}act(actFor(c,curPh(),false))};
+    p.buttons.forEach((b,k)=>{const on=b.pressed||b.value>.5;if(on&&!prevB[k])hit('b'+k);prevB[k]=on});
+    p.axes.forEach((v,k)=>{const s=v<-.6?'-':v>.6?'+':'';if(s&&s!==prevA[k])hit('a'+k+s);prevA[k]=s})}
+  requestAnimationFrame(padLoop)}
+/* Controller verbunden: Hinweis in der Notch, wie bei AirPods */
+let lastPadNote=0;
+addEventListener('gamepadconnected',e=>{pad.on=true;drawStatus();padTest();if(Date.now()-lastPadNote<20000)return;lastPadNote=Date.now();
+  const n=String(e.gamepad&&e.gamepad.id||'').replace(/\(.*?\)/g,'').replace(/Wireless Controller/i,'').trim();
+  if(window.ckIsland)window.ckIsland('big',{kind:'ok',title:'🎮 Controller verbunden',lines:[(n||'Controller')+' · bereit zum Kreuzen'],ms:3200})});
+addEventListener('gamepaddisconnected',()=>{pad.on=false;drawStatus();padTest();if(window.ckIsland)window.ckIsland('mini',{kind:'warn',text:'🎮 Controller getrennt',ms:2200})});
+
+/* ---------- Einstiege ---------- */
+window.ckAltklausuren=t=>{tab=t||tab;openOv();list()};
+window.ckTellme=async R=>{tab='tm';openOv();view='load';const p=E('p','akx-empty','Lade tell.me-Fragen aus Anki …');show([bar({label:'‹  Übersicht',fn:()=>list(true)}),E('h1','akx-h1',esc(String(R.titel||R.id).replace(/^[^:]{0,40}:\s*/,''))),p]);
+  if(!await checkAnki()){p.textContent='Anki ist nicht offen. Bitte Anki öffnen und nochmal.';return}
+  try{const I=await tmIndex();if(!I[R.id]){p.textContent='Für diese Veranstaltung gibt es keine tell.me-Karten.';return}startSheet(tmDef(R))}catch(e){p.textContent='Ging nicht: '+e.message}};
+window.ckSheetActs=(R,acts)=>{if(!window.ckAnki&&!window.CK_ANKI_PROXY)return;const b=document.createElement('button');b.type='button';b.className='s';b.textContent='tell.me kreuzen';b.title='tell.me-Fragen dieser Veranstaltung kreuzen, Ergebnis geht direkt an Anki';
+  b.onclick=()=>{if(window.ckUI)window.ckUI.closeOv(true);window.ckTellme(R)};acts.prepend(b)};
+const cardCss=`#altklausuren .akx-c-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+#altklausuren .akx-c-row button{all:unset;cursor:pointer;font:600 14.5px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;border-radius:12px;padding:11px 16px;display:inline-flex;gap:7px;align-items:center;transition:transform .12s cubic-bezier(.32,.72,0,1),background .2s cubic-bezier(.32,.72,0,1)}
+#altklausuren .akx-c-row button:active{transform:scale(.96)}
+#altklausuren .akx-c-row .p{background:#0a84ff;color:#fff}#altklausuren .akx-c-row .p:hover{background:#2491ff}
+#altklausuren .akx-c-row .s{background:rgba(120,120,128,.24);color:#f5f5f7}#altklausuren .akx-c-row .s:hover{background:rgba(120,120,128,.36)}
+html.ck-light #altklausuren .akx-c-row .s{color:#1d1d1f}
+#altklausuren .akx-c-sub{margin:2px 0 0;color:#98989d;font-size:14px}`;
+function card(){const host=document.getElementById('stundenplan');if(!host)return;if(!document.getElementById('akx-card-css')){const st=document.createElement('style');st.id='akx-card-css';st.textContent=cardCss;document.head.append(st)}
+  let s=document.getElementById('altklausuren');if(!s){s=document.createElement('section');s.className='ck-glass ck-sec';s.id='altklausuren';host.after(s)}
+  const r=Object.entries(DB.res).filter(([k])=>!k.startsWith('tm:')).sort((a,b)=>b[1].at-a[1].at)[0];
+  s.innerHTML=`<h2>Altfragen kreuzen</h2><p class="akx-c-sub">43 Altklausuren und alle tell.me-Fragen, mit Controller. Ergebnis geht direkt in Anki.${r?` Zuletzt: ${esc(r[0].startsWith('rep:')?'Wiederholer':nice(r[0].split('::').pop()))}, ${Math.round(r[1].ok/r[1].n*100)} %.`:''}</p><div class="akx-c-row"><button class="p" type="button">Altklausuren</button><button class="s" type="button">tell.me</button></div>`;
+  const [b1,b2]=s.querySelectorAll('button');b1.onclick=()=>window.ckAltklausuren('mc');b2.onclick=()=>window.ckAltklausuren('tm')}
+let tries=0;const boot=()=>{if(window.ckAnki||window.CK_ANKI_PROXY)card();else if(++tries<40)setTimeout(boot,800)};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+setInterval(()=>{if(Q.length&&!flushing)flush()},60000);
+})();
+/* CK-ALTKLAUSUREN-ENDE */

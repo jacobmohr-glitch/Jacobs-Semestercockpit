@@ -1,10 +1,12 @@
 {
- "version": "202612180135",
- "win": "202612180135",
- "web": "202612180135",
- "name": "1.43",
+ "version": "202612180920",
+ "win": "202612180920",
+ "web": "202612180920",
+ "name": "1.46",
  "notes": [
-  "Daily-Auskultation (Herz + Lunge) mit Streak, Rängen und Preisen"
+  "Altklausuren kreuzen: 43 Klausuren aus MC 5.FS, Lern- und Prüfungsmodus, Wiederholer, Controller, Ergebnis direkt in Anki; tell.me je Veranstaltung kreuzen",
+  "Startseite: POL als kleine Kachel neben dem nächsten Unterrichtstag, Noten-Predictor einklappbar unter der Landkarte, Als Nächstes/Baustellen entfernt; Altfragen-Fenster neu gestaltet mit tell.me-Reiter, Controller-Hinweis in der Notch",
+  "Startseite: rechte Spalte kompakter ohne Lücke, Noten-Predictor-Leiste zeigt Note heute und bei deinem Tempo; Altfragen-Fenster überall abgerundet, schöner Slider bei Wiederholer"
  ],
- "news": true
+ "news": false
 }

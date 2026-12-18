@@ -465,13 +465,50 @@ html,body{margin:0;background:#000}
   <section class="ck-glass ck-sec ck-in" id="heute-gelernt" data-draw="kheute" hidden></section>
 
   <div class="ck-days2" id="stundenplan" data-draw="plan" data-source="s"></div>
+<style id="ck-lay2">
+.ck-two,#als-naechstes,#baustellen{display:none!important}
+.ck-col2{min-width:0;display:flex}
+#stundenplan{align-items:stretch}#stundenplan>.ck-day{align-self:stretch;margin:0!important}
+.ck-col2>.ck-col2in{flex:1;display:flex;flex-direction:column;gap:14px;min-width:0}
+.ck-col2in>.ck-day{flex:1 1 auto;margin:0!important}
+.ck-col2in>.pol-mini{flex:none;margin:0!important;padding-top:16px!important;padding-bottom:16px!important;gap:3px}
+.ck-col2 .ck-day h2{font-size:20px;align-items:baseline}
+.ck-col2 .ck-day h2 small{white-space:nowrap}
+.ck-col2 .ck-day .tt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pol-mini h2{font-size:18px}
+.pol-mini-t{-webkit-line-clamp:1!important;font-size:13.5px!important}
+.ck-foldbar .ck-pq{display:flex;gap:8px;flex:1;min-width:0;justify-content:flex-end;flex-wrap:wrap}
+.ck-pq span{display:inline-flex;align-items:baseline;gap:7px;padding:6px 12px;border-radius:980px;background:rgba(120,120,128,.16);color:#98989d;font-size:13px;white-space:nowrap}
+.ck-pq b{font-size:17px;font-weight:700;color:var(--gc,#f5f5f7);font-variant-numeric:tabular-nums}
+.ck-pq em{font-style:normal;font-variant-numeric:tabular-nums}
+html.ck-light .ck-pq span{background:rgba(120,120,128,.12)}
+@media (max-width:720px){.ck-foldbar{flex-wrap:wrap}.ck-foldbar .ck-pq{order:3;flex-basis:100%;justify-content:flex-start}}
+.pol-mini{cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:6px;transition:background .35s cubic-bezier(.32,.72,0,1),transform .2s cubic-bezier(.32,.72,0,1)}
+.pol-mini:hover{background:#242426}.pol-mini:active{transform:scale(.985)}
+.pol-mini h2{display:flex;align-items:center;justify-content:space-between;margin:0!important}
+.pol-mini .pol-chev{color:#8e8e93;font-weight:400;font-size:24px;line-height:1;transition:transform .4s cubic-bezier(.32,.72,0,1)}
+.pol-mini:hover .pol-chev{transform:translateX(3px)}
+.pol-mini-t{margin:0;color:#98989d;font-size:14px;line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pol-full>h2{display:none}
+html.ck-light .pol-mini:hover{background:#f2f2f7}
+.ck-fold{padding:0!important;overflow:hidden}
+.ck-foldbar{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;width:100%;padding:16px clamp(18px,2.2vw,26px)}
+.ck-foldbar h2{margin:0!important;white-space:nowrap}
+.ck-foldbar small{color:#98989d;font-size:14px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ck-foldbar .ck-chev{width:30px;height:30px;flex:none;border-radius:50%;background:rgba(120,120,128,.2);display:grid;place-items:center;color:#c7c7cc;font-style:normal;font-size:13px;transition:transform .5s cubic-bezier(.32,.72,0,1),background .25s}
+.ck-foldbar:hover .ck-chev{background:rgba(120,120,128,.32)}
+.ck-fold.open .ck-chev{transform:rotate(180deg)}
+.ck-foldbody{display:grid;grid-template-rows:0fr;transition:grid-template-rows .6s cubic-bezier(.32,.72,0,1)}
+.ck-fold.open .ck-foldbody{grid-template-rows:1fr}
+.ck-foldbody>div{overflow:hidden;min-height:0;padding:0 clamp(18px,2.2vw,26px);opacity:0;transition:opacity .4s cubic-bezier(.32,.72,0,1),padding .6s cubic-bezier(.32,.72,0,1)}
+.ck-fold.open .ck-foldbody>div{opacity:1;padding-bottom:clamp(18px,2.2vw,26px)}
+</style>
+<script>
+window.ckPlanCol=el=>{const secs=[...el.children].filter(c=>c.classList.contains('ck-day'));if(secs.length<2)return;
+  const col=document.createElement('div');col.className='ck-col2';const inn=document.createElement('div');inn.className='ck-col2in';col.append(inn);secs[1].before(col);inn.append(secs[1]);
+  const p=window.ckPolCard&&window.ckPolCard();if(p)inn.append(p)};
+</script>
 
-  <section class="ck-glass ck-sec ck-in ck-tilt" id="noten-predictor" data-embeddable>
-    <h2>Noten-Predictor</h2>
-    <p class="ck-sub">Was wäre, wenn die MC-Klausur heute wäre? Und wohin führt dein Lerntempo bis zum 19.02.?</p>
-    <div data-draw="pred" data-source="teile"></div>
-    <p class="ck-fine">Schätzung, keine echte Vorhersage. Modell: Jede Veranstaltung bekommt so viele Fragen, wie es ihrem Ø pro Klausur entspricht (je Modul auf 20 Fragen hochgerechnet), dazu 40 Grundlagenfragen nach deinem Querschnitt-Lernstand (41 Katalog-Erkrankungen, gewichtet nach ihrer Altfragen-Häufigkeit). Gezählt wird nur, was laut deinem Stundenplan schon dran war (heute eingeschlossen); ein Modul, das noch nicht begonnen hat, geht mit deinem Ist-Stand ein und wächst mit deinem Tempo mit. Trefferquote je Frage = 35 % (Raten + Vorwissen) + 60 % × Lernstand/100. Notenschlüssel [Annahme, nicht aus Charité-Unterlagen]: ab 90 % = 1, ab 80 % = 2, ab 70 % = 3, ab 60 % = 4 (Bestehensgrenze laut Prüfungsordnung, ohne Gleitklausel). Tempo „wie bisher“ = Zuwachs der letzten 14 Tage aus dem Verlauf; solange es weniger als 7 Tage Verlauf gibt, der Schnitt seit Semesterbeginn.</p>
-  </section>
 
   <section class="ck-glass ck-tl ck-in" id="zeitstrahl" data-embeddable>
     <h2>Semester-Zeitstrahl</h2>
@@ -487,6 +524,27 @@ html,body{margin:0;background:#000}
     <div class="ck-leg"><span style="--c:var(--off)">offen</span><span style="--c:var(--erk)">erklärt</span><span style="--c:var(--geu)">geübt</span><span style="--c:var(--sitzt)">sitzt</span></div>
     <div class="ck-map" data-draw="map" data-source="v"></div>
   </section>
+
+  <section class="ck-glass ck-sec ck-in ck-fold" id="noten-predictor" data-embeddable>
+    <button class="ck-foldbar" type="button" aria-expanded="false"><h2>Noten-Predictor</h2><small>Was wäre, wenn die MC-Klausur heute wäre?</small><i class="ck-chev">▾</i></button>
+    <div class="ck-foldbody"><div>
+    <p class="ck-sub">Was wäre, wenn die MC-Klausur heute wäre? Und wohin führt dein Lerntempo bis zum 19.02.?</p>
+    <div data-draw="pred" data-source="teile"></div>
+    <p class="ck-fine">Schätzung, keine echte Vorhersage. Modell: Jede Veranstaltung bekommt so viele Fragen, wie es ihrem Ø pro Klausur entspricht (je Modul auf 20 Fragen hochgerechnet), dazu 40 Grundlagenfragen nach deinem Querschnitt-Lernstand (41 Katalog-Erkrankungen, gewichtet nach ihrer Altfragen-Häufigkeit). Gezählt wird nur, was laut deinem Stundenplan schon dran war (heute eingeschlossen); ein Modul, das noch nicht begonnen hat, geht mit deinem Ist-Stand ein und wächst mit deinem Tempo mit. Trefferquote je Frage = 35 % (Raten + Vorwissen) + 60 % × Lernstand/100. Notenschlüssel [Annahme, nicht aus Charité-Unterlagen]: ab 90 % = 1, ab 80 % = 2, ab 70 % = 3, ab 60 % = 4 (Bestehensgrenze laut Prüfungsordnung, ohne Gleitklausel). Tempo „wie bisher“ = Zuwachs der letzten 14 Tage aus dem Verlauf; solange es weniger als 7 Tage Verlauf gibt, der Schnitt seit Semesterbeginn.</p>
+    </div></div>
+  </section>
+<script>
+(()=>{const s=document.getElementById('noten-predictor');if(!s)return;const b=s.querySelector('.ck-foldbar');
+  const set=(o,save)=>{s.classList.toggle('open',o);b.setAttribute('aria-expanded',String(o));if(save)try{localStorage.setItem('ck-pred-open',o?'1':'0')}catch(e){}};
+  let o=false;try{o=localStorage.getItem('ck-pred-open')==='1'}catch(e){}set(o);b.onclick=()=>set(!s.classList.contains('open'),true)})();
+</script>
+<script>
+(()=>{const s=document.getElementById('noten-predictor');if(!s)return;const b=s.querySelector('.ck-foldbar'),sm=b.querySelector('small');const q=document.createElement('span');q.className='ck-pq';sm.replaceWith(q);
+  const col=n=>n<=2?'#30d158':n<=3?'#64d2ff':n<=4?'#ff9f0a':'#ff453a';
+  const up=()=>{const nt=[...s.querySelectorAll('.ck-p2h .nt')].slice(0,2);if(!nt.length){q.innerHTML='<span>Was wäre, wenn die Klausur heute wäre?</span>';return}
+    const L=['Heute','Bei deinem Tempo'];q.innerHTML=nt.map((n,i)=>{const g=(n.querySelector('.big')||{}).textContent||'–',p=(n.querySelector('p b')||{}).textContent||'';return `<span>${L[i]} <b style="--gc:${col(+g)}">${g}</b>${p?`<em>${p} %</em>`:''}</span>`}).join('')};
+  const d=s.querySelector('[data-draw="pred"]');if(d)new MutationObserver(up).observe(d,{childList:true,subtree:true,characterData:true});up()})();
+</script>
 
   <div class="ck-two">
     <section class="ck-glass ck-sec ck-in ck-tilt" id="als-naechstes" data-embeddable>
@@ -634,7 +692,7 @@ dash.draw('plan',{mount(el){return setInterval(()=>dash.redraw&&dash.redraw('pla
     const ev=day?d.data.filter(r=>r.datum===day).sort((a,b)=>a.von.localeCompare(b.von)):[];
     const rel=ev.filter(r=>r.id).length;
     sm.textContent=day?`${fmtD(pd(day))} · ${rel} klausurrelevant`:'';h.append(sm);sec.append(h);
-    if(!ev.length){const p=document.createElement('p');p.className='ck-empty';p.textContent=day===today?'Heute keine Veranstaltungen. Gute Gelegenheit für die Punkte unter „Als Nächstes“.':'Keine weiteren Termine im Stundenplan.';sec.append(p);el.append(sec);return}
+    if(!ev.length){const p=document.createElement('p');p.className='ck-empty';p.textContent=day===today?'Heute keine Veranstaltungen. Gute Gelegenheit, Altfragen zu kreuzen.':'Keine weiteren Termine im Stundenplan.';sec.append(p);el.append(sec);return}
     const ul=document.createElement('ul');ul.className='ck-ev';
     ev.forEach((r,i)=>{const li=document.createElement('li');li.style.setProperty('--mc',MODC(r.id));
       const pol=!r.id&&!!window.ckPolIs&&window.ckPolIs(r);if(!r.id&&!pol)li.classList.add('nr');if(pol)li.style.setProperty('--mc','#ff9f0a');
@@ -647,7 +705,7 @@ dash.draw('plan',{mount(el){return setInterval(()=>dash.redraw&&dash.redraw('pla
       tx.append(tt,meta);li.append(tm,tx);ul.append(li);if(pol&&window.ckPolOpen){li.classList.add('go');li.tabIndex=0;li.setAttribute('role','button');li.title='POL öffnen: Fall, Lernziele, Tutor';const op=()=>window.ckPolOpen(r);li.onclick=op;li.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();op()}}}else if(r.id&&stat[r.id]){li.classList.add('go');li.tabIndex=0;li.setAttribute('role','button');li.title='Öffnen: Vorbereitung, Abfrage, Obsidian';const op=()=>window.ckOpenSheet&&window.ckOpenSheet('v',r.id);li.onclick=op;li.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();op()}}}
       if(first)li.animate([{opacity:0,transform:'translateY(10px)'},{opacity:li.classList.contains('nr')||li.classList.contains('past')?(li.classList.contains('past')?.38:.45):1,transform:'none'}],{duration:500,delay:250+ci*150+i*70,easing:'cubic-bezier(.2,.7,.2,1)',fill:'backwards'})});
     sec.append(ul);el.append(sec)});
-  bindTilt(el)}});
+  if(window.ckPlanCol)window.ckPlanCol(el);bindTilt(el)}});
 
 window.ckRSrun=()=>{const vh=innerHeight;const se=document.scrollingElement||document.documentElement;const end=(window.ckY?window.ckY():scrollY)+vh>=se.scrollHeight-4;window.ckRS=(window.ckRS||[]).filter(s=>s.isConnected);window.ckRS.forEach(s=>{const r=s.getBoundingClientRect();if(!r.height)return;let e=(vh-(r.top+r.height*.25))/(vh*.42);if(end&&r.top<vh)e=1;e=Math.max(0,Math.min(1,e));if(e>.25&&s._gq&&!s._gd){s._gd=1;s._gq.forEach(g=>g())}if(Math.abs((s._e??-1)-e)>.001){s._e=e;s._sc(e)}})};
 {let rq=0;const go=()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;window.ckRSrun()})};document.addEventListener('scroll',go,{passive:true,capture:true});addEventListener('resize',go)}
@@ -1427,7 +1485,7 @@ function openSettings(){const c=cks();const save=(q)=>{cksPut(c);if(!q&&window.c
   openOv(sh)}
 window.ckOpenSettings=openSettings;window.ckSettings=cks;window.ckPlan={get:planGet,K:PLAN_K,async importFile(f){const R=await readTable(f);const o=planFrom(R);localStorage.setItem(PLAN_K,JSON.stringify(o));try{localStorage.setItem('ck-plan-wahl','eigen')}catch(e){}return o}};
 
-const SECS=[['Heute & nächster Unterrichtstag','stundenplan'],['Noten-Predictor','noten-predictor'],['Semester-Zeitstrahl','zeitstrahl'],['Module & Querschnitt','module'],['Klausur-Landkarte','landkarte'],['Als Nächstes','als-naechstes'],['Offene Baustellen','baustellen']];
+const SECS=[['Heute & nächster Unterrichtstag','stundenplan'],['Noten-Predictor','noten-predictor'],['Semester-Zeitstrahl','zeitstrahl'],['Module & Querschnitt','module'],['Klausur-Landkarte','landkarte']];
 function index(){const out=[];
   dv('v').forEach(r=>out.push({k:'v',key:r.id,t:r.titel.replace(/^[^:]*:\s*/,''),sub:`${r.id} · ${r.relevanz} Rang ${r.rang} · ${r.status}`,rt:'Lernstand '+LSf(r),c:mcol(r.modul),rang:+r.rang||999,hay:squash(r.id)+' '+norm(r.titel+' '+r.notiz+' '+r.modul+' '+r.woche+' '+r.relevanz),idq:squash(r.id)}));
   dv('q').forEach(r=>out.push({k:'q',key:r.notiz||('Q '+r.erkrankung),t:r.erkrankung,sub:`Querschnitt · ${r.modul||''} · ${r.summe||0}× als Grundlagen-Altfrage`,rt:r.status||'',c:'#63e6be',rang:(+r.rang||99)+200,hay:norm(r.erkrankung+' querschnitt '+(r.faecher||'')+' '+(r.modul||'')),idq:''}));
@@ -1487,7 +1545,7 @@ function openSheet(kind,key,opt){let R=null;opt=opt||{};
     else{bar(bs,'MSC-Karten gelernt',nb(R.anki_gelernt),R.anki_gelernt===''?'–':Math.round(nb(R.anki_gelernt))+' %','#0a84ff');bar(bs,'tell.me sicher',nb(R.tellme_sicher),R.tellme_sicher===''?'–':Math.round(nb(R.tellme_sicher))+' %','#30d158');bar(bs,'Erklärt',R.erklaert==='1'?100:0,R.erklaert==='1'?'✓':'–','#ffd60a');
       const kv=$('div','kv',bd);[['Rang im Querschnitt',R.rang||'–'],['Summe n×',R.summe||'0'],['Familien',R.familien||'0']].forEach(([a,b])=>{const s=$('span',null,kv,a+': ');$('b',null,s,String(b))})}
     const acts=$('div','acts',bd);
-    const b1=$('button','p',acts,'▶︎ Vorbereitung starten');b1.type='button';b1.onclick=()=>prep(kind,R,bd,home);{const J=JOBS.get(jkey(kind,R));const stamp=d=>{const st=$('span','pst',null,' · gespeichert '+(d?whenDE(d):''));st.style.cssText='display:block;font-size:11px;opacity:.7;font-weight:400';b1.append(st)};
+    const b1=$('button','p',acts,'▶︎ Vorbereitung starten');if(kind==='v'&&window.ckSheetActs)try{window.ckSheetActs(R,acts)}catch(e){}b1.type='button';b1.onclick=()=>prep(kind,R,bd,home);{const J=JOBS.get(jkey(kind,R));const stamp=d=>{const st=$('span','pst',null,' · gespeichert '+(d?whenDE(d):''));st.style.cssText='display:block;font-size:11px;opacity:.7;font-weight:400';b1.append(st)};
       const live=J=>{if(!b1.isConnected){J.subs.delete(live);return}if(J.state==='run'){const rd=window.ckReadable&&window.ckReadable(J);b1.textContent=rd?'Schon lesbar · ansehen':'⏳ Vorbereitung läuft … ansehen';b1.classList.toggle('ck-rdb',!!rd);}else if(J.state==='done'){b1.classList.remove('ck-rdb');b1.textContent='📄 Vorbereitung ansehen';stamp(J.at);J.subs.delete(live)}else{b1.textContent='▶︎ Vorbereitung starten';J.subs.delete(live)}};
       if(J&&J.state==='run'){live(J);J.subs.add(live)}else if(J&&J.state==='done'){b1.textContent='📄 Vorbereitung ansehen';stamp(J.at)}else savedPrep(kind,R).then(sv=>{if(sv&&b1.isConnected){b1.textContent='📄 Vorbereitung ansehen';const st=$('span','pst',null,' · gespeichert '+(sv.at?whenDE(sv.at):''));st.style.cssText='display:block;font-size:11px;opacity:.7;font-weight:400';b1.append(st)}})}
     const bk2=$('button','s',acts,'⚡ 2-Minuten-Briefing');bk2.type='button';bk2.onclick=()=>kurz(kind,R,bd,home);savedKurz(kind,R).then(sv=>{if(sv&&bk2.isConnected)bk2.textContent='⚡ 2-Minuten-Briefing ansehen'});
@@ -2340,7 +2398,7 @@ function remInfo(){const t=iso(new Date());const n=sched().find(x=>x.d>=t);if(!n
 function remText(n,dd){const c=byBespr(n.d);const off=c?c.lz.filter(l=>l.st==='offen').length:0;const w=dd===0?'heute '+n.von+' Uhr':dd===1?'morgen':'übermorgen';
   return `POL ${w}`+(c?` · Fall „${lab(c)}“: `+(c.lz.length?(off?`${off} von ${c.lz.length} Lernzielen offen`:'alle Lernziele ausgearbeitet'):'noch keine Lernziele eingetragen'):'')}
 function renderCard(){const host=document.getElementById('stundenplan');if(!host)return;
-  if(!card){card=document.createElement('section');card.className='ck-glass ck-sec pol-card';card.id='pol';host.after(card)}
+  if(!card){card=document.createElement('div');card.className='pol-card pol-full'}
   const S=sched();card.hidden=!S.length&&!all().length;card.replaceChildren();
   const h=$('h2',null,card,'POL');$('small',null,h,'Problemorientiertes Lernen · Fälle, Lernziele, Klausur-Brücke');
   const R=remInfo();if(R&&R.dd<=2)$('div','pol-rem',card,'⏰ '+remText(R.n,R.dd));
@@ -2354,7 +2412,15 @@ function renderCard(){const host=document.getElementById('stundenplan');if(!host
       $('span','dt',li,dDE(c.d1));const m=$('div',null,li);$('b',null,m,lab(c));$('small',null,m,[c.leit&&c.titel?c.leit:'',c.diag?'Diagnose: '+c.diag:'','Besprechung '+dDE(d2Of(c))].filter(Boolean).join(' · '));
       const pg=$('span','pg'+(c.lz.length&&lzDone(c)===c.lz.length?' ok':''),li,c.lz.length?`${lzDone(c)}/${c.lz.length} LZ`:'–');
       const op=()=>openCase(c.id);li.onclick=op;li.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();op()}}})}
-  const nb=$('button','pol-new',card,'+ Fall eintragen');nb.type='button';nb.onclick=()=>{const t=iso(new Date());const d=[...S].reverse().find(x=>x.d<=t&&parts(x.d).neu);const day=d?d.d:t;const ex=byNew(day);openCase(ex?ex.id:newCase(day).id)}}
+  const nb=$('button','pol-new',card,'+ Fall eintragen');nb.type='button';nb.onclick=()=>{const t=iso(new Date());const d=[...S].reverse().find(x=>x.d<=t&&parts(x.d).neu);const day=d?d.d:t;const ex=byNew(day);openCase(ex?ex.id:newCase(day).id)};polMini()}
+
+let mini=null;
+function polMini(){if(!mini){mini=document.createElement('section');mini.className='ck-glass ck-sec pol-mini';mini.id='pol';mini.tabIndex=0;mini.setAttribute('role','button');mini.title='POL öffnen: Fälle, Lernziele, Tutor';mini.onclick=polFull;mini.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();polFull()}}}
+  mini.hidden=!!(card&&card.hidden);mini.replaceChildren();const h=$('h2',null,mini,'POL');$('span','pol-chev',h,'›');
+  const R=remInfo();const L=all();$('p','pol-mini-t',mini,R&&R.dd<=7?remText(R.n,R.dd):L.length?`${L.length} ${L.length===1?'Fall':'Fälle'} · Lernziele, Tutor, Klausur-Brücke`:'Problemorientiertes Lernen · Fälle und Lernziele');
+  if(!mini.isConnected){const c=document.querySelector('#stundenplan .ck-col2in');if(c)c.append(mini);else{const st=document.getElementById('stundenplan');if(st)st.after(mini)}}}
+window.ckPolCard=()=>{if(!mini&&card)polMini();return mini};
+function polFull(){const {sh,bd}=sheet('POL','Problemorientiertes Lernen',['Fälle, Lernziele, Tutor, Klausur-Brücke']);bd.append(card);UI().openOv(sh)}
 if(window.dash&&dash.onData)dash.onData(()=>{renderCard();setTimeout(remind,4000)});
 
 /* ---------- Stundenplan-Hilfen ---------- */
@@ -2498,7 +2564,6 @@ renderCard();
 })();
 </script>
 <script src="app.js"></script>
-<script>window.CK_NEWS={"num": "1.43", "items": [["🩺", "Ich glob es is kreps.", "Neu: die Daily-Auskultation. Jeden Tag ein Herz- und ein Lungenfall: Stethoskop anlegen, abhören (auch Karotis und Axilla), Befund, Diagnose. Tippe auf das Stethoskop oben rechts.", "special"], ["🔥", "Streak mit Rängen und Preisen", "Jeden Tag gelöst bringt dich von Famulant:in bis Chefärzt:in, mit Preisen nach 3, 7, 14 und 30 Tagen."]]}</script>
 <script data-ck-help>/* ===== Tour, Hilfe, Was ist neu (ck-help) ===== */
 (()=>{if(window.__ckHelp)return;window.__ckHelp=1;
 const P=window.CK_PLATFORM||'web',MAC=P==='mac',WIN=P==='win',APP=MAC||WIN,K=WIN?'Strg+':MAC?'⌘':'⌘/Strg+';
@@ -2539,7 +2604,6 @@ const ST=[
  ['.ck-mods','Module','Ein Ring pro Modul M17 bis M20 zeigt, wie viel davon schon sitzt.'],
  ['.ck-qs','Querschnitt','Die 40 Grundlagenfragen der Klausur. Links steht „Am meisten bringt jetzt“: die fünf Erkrankungen mit dem größten Hebel.'],
  ['.ck-map','Klausur-Landkarte','Jede Veranstaltung als Kachel, gefärbt nach Status. Ein Klick öffnet ihre Karte mit „Vorbereitung starten“, „Frag mich ab“ und dem Link zu Obsidian.'],
- ['.ck-two','Als Nächstes','Was du als Nächstes lernen solltest und welche Fehler noch offen sind.'],
  ['.ck-libbtn','Bibliothek','Pharma und Erkrankungen, sortiert nach Wichtigkeit, Klasse oder Lernstand. Bei „Klasse“ lassen sich die Gruppen aufklappen.'],
  ['.ck-srch','Suche','Findet Veranstaltungen, Erkrankungen, Medikamente und Symptome. Tastenkürzel: '+K+'K.'],
  [APP?'#ck-bar':'#--none','Aktualisieren','„↻ Vault“ liest deine Notizen neu ('+K+'R). „⟳ Alles inkl. Anki“ holt zusätzlich deinen Anki-Stand ('+K+(WIN?'Umschalt+R':'⇧R')+'). Anki muss dafür geöffnet sein.'],
