@@ -1,11 +1,10 @@
 {
- "version": "202612172329",
- "win": "202612172329",
- "web": "202612172329",
- "name": "1.42",
+ "version": "202612180135",
+ "win": "202612180135",
+ "web": "202612180135",
+ "name": "1.43",
  "notes": [
-  "Scrollleiste: nur noch ein dezenter Griff beim Scrollen, keine helle Schiene mehr",
-  "Stundenplan: Einrichtung fragt zuerst nach deinem eigenen Stundenplan, einmalige Prüfung nach dem Update, eigener Plan wird zusätzlich im Vault gesichert"
+  "Weihnachten + Silvester, Daily-Auskultation (Herz + Lunge), Chefarztvisite, Defi, Streak mit Rängen und Preisen, Einrichtungs-Check mit QR-Code fürs Handy und Widget-Tipp, schönere Übergänge"
  ],
  "news": true
 }

@@ -1780,7 +1780,7 @@ if(hero){document.querySelectorAll('.ck-pulse').forEach(e=>e.remove());
    else{s='stemi';bpm=92}}
   if(['ruhe','sinus','tachy','stemi'].includes(s))bpm+=boost;
   const need=s==='ruhe'||s==='sinus'||s==='tachy'?0:Math.max(10,Math.ceil((Math.max(soll*.8,1)-(karten||0))/10)*10);
-  cur={s,bpm,karten,soll,need,dL,boost,EXd};
+  cur={s,bpm,karten,soll,need,dL,boost,EXd};window.ckEkgCur=cur;
   bpmEl.textContent=s==='vhf'?'~110':String(bpm);dx.textContent=ST[s].n;dx.style.setProperty('--c',ST[s].c);
   let r=rec();let neu=false;const vb=s==='vhf'?0:bpm;if(['sinus','tachy','ruhe'].includes(s)&&(!r||vb>r.bpm)){neu=!!r;r={bpm:vb,datum:iso(now)};try{localStorage.setItem(KEY,JSON.stringify(r))}catch(e){}}
   rk.className='rk'+(neu?' new':'');rk.textContent=r?(neu?'🏆 Neuer Rekord ':'Rekord ')+r.bpm+' bpm':'';
@@ -1811,6 +1811,7 @@ if(hero){document.querySelectorAll('.ck-pulse').forEach(e=>e.remove());
      else if(e.st){const qt=e.qt||.32;y+=.34*(1/(1+Math.exp(-(d-.045)/.008)))*(d<qt?1:Math.exp(-(((d-qt)/.07)**2)))+.18*g(d,qt,.06)}
      else{const qt=e.qt||.32;y+=.28*g(d,qt,.05)}}}
   if(cur.s==='vhf')y+=.045*Math.sin(t*2*Math.PI*6.3)+.03*Math.sin(t*2*Math.PI*8.9+1.3)+.02*Math.sin(t*2*Math.PI*4.7+.4);
+  if(window.ckAsys)y=.008*Math.sin(t*2*Math.PI*.6);
   return y};
  const ctx=cv.getContext('2d');let w=0,hh=0,x=0,prevY=null,last=performance.now();
  const fit=()=>{const dpr=window.devicePixelRatio||1;w=cv.clientWidth;hh=cv.clientHeight;cv.width=w*dpr;cv.height=hh*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,hh);x=0;prevY=null;if(RMo)drawStatic()};
@@ -1942,7 +1943,7 @@ window.ckIndexExtra=nrm=>{const b=B();const out=[];
 function mini(v,col){const w=$('div','ck-mini');const C=2*Math.PI*16;w.innerHTML=`<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="rgba(120,120,128,.3)" stroke-width="4"/><circle cx="20" cy="20" r="16" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" style="transition:stroke-dashoffset .9s cubic-bezier(.2,.8,.3,1)"/></svg>`;$('span',null,w,String(v));const a=w.querySelectorAll('circle')[1];requestAnimationFrame(()=>requestAnimationFrame(()=>a.setAttribute('stroke-dashoffset',C*(1-v/100))));return w}
 const lsCol=v=>v>=70?'#30d158':v>=35?'#ffd60a':v>0?'#ff9f0a':'#636366';
 function stagger(els){if(RMo)return;els.slice(0,40).forEach((e,i)=>e.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:380,delay:i*16,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'}))}
-function swap(bd,dir,fill){const go=()=>{bd.replaceChildren();fill();bd.scrollTop=0;if(!RMo)bd.animate([{opacity:0,transform:`translateX(${dir*28}px)`},{opacity:1,transform:'none'}],{duration:300,easing:'cubic-bezier(.2,.8,.3,1)'})};if(RMo||!bd.firstChild){go();return}bd.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translateX(${-dir*20}px)`}],{duration:140,easing:'ease-in'}).onfinish=go}
+function swap(bd,dir,fill){const go=()=>{bd.replaceChildren();fill();bd.scrollTop=0;if(!RMo)bd.animate([{opacity:0,transform:`translateX(${dir*72}px)`},{opacity:1,transform:'none'}],{duration:480,easing:'cubic-bezier(.32,.72,0,1)'})};if(RMo||!bd.firstChild){go();return}bd.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translateX(${-dir*44}px)`}],{duration:170,easing:'cubic-bezier(.4,0,1,1)'}).onfinish=go}
 function seg(p,opts,cur,on){const s=$('div','ck-seg',p);const i=$('i',null,s);const bs=opts.map(([v,t])=>{const b=$('button',null,s,t);b.type='button';b.onclick=()=>{cur=v;place();on(v)};return [v,b]});const place=()=>{const b=bs.find(x=>x[0]===cur)[1];i.style.left=b.offsetLeft+'px';i.style.width=b.offsetWidth+'px'};requestAnimationFrame(place);return s}
 function evRows(p,rows,bk,bl){rows.forEach(([id,rel,fa,n])=>{const R=V(id);const e=$('div','ev',p);e.style.setProperty('--c',relC(rel));$('i',null,e);const m=$('div',null,e);$('b',null,m,R?R.titel.replace(/^[^:]*:\s*/,''):id);
   const tm=R&&R.termin?new Date(R.termin.replace(' ','T')):null;$('small',null,m,[id,tm&&!isNaN(tm)?tm.toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'}):'',R?R.status:''].filter(Boolean).join(' · '));
@@ -2497,7 +2498,7 @@ renderCard();
 })();
 </script>
 <script src="app.js"></script>
-<script>window.CK_NEWS={"num": "1.42", "items": [["📅", "Bitte prüf deinen Stundenplan", "Nach dem letzten Update konnte statt deines eigenen Stundenplans wieder der von Gruppe 11 aktiv sein. Das Cockpit fragt dich jetzt einmal, ob dein Stundenplan stimmt, und sichert deinen eigenen Plan zusätzlich im Vault, damit er künftige Updates übersteht. Neu eingerichtete Cockpits fragen direkt am Anfang danach."]]}</script>
+<script>window.CK_NEWS={"num": "1.43", "items": [["🩺", "Ich glob es is kreps.", "Neu: die Daily-Auskultation. Jeden Tag ein Herz- und ein Lungenfall: Stethoskop anlegen, abhören (auch Karotis und Axilla), Befund, Diagnose. Tippe auf das Stethoskop oben rechts.", "special"], ["🔥", "Streak mit Rängen und Preisen", "Jeden Tag gelöst bringt dich von Famulant:in bis Chefärzt:in, mit Preisen nach 3, 7, 14 und 30 Tagen."]]}</script>
 <script data-ck-help>/* ===== Tour, Hilfe, Was ist neu (ck-help) ===== */
 (()=>{if(window.__ckHelp)return;window.__ckHelp=1;
 const P=window.CK_PLATFORM||'web',MAC=P==='mac',WIN=P==='win',APP=MAC||WIN,K=WIN?'Strg+':MAC?'⌘':'⌘/Strg+';
@@ -2615,6 +2616,7 @@ function help(){if(document.querySelector('.ck-hov'))return;const ov=E('div','ck
  const r=E('div','row',s);const t=E('button','p',r,'Tour starten');t.onclick=()=>{close();setTimeout(tour,300)};
  if(APP&&typeof window.wizard==='function'){const w=E('button',null,r,'Einrichtung öffnen');w.onclick=()=>{close();window.wizard()}}
  if(window.CK_NEWS){const n=E('button',null,r,'Was ist neu');n.onclick=()=>{close();setTimeout(news,250)}}
+ if(window.ckSetupBau){try{localStorage.setItem('ck-setup-143','1')}catch(e){}window.ckSetupBau(E('div','ck-su',s),close)}
  E('h3',null,s,'Einrichtung in Kürze');const ol=E('ol',null,s);SETUP.forEach(h=>{E('li',null,ol).innerHTML=h});
  E('h3',null,s,'App oder Browser?');{const v=E('div','ckav',s);v.innerHTML=APP?'Du nutzt die <b>volle '+(WIN?'Windows':'Mac')+'-App</b>. Daneben gibt es eine <b>Browser-Version</b> (z. B. fürs iPad unterwegs). Sie ist <b>abgespeckt</b>: Sie zeigt deinen Lernstand, kann aber vieles nicht, was nur die App kann.':'Du nutzt die <b>Browser-Version</b>. Sie ist eine <b>abgespeckte Fassung</b>, praktisch für unterwegs (z. B. iPad). <b>Alle Funktionen</b> hast du nur in der <b>Mac-App</b> (oder Windows-App) aus dem Starterpaket: dort installieren und am Computer die App benutzen.';const t=E('div','ckat',s);[['Lernstand, Note, Zeitstrahl, Landkarte, Bibliothek, Suche','✓','✓'],['Vault und Anki selbst einlesen (↻ Vault, ⟳ Alles)','✓','–'],['Vorbereitung und 2-Min-Briefing direkt im Cockpit','✓','–'],['⚙️ Einstellungen (Detailtiefe, Prompt, Modell)','✓','–'],['Dynamic Island und Countdown-Kapsel','✓','–'],['„Heute gelernt“ live aus Anki','✓','–'],['Updates','automatisch','über Knopf']].reduce((g,[a,b,c],i)=>{if(!i){['','App','Browser'].forEach(h=>E('b',null,g,h))}E('span',null,g,a);E('span','c',g,b);E('span','c',g,c);return g},t)}
  E('h3',null,s,'Häufige Probleme');FAQ.forEach(([q,a])=>{const d=E('details',null,s);E('summary',null,d,q);E('p',null,d,a)});
@@ -2674,7 +2676,7 @@ function mapTok(m,keepWhite){const lo=m.toLowerCase();if(OUT.has(lo))return m;co
 const satBg=t=>{const m=String(t).match(/background[^;]*?(#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\))/);if(!m)return false;const [r,g,b,a]=parse(m[1]);const [,s,l]=hsl(r,g,b);return s>.3&&a>.6&&l>.25&&l<.8};
 const mapStr=(v,kw)=>String(v).replace(RE,m=>mapTok(m,kw));
 const unStr=v=>String(v).replace(RE,m=>REV.get(m.toLowerCase())||m);
-const SKIP=/ck-boom|egg2|ck-isl|ck-light|ck-thm/;
+const SKIP=/ck-boom|egg2|ck-isl|ck-light|ck-thm|ck-fw|ck-fest-b|ck-snow|ck-ausk \.(th|kr|ln|rp|hz|lu|pt|st|wl)\b/;
 function buildCSS(){const out=[];const walk=(rules,acc)=>{for(const r of rules){
    if(r.type===1){const sel=r.selectorText;if(!sel||SKIP.test(sel))continue;const st=r.style;let body='';const kw=satBg(st.cssText);
      for(let i=0;i<st.length;i++){const pn=st[i],v=st.getPropertyValue(pn);if(!v||!RE.test(v)){RE.lastIndex=0;continue}RE.lastIndex=0;const nv=mapStr(v,kw&&(pn==='color'||pn==='-webkit-text-fill-color'));if(nv!==v)body+=`${pn}:${nv}${st.getPropertyPriority(pn)?' !important':''};`}
@@ -3402,6 +3404,634 @@ function open(onDone){if(document.querySelector('.ck-pc'))return;const P=window.
  fi.onchange=async()=>{const f=fi.files&&fi.files[0];if(!f)return;ms.textContent='Lese '+f.name+' …';try{const o=await window.ckPlan.importFile(f);await sync();ms.textContent=`✓ ${o.n} Termine, ${o.ids} Veranstaltungen erkannt. Lade neu …`;LSS(CHK,'1');setTimeout(()=>location.reload(),900)}catch(e){ms.textContent='Ging nicht: '+(e&&e.message||e)}};
  document.body.append(ov);requestAnimationFrame(()=>requestAnimationFrame(()=>ov.classList.add('in')))}
 window.ckPlanCheck=open;window.ckPlanSync=sync;
+})();
+
+/* ===== 1.43: gemeinsame Helfer für Spiele und Feste (ck-fun): Suchwörter, Meldung ===== */
+(()=>{if(window.ckFun)return;const LSG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},LSS=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const W={};let fT=0;
+document.addEventListener('input',e=>{const t=e.target;if(!t||t.tagName!=='INPUT'||!t.closest('.ck-spot'))return;const v=t.value.trim().toLowerCase();clearTimeout(fT);const fn=W[v];if(!fn)return;
+ fT=setTimeout(()=>{if(t.value.trim().toLowerCase()!==v)return;t.value='';const ov0=t.closest('.ck-ov');if(ov0){ov0.style.transition='opacity .2s';ov0.style.opacity='0';setTimeout(()=>{document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));if(ov0.isConnected)ov0.remove()},200)}setTimeout(fn,240)},650)},true);
+let nT=0;const note=(text,kind)=>{if(window.ckIsland){window.ckIsland('mini',{kind:kind||'ok',text,ms:3800});return}
+ let n=document.querySelector('.ck-fun-note');if(!n){n=document.createElement('div');n.className='ck-fun-note';n.style.cssText='position:fixed;top:12px;left:50%;z-index:2147483600;transform:translate(-50%,-8px) scale(.96);opacity:0;background:#000;color:#f5f5f7;border:.5px solid rgba(255,255,255,.14);box-shadow:0 8px 24px rgba(0,0,0,.45);border-radius:20px;padding:9px 16px;font:500 13px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;letter-spacing:-.01em;pointer-events:none;transition:opacity .3s cubic-bezier(.32,.72,0,1),transform .45s cubic-bezier(.32,.72,0,1);max-width:86vw;text-align:center';document.body.append(n)}
+ n.textContent=text;requestAnimationFrame(()=>{n.style.opacity='1';n.style.transform='translate(-50%,0) scale(1)'});clearTimeout(nT);nT=setTimeout(()=>{n.style.opacity='0';n.style.transform='translate(-50%,-8px) scale(.96)'},3600)};
+const busy=()=>!!document.querySelector('.ck-ov,.ck-vis,.ck-ausk,.ck-fw,.ck-bj,.ck-finn,.ck-planchk.in');
+const platz=(el,i)=>{const lib=document.querySelector('.ck-libbtn'),par=el.offsetParent||el.parentElement;if(!par)return;const pr=par.getBoundingClientRect();let ref=lib&&lib.getBoundingClientRect().width?lib.getBoundingClientRect().left:null;
+ if(ref==null){const t=document.querySelector('.ck-thm');ref=t?t.getBoundingClientRect().left:pr.right-200}el.style.right=Math.round(pr.right-ref+10+i*46)+'px'};
+const PL=new Set();addEventListener('resize',()=>PL.forEach(([e,i])=>e.isConnected&&platz(e,i)));
+window.ckFun={wort:(w,fn)=>{W[w]=fn},note,platz:(el,i)=>{PL.add([el,i]);platz(el,i);setTimeout(()=>platz(el,i),400)},LSG,LSS,iso,heute:()=>iso(new Date()),busy,
+ tage:(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5),
+ J:(k,d)=>{try{const v=JSON.parse(LSG(k));return v==null?d:v}catch(e){return d}},JS:(k,v)=>LSS(k,JSON.stringify(v)),
+ EZ:'cubic-bezier(.32,.72,0,1)',RM:matchMedia('(prefers-reduced-motion: reduce)').matches};
+})();
+
+/* ===== 1.43: Feste (ck-fest): Weihnachtsbaum 19.–27.12., Silvesterrakete 1.–6.1.; Test: „Weihnachten“ / „Silvester“ in die Suche ===== */
+(()=>{if(window.__ckFest||!window.ckFun)return;window.__ckFest=1;const F=window.ckFun,EZ=F.EZ,RM=F.RM;
+const TK='ck-fest-test';
+const test=()=>{const t=F.J(TK,null);if(!t)return null;if(t.bis<Date.now()){F.LSS(TK,null);return null}return t.m};
+const mode=()=>{const t=test();if(t)return t;const d=new Date(),m=d.getMonth(),t2=d.getDate();if(m===11&&t2>=19&&t2<=27)return 'xmas';if(m===0&&t2<=6)return 'ny';return null};
+const jahr=()=>{const d=new Date();return d.getMonth()===11?d.getFullYear()+1:d.getFullYear()};
+const TREE='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m10 .7.6 1.25 1.38.2-1 .97.24 1.37L10 3.85l-1.22.64.24-1.37-1-.97 1.38-.2z" fill="#ffd60a"/><path d="M10 4.2 4.8 9.6h2.5L3.7 13.7h3.1L3 17.3h14l-3.8-3.6h3.1l-3.6-4.1h2.5z" fill="#30d158"/><rect x="8.9" y="17.3" width="2.2" height="2.1" rx=".5" fill="#a2845e"/><circle cx="8.3" cy="11.6" r=".85" fill="#ff453a"/><circle cx="12" cy="14.6" r=".85" fill="#ffd60a"/><circle cx="11.6" cy="9" r=".7" fill="#64d2ff"/><circle cx="6.9" cy="15.4" r=".75" fill="#64d2ff"/></svg>';
+const ROCKET='<svg viewBox="0 0 20 20" aria-hidden="true"><path class="fl" d="M8.4 14.2h3.2L10 18.6z" fill="#ff9f0a"/><path d="M6.6 10.6 3.9 14v2.3l2.7-1.7zM13.4 10.6l2.7 3.4v2.3l-2.7-1.7z" fill="#ff453a"/><path d="M10 1.3c2.5 2 3.5 5 3.5 8.4v4.6h-7V9.7c0-3.4 1-6.4 3.5-8.4z" fill="#f2f2f7"/><circle cx="10" cy="7.8" r="1.55" fill="#0a84ff"/><path d="M8.2 2.9q1.8-1.2 3.6 0" fill="none" stroke="#ff453a" stroke-width="1.1"/></svg>';
+const TXT={xmas:['Frohe Weihnachten','die Studentin hat gesagt, dass ich hier hinschreiben soll, dass ich dir frohe Weihnachten wünsche. Ich bin aber eine KI, mir ist Weihnachten ziemlich Wumpe.'],
+ ny:[()=>'Frohes Neues '+jahr(),'Klick zündet die Rakete.']};
+const css=`.ck-fest-b{all:unset;box-sizing:border-box;width:32px;height:28px;border-radius:14px;display:grid;place-items:center;cursor:pointer;transition:background .2s,transform .12s cubic-bezier(.3,.7,.4,1.4)}
+.ck-fest-b:hover,.ck-fest-b.hv{background:rgba(120,120,128,.36)}.ck-fest-b:active{transform:scale(.88)}.ck-fest-b svg{width:19px;height:19px;display:block}
+.ck-fest-b.in svg{animation:ckFestIn .7s ${EZ} both}@keyframes ckFestIn{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+.ck-fest-h{position:absolute;top:clamp(14px,2.4vw,26px);right:calc(clamp(14px,2.4vw,26px) + 192px);z-index:6;width:38px;height:38px;border-radius:50%;background:rgba(120,120,128,.24)}
+.ck-fest-h:hover{background:rgba(120,120,128,.36)}.ck-fest-h svg{width:21px;height:21px}
+.ck-fest-tip{position:fixed;z-index:2147483500;width:270px;box-sizing:border-box;padding:11px 15px 12px;background:#1c1c1e;color:#f5f5f7;border:.5px solid rgba(255,255,255,.14);border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.45);font:400 12.5px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;letter-spacing:-.01em;pointer-events:none;opacity:0;transform:translateY(-6px) scale(.97);transform-origin:top right;transition:opacity .22s ${EZ},transform .4s ${EZ}}
+.ck-fest-tip.on{opacity:1;transform:none}.ck-fest-tip b{display:block;font-size:13px;font-weight:600;margin-bottom:3px}.ck-fest-tip p{margin:0;color:#c7c7cc}
+html.ck-light .ck-fest-tip{background:#fff!important;color:#1d1d1f!important;border-color:rgba(0,0,0,.1)!important;box-shadow:0 12px 32px rgba(0,0,0,.15)!important}html.ck-light .ck-fest-tip p{color:#48484a!important}
+.ck-snow{position:fixed;inset:0;z-index:2147483000;pointer-events:none}html.ck-light canvas.ck-snow,html.ck-light .ck-fw canvas,html.ck-light .ck-ausk canvas{filter:none!important;mix-blend-mode:normal!important}
+.ck-fw{position:fixed;inset:0;z-index:2147483645;pointer-events:auto;cursor:pointer}
+.ck-fw canvas{position:absolute;inset:0;width:100%;height:100%}
+.ck-fw .rk{position:absolute;left:0;top:0;width:40px;height:40px;margin:-20px 0 0 -20px;will-change:transform}.ck-fw .rk svg{width:100%;height:100%}
+.ck-fw .rk .fl{transform-origin:10px 14.2px;animation:ckFl .09s linear infinite alternate}@keyframes ckFl{from{transform:scaleY(.8)}to{transform:scaleY(1.35)}}
+.ck-fw h1{position:absolute;left:50%;top:36%;margin:0;transform:translate(-50%,-50%) scale(.86);opacity:0;white-space:nowrap;font:700 clamp(38px,7vw,86px)/1.05 -apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif;letter-spacing:-.035em;background:linear-gradient(180deg,#fff3c4 0%,#ffd60a 45%,#ff9f0a 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ck-fw h1 small{display:block;text-align:center;font-size:.24em;letter-spacing:.02em;font-weight:600;margin-top:.5em}`;
+const st=document.createElement('style');st.id='ck-fest-css';st.textContent=css;document.head.append(st);
+const tip=document.createElement('div');tip.className='ck-fest-tip';
+const tx=m=>{const t=TXT[m];return [typeof t[0]==='function'?t[0]():t[0],t[1]]};
+const showTip=(b,m)=>{const [h,p]=tx(m);tip.innerHTML='';const hb=document.createElement('b');hb.textContent=h;const pp=document.createElement('p');pp.textContent=p;tip.append(hb,pp);if(!tip.isConnected)document.body.append(tip);
+ const r=b.getBoundingClientRect();tip.style.top=(r.bottom+8)+'px';tip.style.left=Math.max(8,Math.min(innerWidth-278,r.right-270))+'px';requestAnimationFrame(()=>tip.classList.add('on'))};
+const hideTip=()=>tip.classList.remove('on');
+const mkBtn=(m,cls)=>{const b=document.createElement('button');b.type='button';b.className='ck-fest-b in '+cls;b.dataset.m=m;b.innerHTML=m==='xmas'?TREE:ROCKET;b.setAttribute('aria-label',tx(m)[0]);
+ b.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();hideTip();if(m==='ny')rocket(b);else{snow(true,1);b.animate([{transform:'rotate(0)'},{transform:'rotate(-9deg)'},{transform:'rotate(7deg)'},{transform:'rotate(-4deg)'},{transform:'rotate(0)'}],{duration:650,easing:'cubic-bezier(.32,.72,0,1)'})}});return b};
+function mount(){const m=mode();
+ document.querySelectorAll('.ck-fest-b').forEach(b=>{if(b.dataset.m!==m)b.remove()});if(!m){hideTip();return}
+ /* oben im Kopf neben dem Hellmodus-Knopf */
+ const thm=document.querySelector('.ck-thm');if(thm&&!document.querySelector('.ck-fest-h')){const b=mkBtn(m,'ck-fest-h');b.addEventListener('mouseenter',()=>showTip(b,m));b.addEventListener('mouseleave',hideTip);b.addEventListener('focus',()=>showTip(b,m));b.addEventListener('blur',hideTip);thm.parentNode.insertBefore(b,thm);F.platz(b,1)}
+ /* in der Dynamic Island */
+ const pill=document.querySelector('.ck-pill'),ic=pill&&pill.querySelector('.ic'),lb=pill&&pill.querySelector('.lb');
+ if(ic&&lb&&!ic.querySelector('.ck-fest-b')){const b=mkBtn(m,'ck-fest-i');ic.append(b);
+  const sh=()=>{const [h,p]=tx(m);ic.querySelectorAll('.hv').forEach(x=>x.classList.remove('hv'));b.classList.add('hv');lb.innerHTML='';const hb=document.createElement('b');hb.textContent=h;const pp=document.createElement('p');pp.textContent=p;lb.append(hb,pp);pill.classList.add('open')};
+  b.addEventListener('mouseenter',sh);b.addEventListener('focus',sh);b.addEventListener('mouseleave',()=>b.classList.remove('hv'))}}
+/* leiser Schnee, einmal am Tag und beim Einschalten */
+function snow(force,kurz){if(RM)return;if(!force){const k='ck-fest-schnee';if(F.LSG(k)===F.heute())return;F.LSS(k,F.heute())}
+ if(document.querySelector('.ck-snow'))return;const cv=document.createElement('canvas');cv.className='ck-snow';document.body.append(cv);const x=cv.getContext('2d');const dpr=devicePixelRatio||1;
+ const fit=()=>{cv.width=innerWidth*dpr;cv.height=innerHeight*dpr};fit();
+ const N=Math.round(Math.min(90,innerWidth/14));const fl=[...Array(N)].map(()=>({x:Math.random()*innerWidth,y:kurz?Math.random()*innerHeight*.7-innerHeight*.15:-Math.random()*innerHeight*.9,r:.8+Math.random()*2.2,v:22+Math.random()*38,s:Math.random()*6.28,a:.35+Math.random()*.5}));
+ const T0=performance.now(),DUR=kurz?2600:9000;let last=T0;
+ const fr=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;const k=(t-T0)/DUR;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,innerWidth,innerHeight);
+  const lt=document.documentElement.classList.contains('ck-light');const fade=k<.1?k/.1:k>.75?Math.max(0,(1-k)/.25):1;
+  for(const f of fl){f.y+=f.v*dt;f.s+=dt*.9;const xx=f.x+Math.sin(f.s)*14;x.globalAlpha=f.a*fade;x.fillStyle=lt?'#aeaeb2':'#fff';x.beginPath();x.arc(xx,f.y,f.r,0,6.283);x.fill()}
+  if(k<1)requestAnimationFrame(fr);else cv.remove()};requestAnimationFrame(fr)}
+/* Silvesterrakete: hebt ab, fliegt über den Bildschirm, goldene Explosion, Konfetti, Schriftzug */
+function rocket(src){if(document.querySelector('.ck-fw'))return;const W=innerWidth,H=innerHeight;const ov=document.createElement('div');ov.className='ck-fw';const cv=document.createElement('canvas');const rk=document.createElement('div');rk.className='rk';rk.innerHTML=ROCKET;
+ const h1=document.createElement('h1');h1.textContent='Frohes Neues '+jahr();const sm=document.createElement('small');sm.textContent='Und viel Erfolg bei der Klausur.';h1.append(sm);ov.append(cv,rk,h1);document.body.append(ov);
+ const dpr=devicePixelRatio||1;cv.width=W*dpr;cv.height=H*dpr;const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);
+ const r0=src&&src.getBoundingClientRect?src.getBoundingClientRect():{left:W/2-10,top:20,width:20,height:20};
+ const P=[[r0.left+r0.width/2,r0.top+r0.height/2],[W*.12,H*1.1],[W*.3,H*1.02],[W*.5,H*.34]];
+ const bz=(t,i)=>{const u=1-t;return u*u*u*P[0][i]+3*u*u*t*P[1][i]+3*u*t*t*P[2][i]+t*t*t*P[3][i]};
+ const sp=[],cf=[];const GOLD=['#ffd60a','#ffcc00','#ffe58a','#ff9f0a','#fff3c4','#f5c542'];let boom=null,end=false;
+ const FLY=RM?1:1900,T0=performance.now();if(src&&src.style)src.style.visibility='hidden';
+ const explode=(cx,cy)=>{boom={x:cx,y:cy,t:performance.now()};rk.remove();
+  for(let i=0;i<(RM?40:190);i++){const a=Math.random()*6.283,v=120+Math.random()*420;sp.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,d:.45+Math.random()*.5,c:GOLD[i%GOLD.length],r:1.2+Math.random()*1.8})}
+  for(let i=0;i<(RM?30:170);i++){const a=Math.random()*6.283,v=80+Math.random()*360;cf.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120,w:5+Math.random()*6,h:3+Math.random()*4,rot:Math.random()*6.28,vr:(Math.random()-.5)*12,sw:Math.random()*6.28,c:GOLD[(i*7)%GOLD.length]})}
+  h1.animate([{opacity:0,transform:'translate(-50%,-50%) scale(.86)'},{opacity:1,transform:'translate(-50%,-50%) scale(1)'}],{duration:RM?1:900,delay:RM?0:180,easing:EZ,fill:'forwards'})};
+ let last=T0;
+ const fr=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;x.clearRect(0,0,W,H);
+  if(!boom){const k=Math.min(1,(t-T0)/FLY),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;const px=bz(e,0),py=bz(e,1),e2=Math.min(1,e+.01),dx=bz(e2,0)-px,dy=bz(e2,1)-py;
+   rk.style.transform=`translate(${px}px,${py}px) rotate(${Math.atan2(dy,dx)+Math.PI/2}rad) scale(${.6+.5*Math.min(1,k*3)})`;
+   if(k>.25)for(let i=0;i<3;i++)sp.push({x:px-dx*2+(Math.random()-.5)*4,y:py-dy*2+(Math.random()-.5)*4,vx:(Math.random()-.5)*40,vy:20+Math.random()*40,l:1,d:2.2,c:i?'#ff9f0a':'#ffd60a',r:1+Math.random()*1.4});
+   if(k>=1)explode(px,py)}
+  if(boom){const q=(t-boom.t)/1000;if(q<.9){const R=40+q*520;x.globalAlpha=Math.max(0,.55*(1-q/.9));x.strokeStyle='#ffd60a';x.lineWidth=3*(1-q/.9)+.5;x.beginPath();x.arc(boom.x,boom.y,R,0,6.283);x.stroke();
+    x.globalAlpha=Math.max(0,.35*(1-q/.35));x.fillStyle='#fff3c4';x.beginPath();x.arc(boom.x,boom.y,30+q*140,0,6.283);x.fill()}}
+  for(const p of sp){p.vy+=260*dt;p.vx*=1-1.6*dt;p.vy*=1-1.2*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt/p.d;if(p.l<=0)continue;x.globalAlpha=Math.max(0,p.l);x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,p.r,0,6.283);x.fill()}
+  for(const c of cf){c.vy+=140*dt;c.vx*=1-2.2*dt;c.vy=Math.min(c.vy*(1-1.4*dt),90);c.sw+=dt*3;c.x+=(c.vx+Math.sin(c.sw)*22)*dt;c.y+=c.vy*dt;c.rot+=c.vr*dt;
+   x.globalAlpha=c.y>H+20?0:1;x.save();x.translate(c.x,c.y);x.rotate(c.rot);x.scale(1,Math.cos(c.sw*1.7));x.fillStyle=c.c;x.fillRect(-c.w/2,-c.h/2,c.w,c.h);x.restore()}
+  for(let i=sp.length-1;i>=0;i--)if(sp[i].l<=0)sp.splice(i,1);
+  x.globalAlpha=1;if(!end)requestAnimationFrame(fr)};requestAnimationFrame(fr);
+ const close=()=>{if(end)return;end=true;ov.animate([{opacity:1},{opacity:0}],{duration:RM?1:600,easing:EZ,fill:'forwards'}).onfinish=()=>{ov.remove();if(src&&src.style){src.style.visibility='';src.classList.remove('in');void src.offsetWidth;src.classList.add('in')}}};
+ setTimeout(close,FLY+5200);ov.addEventListener('click',()=>{if(boom)close()})}
+window.ckRakete=rocket;
+F.wort('weihnachten',()=>{const on=test()!=='xmas';F.JS(TK,on?{m:'xmas',bis:Date.now()+2*864e5}:null);mount();F.note(on?'Weihnachtsmodus ist jetzt schon aktiv':'Weihnachtsmodus wieder aus');if(on)snow(true)});
+F.wort('silvester',()=>{const on=test()!=='ny';F.JS(TK,on?{m:'ny',bis:Date.now()+2*864e5}:null);mount();F.note(on?'Silvestermodus ist jetzt schon aktiv · tipp auf die Rakete':'Silvestermodus wieder aus')});
+let n=0;const boot=()=>{mount();if(mode()==='xmas')snow(false);if(++n<40)setTimeout(boot,n<10?600:3000)};setTimeout(boot,900);setInterval(mount,60000);
+})();
+
+/* ===== 1.43: Dienst (ck-dienst): Streak und Rang aus Chefarztvisite + Auskultation, Belohnungen ===== */
+(()=>{if(window.ckDienst||!window.ckFun)return;const F=window.ckFun,K='ck-dienst';
+const RANG=[[0,'Famulant:in'],[3,'PJler:in'],[10,'Assistenzärzt:in'],[25,'Fachärzt:in'],[50,'Oberärzt:in'],[100,'Chefärzt:in']];
+const PREIS=[[3,'Namensschild','Dein Rang steht ab jetzt am Kittel.'],[7,'Goldenes Stethoskop','Bei der Auskultation hörst du ab jetzt mit Gold.'],[14,'Goldener Reflexhammer','Die Visite klopft dir ab jetzt anerkennend auf die Schulter.'],[30,'Eigenes Büro','Ein Monat am Stück. Der Chefarzt merkt sich deinen Namen.']];
+const st=()=>F.J(K,{last:null,streak:0,best:0,pkt:0,vis:0,ausk:0});
+const streak=s=>{s=s||st();if(!s.last)return 0;const d=F.tage(s.last,F.heute());return d<=1?s.streak:0};
+const rang=p=>{let r=RANG[0][1];for(const [n,t] of RANG)if(p>=n)r=t;return r};
+const naechster=p=>{for(const [n,t] of RANG)if(p<n)return {n,t,fehlt:n-p};return null};
+function erfolg(art){const s=st(),h=F.heute();const vorher=streak(s);
+ if(s.last!==h){s.streak=(s.last&&F.tage(s.last,h)===1)?s.streak+1:1;s.last=h}
+ s.best=Math.max(s.best||0,s.streak);s.pkt=(s.pkt||0)+1;s[art]=(s[art]||0)+1;F.JS(K,s);
+ const neu=PREIS.find(([n])=>s.streak===n&&vorher<n);const altR=rang(s.pkt-1),neuR=rang(s.pkt);
+ return {streak:s.streak,best:s.best,rang:neuR,auf:altR!==neuR?neuR:null,preis:neu?{name:neu[1],text:neu[2]}:null}}
+const hat=name=>{const p=PREIS.find(x=>x[1]===name);return !!p&&(st().best||0)>=p[0]};
+const FLAME='<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8.6.9c.4 2.3 3.9 4 3.9 7.9A4.5 4.5 0 0 1 8 13.3a4.5 4.5 0 0 1-4.5-4.5c0-1.9 1-3.2 1.9-4 .1 1.2.6 2.2 1.5 2.6C6.5 5.2 7.3 2.6 8.6.9z" fill="#ff9f0a"/></svg>';
+/* kleine Zeile „Streak · Rang · nächster Preis“ für Spiele */
+function zeile(){const s=st(),n=streak(s),nx=naechster(s.pkt||0),np=PREIS.find(([k])=>k>n);const d=document.createElement('div');d.className='ck-dz';
+ d.innerHTML=`<span class="fl">${FLAME}<b></b></span><span class="rg"></span><span class="nx"></span>`;d.querySelector('b').textContent=n+(n===1?' Tag':' Tage');
+ d.querySelector('.rg').textContent=(hat('Namensschild')?'🏷 ':'')+rang(s.pkt||0);d.querySelector('.nx').textContent=np?`noch ${np[0]-n} ${np[0]-n===1?'Tag':'Tage'} bis „${np[1]}“`:nx?`noch ${nx.fehlt} bis ${nx.t}`:'';return d}
+const css=`.ck-dz{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font:500 12px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;color:#98989d;letter-spacing:-.01em}
+.ck-dz .fl{display:inline-flex;align-items:center;gap:4px;padding:3px 9px 3px 7px;border-radius:999px;background:rgba(255,159,10,.14);color:#ff9f0a}.ck-dz .fl b{font-weight:600}
+.ck-dz .rg{color:#f5f5f7;font-weight:600}html.ck-light .ck-dz .rg{color:#1d1d1f!important}
+.ck-preis{margin-top:12px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,rgba(255,214,10,.16),rgba(255,159,10,.10));border:.5px solid rgba(255,214,10,.35);font:400 13px/1.4 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:#f5f5f7}.ck-preis b{color:#ffd60a;display:block;font-size:14px;margin-bottom:2px}
+html.ck-light .ck-preis{color:#1d1d1f!important}html.ck-light .ck-preis b{color:#b07d00!important}`;
+const c=document.createElement('style');c.id='ck-dienst-css';c.textContent=css;document.head.append(c);
+window.ckDienst={erfolg,streak:()=>streak(),hat,zeile,rang:()=>rang(st().pkt||0),
+ preisBox:r=>{if(!r||(!r.preis&&!r.auf))return null;const b=document.createElement('div');b.className='ck-preis';const h=document.createElement('b');const p=document.createElement('div');
+  if(r.preis){h.textContent='Freigeschaltet: '+r.preis.name;p.textContent=r.preis.text}else{h.textContent='Befördert: '+r.auf;p.textContent='Weiter so, das spricht sich auf Station herum.'}b.append(h,p);return b}};
+})();
+
+/* ===== 1.43: Chefarztvisite (ck-visite): einmal am Tag zu zufälliger Zeit, 15 s, falsch = 3 Minuten Hellmodus. Test: „Chefarzt“ in die Suche ===== */
+(()=>{if(window.__ckVis||!window.ckFun)return;window.__ckVis=1;const F=window.ckFun,EZ=F.EZ,RM=F.RM;
+const Q=[
+['Waterhouse-Friderichsen-Syndrom. Welcher Erreger, Herr Kollege?',['Neisseria meningitidis','Staphylococcus aureus','Escherichia coli','Clostridium perfringens']],
+['Kussmaul-Atmung. Woran denken Sie zuerst?',['Metabolische Azidose','Respiratorische Alkalose','Spannungspneumothorax','Erhöhter Hirndruck']],
+['Nichtseminomatöser Hodentumor. Welche Tumormarker nehmen Sie ab?',['AFP und β-HCG','CEA und CA 19-9','PSA und NSE','CA 125 und CA 15-3']],
+['Was sehen Sie histologisch beim Morbus Hodgkin?',['Reed-Sternberg-Zellen','Auer-Stäbchen','Psammomkörper','Call-Exner-Körperchen']],
+['Paracetamol-Intoxikation. Ihr Antidot?',['Acetylcystein','Naloxon','Flumazenil','Physostigmin']],
+['Benzodiazepin-Überdosis. Antidot, schnell!',['Flumazenil','Naloxon','Atropin','Fomepizol']],
+['Malignes neuroleptisches Syndrom. Welcher Laborwert ist typischerweise stark erhöht?',['CK','Lipase','Ammoniak','TSH']],
+['Was spricht eher für ein Serotoninsyndrom als für ein malignes neuroleptisches Syndrom?',['Myoklonien und Hyperreflexie','Bleirohr-Rigor','Beginn schleichend über Tage','Bradykardie']],
+['Kleinkind, Fieber seit 6 Tagen, Erdbeerzunge, Konjunktivitis ohne Eiter. Diagnose?',['Kawasaki-Syndrom','Scharlach','Masern','Röteln']],
+['Koplik-Flecken. Welche Erkrankung?',['Masern','Röteln','Mumps','Ringelröteln']],
+['Overwhelming Postsplenectomy Infection. Häufigster Erreger?',['Pneumokokken','Pseudomonas aeruginosa','Candida albicans','Enterokokken']],
+['Gegen welche Morphin-Nebenwirkung entwickelt sich KEINE Toleranz?',['Obstipation','Übelkeit','Atemdepression','Sedierung']],
+['WHO-Stufenschema. Was ist Stufe 2?',['Schwaches Opioid ± Nichtopioid','Starkes Opioid ± Nichtopioid','Nur Nichtopioid','Ketamin i. v.']],
+['Metamizol. Welche seltene Nebenwirkung fürchten wir?',['Agranulozytose','Reye-Syndrom','Gichtanfall','Ototoxizität']],
+['Trousseau-SYNDROM beim Malignom. Was meint das?',['Migrierende Thrombophlebitis','Pfötchenstellung bei Hypokalzämie','Lymphknoten links supraklavikulär','Periumbilikale Hautmetastase']],
+['Virchow-Drüse. Wo tasten Sie?',['Links supraklavikulär','Rechts axillär','Inguinal','Nuchal']],
+['Paraneoplastisches SIADH. Klassischer Tumor?',['Kleinzelliges Bronchialkarzinom','Plattenepithelkarzinom der Lunge','Nierenzellkarzinom','Seminom']],
+['Paraneoplastische Hyperkalzämie über PTHrP. Typischer Tumor?',['Plattenepithelkarzinom der Lunge','Kleinzelliges Bronchialkarzinom','Glioblastom','Hodgkin-Lymphom']],
+['qSOFA. Was gehört NICHT dazu?',['Fieber über 38 °C','Atemfrequenz ≥ 22/min','Systolischer Blutdruck ≤ 100 mmHg','Veränderter Bewusstseinszustand']],
+['Septischer Schock nach Sepsis-3. Laktat über …?',['2 mmol/l','4 mmol/l','0,5 mmol/l','10 mmol/l']],
+['Red-Man-Syndrom nach Infusion. Welches Antibiotikum?',['Vancomycin','Linezolid','Ceftriaxon','Doxycyclin']],
+['Linezolid plus SSRI. Was droht?',['Serotoninsyndrom','Torsade de pointes','Hyperkaliämie','Akutes Nierenversagen']],
+['Bakterielle Meningitis. Welcher Liquorbefund passt?',['Granulozyten, Glukose ↓, Laktat ↑','Lymphozyten, Glukose normal','Klar, Zellzahl normal','Nur Xanthochromie']],
+['Welches Tuberkulostatikum färbt den Urin orange?',['Rifampicin','Isoniazid','Ethambutol','Pyrazinamid']],
+['Isoniazid. Welches Vitamin geben Sie dazu?',['Vitamin B6','Vitamin B12','Vitamin K','Vitamin D']],
+['Ethambutol. Welche Kontrolle vergessen Sie bitte nicht?',['Augenarzt mit Farbsehen','Audiometrie','Lungenfunktion','EEG']],
+['Älterer Patient, akutes Delir. Welche Medikamentengruppe verdächtigen Sie zuerst?',['Anticholinergika','Statine','Vitamin-D-Präparate','Protonenpumpenhemmer']],
+['Tumorlyse-Syndrom. Welcher Wert ist typischerweise ERNIEDRIGT?',['Calcium','Kalium','Phosphat','Harnsäure']],
+['Febrile Neutropenie. Neutrophile unter …?',['500/µl','5000/µl','1500/µl','50 000/µl']],
+['HIV. Ab welcher CD4-Zahl Pneumocystis-Prophylaxe?',['Unter 200/µl','Unter 500/µl','Unter 50/µl','Unter 1000/µl']],
+['Amitriptylin-Intoxikation. Welcher EKG-Befund ist gefährlich?',['Verbreiterter QRS-Komplex','Delta-Welle','Isolierte U-Welle','Sinusarrhythmie']],
+['Creutzfeldt-Jakob. Welcher Erregertyp?',['Prionen','Viren','Pilze','Bakterien']],
+['Clozapin. Welche Kontrolle ist Pflicht?',['Blutbild','Audiometrie','Augenhintergrund','Spirometrie']],
+['Lithium in der Phasenprophylaxe. Üblicher Zielspiegel?',['0,6–0,8 mmol/l','1,5–2,0 mmol/l','0,1–0,2 mmol/l','3–4 mmol/l']],
+['Aspirin bei Kindern mit Virusinfekt. Was fürchten wir?',['Reye-Syndrom','Kawasaki-Syndrom','Stevens-Johnson-Syndrom','Guillain-Barré-Syndrom']],
+['Clostridioides difficile, erste Episode, nicht schwer. Mittel der Wahl laut aktuellen Leitlinien?',['Fidaxomicin oder Vancomycin oral','Metronidazol i. v. allein','Ciprofloxacin','Clindamycin']]];
+const INTRO=['Moment, Frau Kollegin, Herr Kollege. Ganz kurz:','Wo wir gerade alle hier stehen:','Das weiß bei uns jeder PJler:','Visite. Augen nach vorne:','Bevor Sie sich verdrücken:','Die Station hört zu:'];
+const RICHTIG=['Hm. Korrekt. Weitermachen.','Na also. Geht doch.','Richtig. Ich bin fast beeindruckt.','Korrekt. Schreiben Sie das in den Arztbrief.','Gut. Das bleibt unter uns.'];
+const FALSCH=['Interessant. Falsch, aber interessant.','Das schreiben Sie mir bitte 100-mal auf.','Ich sage nichts. Der Hellmodus sagt alles.','Die Pflege hat das gewusst.','Nein. Und jetzt Licht an.'];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const SK='ck-visite',LK='ck-hell-strafe',SEK=15,STRAFE=3*60*1000;
+const css=`.ck-vis{position:fixed;inset:0;z-index:2147483550;display:grid;place-items:end center;background:rgba(0,0,0,0);-webkit-backdrop-filter:blur(0px);backdrop-filter:blur(0px);transition:background .45s ${EZ},backdrop-filter .45s ${EZ},-webkit-backdrop-filter .45s ${EZ}}
+.ck-vis.in{background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+@media (min-height:620px){.ck-vis{place-items:center}}
+.ck-vis .cd{width:min(520px,94vw);box-sizing:border-box;margin:0 0 3vh;padding:22px 22px 20px;border-radius:26px;background:#1c1c1e;color:#f5f5f7;border:.5px solid rgba(255,255,255,.1);box-shadow:0 30px 80px rgba(0,0,0,.5);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;letter-spacing:-.01em;transform:translateY(60px) scale(.96);opacity:0;transition:transform .6s ${EZ},opacity .35s ${EZ}}
+.ck-vis.in .cd{transform:none;opacity:1}
+.ck-vis .ey{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;font-weight:600;color:#ff9f0a;text-transform:uppercase;letter-spacing:.04em}
+.ck-vis .tm{position:relative;width:38px;height:38px;flex:none}.ck-vis .tm svg{width:38px;height:38px;transform:rotate(-90deg)}.ck-vis .tm circle{fill:none;stroke-width:3.2}.ck-vis .tm .bg{stroke:rgba(255,255,255,.12)}.ck-vis .tm .fg{stroke:#30d158;stroke-linecap:round;transition:stroke .3s}
+.ck-vis .tm b{position:absolute;inset:0;display:grid;place-items:center;font:600 13px -apple-system,system-ui;font-variant-numeric:tabular-nums;color:#f5f5f7}
+.ck-vis .who{display:flex;align-items:center;gap:12px;margin:12px 0 4px}.ck-vis .av{width:44px;height:44px;border-radius:50%;background:#2c2c2e;display:grid;place-items:center;flex:none}.ck-vis .av svg{width:30px;height:30px}
+.ck-vis .who small{display:block;color:#98989d;font-size:12px}.ck-vis .who span{font-size:14px;font-weight:600}
+.ck-vis .in2{color:#c7c7cc;font-size:14px;margin:10px 0 4px;font-style:italic}
+.ck-vis h3{margin:2px 0 16px;font-size:19px;line-height:1.3;font-weight:600;letter-spacing:-.02em}
+.ck-vis .an{display:grid;gap:8px}
+.ck-vis .an button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:14px;background:#2c2c2e;cursor:pointer;font-size:15px;line-height:1.3;transition:background .2s,transform .15s ${EZ},opacity .3s}
+.ck-vis .an button:hover{background:#3a3a3c}.ck-vis .an button:active{transform:scale(.98)}.ck-vis .an button:focus-visible{outline:2px solid #0a84ff}
+.ck-vis .an button i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);font-size:12px;font-weight:600;flex:none}
+.ck-vis .an button.ok{background:rgba(48,209,88,.22)}.ck-vis .an button.ok i{background:#30d158;color:#000}
+.ck-vis .an button.no{background:rgba(255,69,58,.22)}.ck-vis .an button.no i{background:#ff453a;color:#fff}
+.ck-vis .an.zu button:not(.ok):not(.no){opacity:.4}.ck-vis .an.zu button{cursor:default}
+.ck-vis .fb{margin-top:14px;min-height:20px;font-size:14px;color:#c7c7cc}.ck-vis .fb b{color:#f5f5f7}
+.ck-vis .ft{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
+.ck-vis .ft button{all:unset;cursor:pointer;padding:9px 18px;border-radius:999px;background:#0a84ff;color:#fff;font:600 14px -apple-system,system-ui}.ck-vis .ft button[hidden]{display:none}
+html.ck-light .ck-vis .cd{background:#fff!important;color:#1d1d1f!important;border-color:rgba(0,0,0,.08)!important}html.ck-light .ck-vis .an button{background:#f2f2f7!important;color:#1d1d1f!important}html.ck-light .ck-vis .an button.ok{background:rgba(48,209,88,.2)!important}html.ck-light .ck-vis .an button.no{background:rgba(255,69,58,.18)!important}html.ck-light .ck-vis .tm b,html.ck-light .ck-vis .fb b{color:#1d1d1f!important}html.ck-light .ck-vis .av{background:#f2f2f7!important}
+.ck-strafe{position:fixed;left:50%;bottom:18px;z-index:2147483400;transform:translate(-50%,20px);opacity:0;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:#1d1d1f;color:#fff;font:500 12.5px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-variant-numeric:tabular-nums;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:opacity .3s ${EZ},transform .5s ${EZ};pointer-events:none}
+.ck-strafe.on{opacity:1;transform:translate(-50%,0)}.ck-strafe b{color:#ffd60a}`;
+const s0=document.createElement('style');s0.id='ck-vis-css';s0.textContent=css;document.head.append(s0);
+const PROF='<svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="11" r="6" fill="#d1b48c"/><path d="M9.2 9.6c.4-4 3-5.6 5.8-5.6s5.4 1.6 5.8 5.6c-1.4-1.6-3.4-2.2-5.8-2.2s-4.4.6-5.8 2.2z" fill="#e5e5ea"/><rect x="10.6" y="10" width="3.4" height="2.2" rx="1" fill="none" stroke="#1c1c1e" stroke-width=".7"/><rect x="16" y="10" width="3.4" height="2.2" rx="1" fill="none" stroke="#1c1c1e" stroke-width=".7"/><path d="M14 11.1h2" stroke="#1c1c1e" stroke-width=".7"/><path d="M5 29c.6-6 4.6-9.5 10-9.5S24.4 23 25 29z" fill="#f2f2f7"/><path d="M15 19.5 12.6 29M15 19.5l2.4 9.5" stroke="#c7c7cc" stroke-width=".8"/><path d="M11.4 22.6c-.3 2.3.6 3.6 2.2 3.6" fill="none" stroke="#636366" stroke-width=".9"/></svg>';
+const H=document.documentElement,light=()=>H.classList.contains('ck-light');
+/* ---- Hellmodus-Strafe ---- */
+let sT=0;const strafeBis=()=>+(F.LSG(LK)||0);
+const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function strafeTick(){const rest=strafeBis()-Date.now();let el=document.querySelector('.ck-strafe');
+ if(rest<=0){clearInterval(sT);sT=0;if(el){el.classList.remove('on');setTimeout(()=>el.remove(),500)}
+  if(F.LSG(LK)){const war=F.LSG(LK+'-war');F.LSS(LK,null);F.LSS(LK+'-war',null);if(war==='dunkel'&&light()&&window.ckTheme)window.ckTheme();F.note('Strafe abgesessen. Der Chefarzt hat es sich notiert.')}return}
+ if(!light()&&window.ckTheme&&!document.querySelector('.ck-boom'))window.ckTheme();
+ if(!el){el=document.createElement('div');el.className='ck-strafe';el.innerHTML='Chefarzt-Strafe · Hellmodus noch <b></b>';document.body.append(el);requestAnimationFrame(()=>el.classList.add('on'))}
+ el.querySelector('b').textContent=fmt(rest)}
+function strafe(){if(strafeBis()<Date.now())F.LSS(LK+'-war',light()?'hell':'dunkel');F.LSS(LK,String(Date.now()+STRAFE));clearInterval(sT);sT=setInterval(strafeTick,500);setTimeout(strafeTick,450)}
+document.addEventListener('click',e=>{if(strafeBis()>Date.now()&&e.target.closest&&e.target.closest('.ck-thm')){e.stopImmediatePropagation();e.preventDefault();F.note('Nix da. Noch '+fmt(strafeBis()-Date.now())+' Hellmodus. Der Chefarzt sieht alles.','warn')}},true);
+if(strafeBis()>Date.now()){const w=()=>{if(window.ckTheme){sT=setInterval(strafeTick,500);strafeTick()}else setTimeout(w,500)};setTimeout(w,1500)}else if(F.LSG(LK)){F.LSS(LK,null)}
+/* ---- Visite ---- */
+function visite(manuell){if(document.querySelector('.ck-vis'))return;const st=F.J(SK,{});if(!manuell){st.done=true;F.JS(SK,st)}
+ const [frage,ant]=pick(Q),richtig=ant[0],opts=ant.slice().sort(()=>Math.random()-.5);
+ const ov=document.createElement('div');ov.className='ck-vis';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Chefarztvisite');
+ const cd=document.createElement('div');cd.className='cd';ov.append(cd);
+ cd.innerHTML=`<div class="ey"><span>Chefarztvisite</span><div class="tm"><svg viewBox="0 0 38 38"><circle class="bg" cx="19" cy="19" r="16"/><circle class="fg" cx="19" cy="19" r="16"/></svg><b>${SEK}</b></div></div>
+ <div class="who"><div class="av">${PROF}</div><div><span>Prof. Dr. med. Ernst</span><small>Chefarzt · Innere Medizin · hat heute schlecht geschlafen</small></div></div><div class="in2"></div><h3></h3><div class="an"></div><div class="fb"></div><div class="ft"><div class="dz"></div><button type="button" hidden>Zurück an die Arbeit</button></div>`;
+ cd.querySelector('.in2').textContent=pick(INTRO);cd.querySelector('h3').textContent=frage;const an=cd.querySelector('.an'),fb=cd.querySelector('.fb'),ok=cd.querySelector('.ft button');
+ const fg=cd.querySelector('.fg'),tb=cd.querySelector('.tm b'),U=2*Math.PI*16;fg.style.strokeDasharray=U;
+ opts.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.innerHTML='<i></i><span></span>';b.querySelector('i').textContent='ABCD'[i];b.querySelector('span').textContent=o;b.onclick=()=>fertig(o,b);an.append(b)});
+ document.body.append(ov);requestAnimationFrame(()=>requestAnimationFrame(()=>ov.classList.add('in')));setTimeout(()=>{const b=an.querySelector('button');b&&b.focus({preventScroll:true})},500);
+ const t0=performance.now();let done=false,raf=0;
+ const tick=t=>{if(done)return;const rest=Math.max(0,SEK-(t-t0)/1000);fg.style.strokeDashoffset=String(U*(1-rest/SEK));tb.textContent=Math.ceil(rest);fg.style.stroke=rest<=3?'#ff453a':rest<=6?'#ff9f0a':'#30d158';if(rest<=0){fertig(null,null);return}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick);
+ const key=e=>{if(!done){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();fertig(null,null,'weg')}else if(/^[1-4a-d]$/i.test(e.key)){const i=isNaN(+e.key)?'abcd'.indexOf(e.key.toLowerCase()):+e.key-1;const b=an.children[i];if(b){e.preventDefault();b.click()}}}else if(e.key==='Escape'||e.key==='Enter'){e.preventDefault();e.stopPropagation();zu()}};
+ document.addEventListener('keydown',key,true);
+ function fertig(o,b,grund){if(done)return;done=true;cancelAnimationFrame(raf);an.classList.add('zu');const gut=o===richtig;
+  [...an.children].forEach(x=>{x.disabled=true;if(x.querySelector('span').textContent===richtig)x.classList.add('ok')});if(b&&!gut)b.classList.add('no');
+  fb.innerHTML='';const bb=document.createElement('b');
+  if(gut){bb.textContent=pick(RICHTIG);fb.append(bb);const r=window.ckDienst?window.ckDienst.erfolg('vis'):null;const pb=r&&window.ckDienst.preisBox(r);if(pb)fb.append(pb)}
+  else{bb.textContent=grund==='weg'?'Sie wollten sich gerade aus der Visite schleichen?':o==null?'Zeit um. Der Chefarzt wartet nicht.':pick(FALSCH);fb.append(bb,document.createTextNode(' Strafe: 3 Minuten Hellmodus.'))}
+  if(window.ckDienst){const dz=cd.querySelector('.dz');dz.innerHTML='';dz.append(window.ckDienst.zeile())}
+  ok.hidden=false;ok.textContent=gut?'Zurück an die Arbeit':'Licht an, ich weiß';ok.onclick=zu;setTimeout(()=>ok.focus({preventScroll:true}),60);ov.dataset.gut=gut?'1':'0';if(!gut)ov._strafe=true}
+ function zu(){document.removeEventListener('keydown',key,true);ov.classList.remove('in');const s=ov._strafe;setTimeout(()=>{ov.remove();if(s)strafe()},RM?1:420)}}
+window.ckVisite=()=>visite(true);
+F.wort('chefarzt',()=>visite(true));F.wort('visite',()=>visite(true));
+/* einmal am Tag zu einer zufälligen Zeit zwischen 9 und 21 Uhr */
+const T0=Date.now();
+function plan(){const h=F.heute();let st=F.J(SK,{});if(st.tag!==h){st={tag:h,um:9*60+Math.floor(Math.random()*12*60),done:false};F.JS(SK,st)}return st}
+function check(){const st=plan();if(st.done)return;const d=new Date(),m=d.getHours()*60+d.getMinutes();if(m<st.um||m>=22*60)return;
+ if(Date.now()-T0<25000||document.visibilityState!=='visible'||F.busy()||document.querySelector('.ck-boom,.ck-fw'))return;visite(false)}
+setInterval(check,30000);setTimeout(check,30000);
+})();
+
+/* ===== 1.43: Defi (ck-defi): 3 Tage ohne Anki → Asystolie im EKG, „Schock“ bringt den Puls zurück. Test: „Defi“ in die Suche ===== */
+(()=>{if(window.__ckDefi||!window.ckFun)return;window.__ckDefi=1;const F=window.ckFun,EZ=F.EZ,RM=F.RM,LK='ck-lern-letzt',DK='ck-defi-tag';
+const css=`.ck-defi{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;margin-left:8px;padding:5px 12px 5px 10px;border-radius:999px;background:#ff453a;color:#fff;font:600 12.5px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;position:relative;overflow:hidden;transition:transform .15s ${EZ};animation:ckDefiIn .5s ${EZ} both}
+.ck-defi:active{transform:scale(.94)}.ck-defi:focus-visible{outline:2px solid #fff;outline-offset:2px}.ck-defi i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.28)}.ck-defi span{position:relative}
+@keyframes ckDefiIn{from{transform:scale(.5);opacity:0}to{transform:none;opacity:1}}
+@keyframes ckDefiShake{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}`;
+const s0=document.createElement('style');s0.id='ck-defi-css';s0.textContent=css;document.head.append(s0);
+let test=false;
+function asys(){const c=window.ckEkgCur;const h=F.heute();if(c&&c.karten>0)F.LSS(LK,h);if(c&&c.karten!=null&&!F.LSG(LK))F.LSS(LK,h);
+ if(test)return true;if(!window.CK_PLATFORM||window.CK_PLATFORM==='web')return false;if(F.LSG(DK)===h)return false;const l=F.LSG(LK);return !!l&&F.tage(l,h)>=3&&!(c&&c.karten>0)}
+function tick(){const on=asys();window.ckAsys=on;const pw=document.querySelector('.ck-pulse');if(!pw)return;const pv=pw.querySelector('.pv'),dx=pw.querySelector('.dx'),b=pw.querySelector('.bp b');let btn=pw.querySelector('.ck-defi');
+ if(!on){if(btn)btn.remove();return}
+ if(dx&&dx.textContent!=='Asystolie'){dx.textContent='Asystolie';dx.style.setProperty('--c','#ff453a')}if(b&&b.textContent!=='0')b.textContent='0';
+ if(!btn&&pv){btn=document.createElement('button');btn.type='button';btn.className='ck-defi';btn.innerHTML='<i></i><span>⚡ Schock</span>';btn.title='Seit 3 Tagen keine Anki-Karten. Defibrillieren?';btn.onclick=e=>{e.stopPropagation();schock(btn)};pv.append(btn)}}
+function schock(btn){if(btn.dataset.l)return;btn.dataset.l='1';const sp=btn.querySelector('span'),fi=btn.querySelector('i');sp.textContent='Lädt … 200 J';
+ fi.animate([{width:'0%'},{width:'100%'}],{duration:RM?1:1300,easing:'linear',fill:'forwards'}).onfinish=()=>{sp.textContent='Weg vom Bett!';
+  setTimeout(()=>{const fl=document.createElement('div');fl.style.cssText='position:fixed;inset:0;background:#fff;z-index:2147483640;pointer-events:none;opacity:0';document.body.append(fl);
+   fl.animate([{opacity:0},{opacity:.55,offset:.15},{opacity:0}],{duration:RM?1:380,easing:'ease-out'}).onfinish=()=>fl.remove();
+   const hero=btn.closest('.ck-pulse')||document.body;if(!RM)hero.animate([{transform:'none'},{transform:'translateX(-6px)'},{transform:'translateX(5px)'},{transform:'translateX(-3px)'},{transform:'none'}],{duration:420,easing:EZ});
+   test=false;F.LSS(DK,F.heute());window.ckAsys=false;btn.remove();const pw=document.querySelector('.ck-pulse');if(pw){const dx=pw.querySelector('.dx');if(dx){dx.textContent='Sinusrhythmus';dx.style.setProperty('--c','#30d158')}}
+   F.note('ROSC! Der Puls ist zurück. Jetzt aber ein paar Anki-Karten.')},RM?1:650)}}
+F.wort('defi',()=>{test=true;tick();F.note('Asystolie simuliert · drück auf „Schock“ beim EKG');const pw=document.querySelector('.ck-pulse');if(pw)pw.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'})});
+setInterval(tick,1000);
+})();
+
+/* ===== 1.43: Daily-Auskultation (ck-ausk): jeden Tag ein Herz- und ein Lungenfall, Stethoskop auf feste Punkte, Befund, Diagnose. Öffnen: Knopf oben oder „Auskultation“ in die Suche ===== */
+(()=>{if(window.__ckAusk||!window.ckFun)return;window.__ckAusk=1;const F=window.ckFun,EZ=F.EZ,RM=F.RM,SK='ck-ausk';
+/* ---------- Punkte ---------- */
+const HP={A:{x:128,y:108,n:'2. ICR rechts parasternal',k:'Aortenklappe'},P:{x:172,y:108,n:'2. ICR links parasternal',k:'Pulmonalklappe'},E:{x:172,y:134,n:'3. ICR links parasternal',k:'Erb-Punkt'},T:{x:128,y:160,n:'4. ICR rechts parasternal',k:'Trikuspidalklappe'},M:{x:206,y:186,n:'5. ICR links medioklavikulär',k:'Mitralklappe'},K:{x:139,y:24,n:'Karotis rechts',k:'Fortleitung?'},Ax:{x:246,y:150,n:'Axilla links',k:'Fortleitung?'}};
+const LP={OL:{x:108,y:112,n:'Oberfeld links'},OR:{x:192,y:112,n:'Oberfeld rechts'},ML:{x:102,y:166,n:'Mittelfeld links'},MR:{x:198,y:166,n:'Mittelfeld rechts'},UL:{x:110,y:222,n:'Unterfeld links'},UR:{x:190,y:222,n:'Unterfeld rechts'}};
+/* ---------- Fälle ---------- */
+const HF=[
+{id:'as',dx:'Aortenklappenstenose',alt:['Mitralklappeninsuffizienz','Hypertrophe obstruktive Kardiomyopathie','Aortenklappeninsuffizienz'],zeit:'sys',char:'spindel',pm:'A',fort:'karotis',typ:'cres',f:300,v:'74 J., Belastungsdyspnoe, Angina pectoris und eine Synkope beim Treppensteigen.',e:'Spindelförmiges (Crescendo-Decrescendo-)Systolikum mit Punctum maximum im 2. ICR rechts parasternal, Fortleitung in die Karotiden. Klassische Trias: Angina, Synkope, Dyspnoe. Bei hochgradiger Stenose wird der 2. Herzton leiser.'},
+{id:'mi',dx:'Mitralklappeninsuffizienz',alt:['Aortenklappenstenose','Ventrikelseptumdefekt','Trikuspidalklappeninsuffizienz'],zeit:'sys',char:'band',pm:'M',fort:'axilla',typ:'band',f:520,v:'66 J., Z. n. Hinterwandinfarkt, zunehmende Dyspnoe, neu aufgetretenes Vorhofflimmern.',e:'Bandförmiges, hochfrequentes Holosystolikum mit Punctum maximum über der Herzspitze (5. ICR links medioklavikulär), Fortleitung in die Axilla. Häufig nach Infarkt (Papillarmuskeldysfunktion).'},
+{id:'ai',dx:'Aortenklappeninsuffizienz',alt:['Mitralklappenstenose','Pulmonalklappenstenose','Aortenklappenstenose'],zeit:'dia',char:'decr',pm:'E',fort:'keine',typ:'decr',f:720,v:'45 J., große Blutdruckamplitude (150/40 mmHg), sichtbarer Kapillarpuls am Nagelbett.',e:'Hochfrequentes, gießendes Decrescendo-Diastolikum direkt nach dem 2. Herzton, am besten am Erb-Punkt (3. ICR links parasternal) im Sitzen nach vorne gebeugt. Große Blutdruckamplitude, Pulsus celer et altus.'},
+{id:'ms',dx:'Mitralklappenstenose',alt:['Aortenklappeninsuffizienz','Mitralklappeninsuffizienz','Vorhofseptumdefekt'],zeit:'dia',char:'rumpel',pm:'M',fort:'keine',typ:'rumb',f:120,v:'38 J., als Kind rheumatisches Fieber, jetzt Vorhofflimmern und Hämoptysen.',e:'Paukender 1. Herzton, Mitralöffnungston nach dem 2. Herzton und tieffrequentes diastolisches Rumpeln über der Herzspitze, am besten in Linksseitenlage. Ursache meist rheumatisches Fieber.'},
+{id:'vsd',dx:'Ventrikelseptumdefekt',alt:['Mitralklappeninsuffizienz','Pulmonalklappenstenose','Aortenklappenstenose'],zeit:'sys',char:'band',pm:'E',fort:'keine',typ:'band',f:360,v:'Säugling, 3 Monate, trinkt schlecht, schwitzt beim Füttern, schwirrendes Geräusch links parasternal.',e:'Lautes, raues, bandförmiges Holosystolikum (Pressstrahl) im 3.–4. ICR links parasternal, oft mit Schwirren. Paradox: Kleine Defekte sind besonders laut.'},
+{id:'ps',dx:'Pulmonalklappenstenose',alt:['Aortenklappenstenose','Vorhofseptumdefekt','Aortenklappeninsuffizienz'],zeit:'sys',char:'spindel',pm:'P',fort:'ruecken',typ:'cres',f:280,split:1,v:'19 J., zufällig bei der Sporttauglichkeitsuntersuchung aufgefallen, sonst beschwerdefrei.',e:'Spindelförmiges Systolikum im 2. ICR links parasternal mit Fortleitung zum Rücken und zur linken Klavikula, oft mit weit gespaltenem 2. Herzton.'},
+{id:'ti',dx:'Trikuspidalklappeninsuffizienz',alt:['Mitralklappeninsuffizienz','Ventrikelseptumdefekt','Pulmonalklappenstenose'],zeit:'sys',char:'band',pm:'T',fort:'keine',typ:'band',f:340,insp:1,v:'58 J., i. v.-Drogenkonsum, Fieber, gestaute Halsvenen mit positiver v-Welle.',e:'Bandförmiges Holosystolikum im 4. ICR rechts parasternal, typischerweise lauter bei Inspiration (Carvallo-Zeichen). Bei i. v.-Drogenkonsum an eine Endokarditis der Trikuspidalklappe denken.'},
+{id:'hocm',dx:'Hypertrophe obstruktive Kardiomyopathie',alt:['Aortenklappenstenose','Mitralklappenstenose','Ventrikelseptumdefekt'],zeit:'sys',char:'spindel',pm:'E',fort:'keine',typ:'late',f:250,v:'22 J., Fußballer, Synkope beim Sprint, Bruder mit plötzlichem Herztod.',e:'Spindelförmiges Systolikum am Erb-Punkt ohne Fortleitung in die Karotiden. Wird lauter beim Valsalva-Manöver und beim Aufstehen (weniger Vorlast). Häufigste Ursache des plötzlichen Herztods bei jungen Sportlern.'},
+{id:'nb',dx:'Kein pathologischer Befund',alt:['Aortenklappenstenose','Mitralklappenstenose','Aortenklappeninsuffizienz'],zeit:'kein',char:'',pm:'',fort:'',typ:'',f:0,v:'27 J., Check-up vor dem Marathon, beschwerdefrei.',e:'Reine, rhythmische Herztöne ohne Geräusch. Der 1. Herzton ist über der Herzspitze lauter, der 2. Herzton über der Herzbasis.'}];
+const LF=[
+{id:'pn',dx:'Lobärpneumonie rechts basal',alt:['Pleuraerguss rechts','Lungenödem','Lungenfibrose'],atem:'bron',neben:'rg',wo:['UR'],p:{UR:['bron','rg',1],MR:['ves','rg',.45]},v:'61 J., Fieber 39,4 °C, Schüttelfrost, produktiver Husten, atemabhängige Schmerzen rechts.',e:'Bronchialatmen und klingende, feinblasige feuchte Rasselgeräusche über dem rechten Unterfeld. Infiltriertes Lungengewebe leitet hohe Frequenzen besser, deshalb das Bronchialatmen.'},
+{id:'pe',dx:'Pleuraerguss links',alt:['Pneumothorax links','Lobärpneumonie links','Lungenfibrose'],atem:'abg',neben:'keine',wo:['UL','ML'],p:{UL:['auf','',1],ML:['abg','',1]},v:'70 J., bekanntes Mammakarzinom, zunehmende Luftnot, Klopfschall links basal gedämpft.',e:'Abgeschwächtes bis aufgehobenes Atemgeräusch links basal, dazu gedämpfter Klopfschall. Beim Pneumothorax wäre der Klopfschall hypersonor.'},
+{id:'as',dx:'Asthma bronchiale (Exazerbation)',alt:['Kardiales Lungenödem','Pneumothorax','Pleuritis'],atem:'ves',neben:'giemen',wo:['OL','OR','ML','MR','UL','UR'],all:['ves','giemen',1],v:'24 J., nächtliche Atemnot nach einem Infekt, spricht nur in kurzen Sätzen.',e:'Giemen und Brummen über allen Lungenfeldern mit verlängertem Exspirium. Achtung: Eine „stille Lunge“ ist im schweren Anfall ein Alarmzeichen.'},
+{id:'lo',dx:'Kardiales Lungenödem',alt:['Lungenfibrose','Asthma bronchiale','Pleuraerguss beidseits'],atem:'ves',neben:'rg',wo:['UL','UR'],p:{UL:['ves','rg',1],UR:['ves','rg',1],ML:['ves','rg',.4],MR:['ves','rg',.4]},v:'79 J., bekannte Herzinsuffizienz, nachts Orthopnoe, schaumiges Sputum, Beinödeme.',e:'Feuchte, feinblasige, nicht klingende Rasselgeräusche beidseits basal, bei Fortschreiten aufsteigend. Dazu Orthopnoe und Zeichen der Rechtsherzbelastung.'},
+{id:'fib',dx:'Lungenfibrose',alt:['Kardiales Lungenödem','Lobärpneumonie','COPD mit Emphysem'],atem:'ves',neben:'knister',wo:['UL','UR'],p:{UL:['ves','knister',1],UR:['ves','knister',1],ML:['ves','knister',.35],MR:['ves','knister',.35]},v:'68 J., langsam zunehmende Belastungsdyspnoe, trockener Husten, Trommelschlegelfinger.',e:'Feines, spätinspiratorisches Knisterrasseln (Sklerosiphonie, „Klettverschluss“) beidseits basal. Typisch bei idiopathischer Lungenfibrose.'},
+{id:'px',dx:'Pneumothorax rechts',alt:['Pleuraerguss rechts','Lobärpneumonie rechts','Asthma bronchiale'],atem:'auf',neben:'keine',wo:['OR','MR','UR'],p:{OR:['auf','',1],MR:['auf','',1],UR:['auf','',1]},v:'19 J., groß und schlank, plötzlicher stechender Thoraxschmerz rechts beim Volleyball.',e:'Aufgehobenes Atemgeräusch über der ganzen rechten Seite bei hypersonorem Klopfschall. Typisch: junger, großer, schlanker Mann (Spontanpneumothorax).'},
+{id:'pl',dx:'Pleuritis sicca rechts',alt:['Pleuraerguss rechts','Lungenfibrose','Lobärpneumonie rechts'],atem:'ves',neben:'reiben',wo:['UR'],p:{UR:['ves','reiben',1],MR:['ves','reiben',.35]},v:'34 J., nach einem viralen Infekt stechender, atemabhängiger Schmerz rechts unten.',e:'Ohrnahes, knarrendes Pleurareiben („Lederknarren“) in In- und Exspiration, verschwindet beim Luftanhalten. Entsteht ein Erguss, wird es oft leiser.'},
+{id:'copd',dx:'COPD mit Lungenemphysem',alt:['Asthma bronchiale','Lungenfibrose','Pneumothorax beidseits'],atem:'abg',neben:'giemen',wo:['OL','OR','ML','MR','UL','UR'],all:['abg','giemen',.45],v:'71 J., 60 Packungsjahre, Fassthorax, Lippenbremse.',e:'Insgesamt leises (abgeschwächtes) Atemgeräusch mit verlängertem Exspirium und leisem Giemen und Brummen. Dazu hypersonorer Klopfschall und tiefstehende, wenig verschiebliche Zwerchfelle.'},
+{id:'nb',dx:'Kein pathologischer Befund',alt:['Asthma bronchiale','Lungenfibrose','Pleuraerguss links'],atem:'ves',neben:'keine',wo:[],p:{},v:'30 J., Vorsorgeuntersuchung, beschwerdefrei.',e:'Vesikuläratmen über allen Lungenfeldern ohne Nebengeräusche.'}];
+const OPT={zeit:[['sys','Systolikum'],['dia','Diastolikum'],['kein','Kein Geräusch']],char:[['spindel','spindelförmig'],['band','bandförmig'],['decr','Decrescendo'],['rumpel','Rumpeln']],fort:[['karotis','Karotiden'],['axilla','Axilla'],['ruecken','Rücken'],['keine','keine']],
+ atem:[['ves','vesikulär'],['bron','Bronchialatmen'],['abg','abgeschwächt'],['auf','aufgehoben']],neben:[['keine','keine'],['rg','feuchte RG (feinblasig)'],['knister','Knisterrasseln'],['giemen','Giemen und Brummen'],['reiben','Pleurareiben']]};
+const lab=(k,v)=>((OPT[k]||[]).find(x=>x[0]===v)||[,v])[1];
+/* ---------- Tagesfall ---------- */
+const tagNr=()=>{const d=new Date();return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))/864e5)};
+const fall=()=>{const n=tagNr();return {herz:HF[(n*7+3)%HF.length],lunge:LF[(n*5+1)%LF.length]}};
+const stand=()=>{const s=F.J(SK,{});return s.tag===F.heute()?s:{tag:F.heute()}};
+const offen=()=>{const s=stand();return !(s.herz&&s.lunge)};
+/* ---------- Ton ---------- */
+let ac=null,mst=null,ana=null,NB=null,srcs=[],loopT=0,akt=null;
+function audio(){if(ac)return ac;const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ac=new C();const cmp=ac.createDynamicsCompressor();cmp.threshold.value=-14;cmp.ratio.value=4;mst=ac.createGain();mst.gain.value=0;ana=ac.createAnalyser();ana.fftSize=1024;mst.connect(cmp);cmp.connect(ana);ana.connect(ac.destination);
+ NB=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return ac}
+const keep=s=>{srcs.push(s);s.onended=()=>{const i=srcs.indexOf(s);if(i>=0)srcs.splice(i,1)}};
+function noise(t,dur,chain,curve,g){if(dur<=0||g<=.001)return;const s=ac.createBufferSource();s.buffer=NB;s.loop=true;let n=s;for(const [typ,f,q] of chain){const b=ac.createBiquadFilter();b.type=typ;b.frequency.value=f;if(q)b.Q.value=q;n.connect(b);n=b}
+ const ga=ac.createGain();ga.gain.value=0;n.connect(ga);ga.connect(mst);const c=new Float32Array(curve.length);for(let i=0;i<c.length;i++)c[i]=Math.max(0,curve[i]*g);ga.gain.setValueCurveAtTime(c,t,dur);s.start(t,Math.random()*1.5);s.stop(t+dur+.02);keep(s)}
+const kurve=(n,fn)=>{const a=[];for(let i=0;i<n;i++)a.push(fn(i/(n-1)));return a};
+function ton(t,f,g,len){if(g<=.001)return;const o=ac.createOscillator();o.type='sine';o.frequency.setValueAtTime(f*1.25,t);o.frequency.exponentialRampToValueAtTime(f,t+len*.6);const ga=ac.createGain();ga.gain.setValueAtTime(0,t);ga.gain.linearRampToValueAtTime(g,t+.008);ga.gain.exponentialRampToValueAtTime(.0008,t+len);o.connect(ga);ga.connect(mst);o.start(t);o.stop(t+len+.02);keep(o);
+ noise(t,len*.7,[['lowpass',180]],kurve(16,x=>Math.exp(-5*x)),g*.5)}
+function klick(t,f,g){noise(t,.012,[['bandpass',f,1.2]],[0,1,.35,0],g)}
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function herzZyklus(c,pk,t){const P=HP[pk],pm=c.pm?HP[c.pm]:null;
+ const basis=pk==='A'||pk==='P',spitze=pk==='M'||pk==='T',fern=pk==='K'||pk==='Ax';const s1=(spitze?1:.6)*(c.id==='ms'?1.5:1)*(fern?.4:1),s2=(basis?1:.6)*(c.id==='as'?.5:1)*(fern?.4:1);
+ ton(t,48,.55*s1,.12);ton(t+.3,66,.45*s2,.09);if(c.split)ton(t+.35,62,.32*s2,.08);
+ if(!c.typ)return;let g=pm?Math.exp(-dist(P,pm)/38):0;
+ if(fern)g=Math.min(g,.08);if(c.fort==='karotis'&&(pk==='A'||pk==='K'))g=Math.max(g,pk==='K'?.8:1);if(c.fort==='axilla'&&(pk==='M'||pk==='Ax'))g=pk==='Ax'?.8:1;if(c.id==='hocm'&&pk==='A')g=Math.min(g,.25);
+ if(c.insp){const ph=(ac.currentTime%4.2)/4.2;g*=ph<.4?1.35:.75}
+ g=.42*Math.max(.1,g);const ch=[['highpass',c.f*.45],['bandpass',c.f,.9]];
+ if(c.typ==='cres')noise(t+.05,.23,ch,kurve(24,x=>Math.pow(Math.sin(Math.PI*x),1.4)),g);
+ else if(c.typ==='late')noise(t+.07,.22,ch,kurve(24,x=>Math.pow(x,1.6)*Math.pow(1-x,.6)*2.3),g);
+ else if(c.typ==='band')noise(t+.025,.27,ch,kurve(12,x=>x<.08?x/.08:x>.92?(1-x)/.08:1),g*.8);
+ else if(c.typ==='decr')noise(t+.32,.3,[['highpass',420],['bandpass',c.f,1.1]],kurve(24,x=>Math.pow(1-x,1.5)),g*.9);
+ else if(c.typ==='rumb'){klick(t+.39,900,g*1.3);noise(t+.42,.28,[['lowpass',c.f],['highpass',40]],kurve(16,x=>Math.pow(1-x,.7)*.9+.1),g*1.6);noise(t+.71,.11,[['lowpass',c.f],['highpass',40]],kurve(10,x=>x),g*1.5)}}
+function lungenZyklus(c,pk,t){const q=(c.all||c.p[pk]||['ves','',1]);const [atem,neben,st]=q;
+ const ves=[['highpass',110],['lowpass',420]],bron=[['highpass',300],['bandpass',820,.6]];
+ const gA=atem==='abg'?.32:atem==='auf'?.03:1;
+ if(atem==='bron'){noise(t,1.45,bron,kurve(20,x=>Math.pow(Math.sin(Math.PI*x),.7)),.38);noise(t+1.7,1.9,bron,kurve(20,x=>Math.pow(Math.sin(Math.PI*x),.7)),.36)}
+ else{noise(t,1.5,ves,kurve(20,x=>Math.pow(Math.sin(Math.PI*x),.8)),.5*gA);noise(t+1.5,.9,ves,kurve(12,x=>(1-x)*.4),.5*gA*(neben==='giemen'?1.4:1))}
+ const n=st||1;
+ if(neben==='rg'){const k=Math.round(9+8*n);for(let i=0;i<k;i++)klick(t+.7+Math.random()*.8,450+Math.random()*350,(.18+Math.random()*.2)*n)}
+ else if(neben==='knister'){const k=Math.round(14+16*n);for(let i=0;i<k;i++)klick(t+1+Math.random()*.5,1100+Math.random()*700,(.08+Math.random()*.08)*n)}
+ else if(neben==='giemen'){[[430,.05],[610,.035],[160,.05]].forEach(([f,g],j)=>{const o=ac.createOscillator();o.type=j===2?'sawtooth':'triangle';o.frequency.value=f;const lf=ac.createOscillator();lf.frequency.value=5+j;const lg=ac.createGain();lg.gain.value=f*.012;lf.connect(lg);lg.connect(o.frequency);
+   let nn=o;if(j===2){const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=380;o.connect(lp);nn=lp}const ga=ac.createGain();ga.gain.value=0;nn.connect(ga);ga.connect(mst);const t1=t+1.6,d=2.3;
+   ga.gain.setValueCurveAtTime(new Float32Array(kurve(16,x=>Math.pow(Math.sin(Math.PI*x),.6)*g*n*1.6)),t1,d);o.start(t1);lf.start(t1);o.stop(t1+d+.02);lf.stop(t1+d+.02);keep(o);keep(lf)})}
+ else if(neben==='reiben'){[[1.05,.4],[1.65,.45]].forEach(([a,d])=>noise(t+a,d,[['bandpass',260,2.5]],kurve(40,x=>(Math.sin(Math.PI*x))*(.5+.5*Math.sign(Math.sin(x*60)))),.45*n))}}
+function stopAlle(){clearTimeout(loopT);loopT=0;const now=ac?ac.currentTime:0;srcs.slice().forEach(s=>{try{s.stop(now+.05)}catch(e){}});srcs=[]}
+function hoeren(c,art,pk){if(!audio())return;if(ac.state==='suspended')ac.resume();const key=art+pk+c.id;if(akt===key)return;akt=key;
+ mst.gain.cancelScheduledValues(ac.currentTime);mst.gain.setTargetAtTime(0,ac.currentTime,.02);stopAlle();if(!pk){akt=null;return}
+ const L=art==='herz'?60/72:4.2;let t=ac.currentTime+.08;setTimeout(()=>{if(akt===key)mst.gain.setTargetAtTime(.9,ac.currentTime,.04)},70);
+ const plan=()=>{while(t<ac.currentTime+L+.3){if(art==='herz')herzZyklus(c,pk,t);else lungenZyklus(c,pk,t);t+=L}loopT=setTimeout(plan,Math.min(600,L*400))};plan()}
+function still(){if(!ac)return;akt=null;mst.gain.setTargetAtTime(0,ac.currentTime,.05);setTimeout(()=>{if(!akt)stopAlle()},200)}
+/* ---------- Bilder ---------- */
+const VORN=`<defs><linearGradient id="ckHzG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a7a"/><stop offset=".55" stop-color="#e5483b"/><stop offset="1" stop-color="#8e1f17"/></linearGradient><radialGradient id="ckHzL" cx=".35" cy=".3" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="ckLuG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#64d2ff" stop-opacity=".16"/><stop offset="1" stop-color="#64d2ff" stop-opacity=".05"/></linearGradient><linearGradient id="ckKrG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c2c2e"/><stop offset="1" stop-color="#1c1c1e"/></linearGradient></defs><path class="kr" d="M130 12h40v22c12 9 32 13 54 17 24 4 36 18 40 38l10 72c5 40 3 92-5 139H31c-8-47-10-99-5-139l10-72c4-20 16-34 40-38 22-4 42-8 54-17z" fill="url(#ckKrG)"/><path class="lu" d="M138 70c-26-2-50 30-58 82-6 42-2 76 8 94 18 6 40 2 50-6 4-30 2-60-2-84z" fill="url(#ckLuG)"/><g transform="matrix(-1 0 0 1 300 0)"><path class="lu" d="M138 70c-26-2-50 30-58 82-6 42-2 76 8 94 18 6 40 2 50-6 4-30 2-60-2-84z" fill="url(#ckLuG)"/></g><path d="M134 128V86" stroke="#5e5ce6" stroke-opacity=".75" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M150 124c-2-14-4-24 2-32 8-10 22-8 26 2 2 6 0 12-2 18" stroke="#ff6b5e" stroke-opacity=".9" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M162 128c2-10 6-16 14-20" stroke="#7d7aff" stroke-opacity=".85" stroke-width="9" stroke-linecap="round" fill="none"/><path class="hz" d="M131 126c-5 16-5 36 2 48 15 20 44 26 72 20 9-16 2-42-12-58-12-14-30-22-48-20-7 1-12 4-14 10z" fill="url(#ckHzG)" fill-opacity=".85" stroke="#ff8a7a" stroke-opacity=".6" stroke-width="1"/><path d="M131 126c-5 16-5 36 2 48 15 20 44 26 72 20 9-16 2-42-12-58-12-14-30-22-48-20-7 1-12 4-14 10z" fill="url(#ckHzL)"/><path d="M170 124c6 24 16 46 32 68" fill="none" stroke="#5a1510" stroke-opacity=".55" stroke-width="1.6"/><path d="M134 150c14-2 26-10 34-24" fill="none" stroke="#5a1510" stroke-opacity=".4" stroke-width="1.2"/><g fill="none" stroke="#636366" stroke-opacity=".55" stroke-width="3.2" stroke-linecap="round"><path d="M139 76 C122 69 112 70 96 82"/><path d="M139 100 C122 93 90 94 74 114"/><path d="M139 124 C122 117 80 118 64 144"/><path d="M139 149 C122 142 74 143 58 175"/><path d="M139 174 C122 167 72 168 56 204"/><path d="M139 198 C122 191 74 192 58 230"/><path d="M139 220 C122 213 80 214 64 250"/><g transform="matrix(-1 0 0 1 300 0)"><path d="M139 76 C122 69 112 70 96 82"/><path d="M139 100 C122 93 90 94 74 114"/><path d="M139 124 C122 117 80 118 64 144"/><path d="M139 149 C122 142 74 143 58 175"/><path d="M139 174 C122 167 72 168 56 204"/><path d="M139 198 C122 191 74 192 58 230"/><path d="M139 220 C122 213 80 214 64 250"/></g></g><g fill="none" stroke="#48484a" stroke-width="1.4"><path d="M139 206c-14 14-34 28-58 46"/><g transform="matrix(-1 0 0 1 300 0)"><path d="M139 206c-14 14-34 28-58 46"/></g></g><path d="M138 58h24l-2 18 2 4v112l-8 12h-8l-8-12V80l2-4z" fill="#3a3a3c" fill-opacity=".9" stroke="#636366" stroke-width="1"/><path d="M146 204l4 14 4-14" fill="#3a3a3c" stroke="#636366" stroke-width="1"/><g fill="none" stroke="#8e8e93" stroke-width="4.5" stroke-linecap="round"><path d="M140 60c-18-7-42-8-66 0"/><g transform="matrix(-1 0 0 1 300 0)"><path d="M140 60c-18-7-42-8-66 0"/></g></g>`;
+const HINTEN=`<defs><linearGradient id="ckHzG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a7a"/><stop offset=".55" stop-color="#e5483b"/><stop offset="1" stop-color="#8e1f17"/></linearGradient><radialGradient id="ckHzL" cx=".35" cy=".3" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="ckLuG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#64d2ff" stop-opacity=".16"/><stop offset="1" stop-color="#64d2ff" stop-opacity=".05"/></linearGradient><linearGradient id="ckKrG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c2c2e"/><stop offset="1" stop-color="#1c1c1e"/></linearGradient></defs><path class="kr" d="M130 12h40v22c12 9 32 13 54 17 24 4 36 18 40 38l10 72c5 40 3 92-5 139H31c-8-47-10-99-5-139l10-72c4-20 16-34 40-38 22-4 42-8 54-17z" fill="url(#ckKrG)"/><path class="lu" d="M143 62c-28-2-52 30-58 82-5 44 0 80 12 100 18 6 36 2 46-8z" fill="url(#ckLuG)"/><g transform="matrix(-1 0 0 1 300 0)"><path class="lu" d="M143 62c-28-2-52 30-58 82-5 44 0 80 12 100 18 6 36 2 46-8z" fill="url(#ckLuG)"/></g><g fill="none" stroke="#636366" stroke-opacity=".5" stroke-width="3.2" stroke-linecap="round"><path d="M144 74 C128 66 98 68 84 92"/><path d="M144 96 C128 88 84 90 70 114"/><path d="M144 118 C128 110 76 112 62 136"/><path d="M144 140 C128 132 72 134 58 158"/><path d="M144 162 C128 154 70 156 56 180"/><path d="M144 184 C128 176 72 178 58 202"/><path d="M144 206 C128 198 76 200 62 224"/><path d="M144 226 C128 218 84 220 70 244"/><g transform="matrix(-1 0 0 1 300 0)"><path d="M144 74 C128 66 98 68 84 92"/><path d="M144 96 C128 88 84 90 70 114"/><path d="M144 118 C128 110 76 112 62 136"/><path d="M144 140 C128 132 72 134 58 158"/><path d="M144 162 C128 154 70 156 56 180"/><path d="M144 184 C128 176 72 178 58 202"/><path d="M144 206 C128 198 76 200 62 224"/><path d="M144 226 C128 218 84 220 70 244"/></g></g><g fill="#2c2c2e" fill-opacity=".85" stroke="#636366" stroke-width="1.2"><path d="M82 68l48 8c-2 34-10 62-26 88-12-20-20-52-22-96z"/><g transform="matrix(-1 0 0 1 300 0)"><path d="M82 68l48 8c-2 34-10 62-26 88-12-20-20-52-22-96z"/></g></g><g fill="#3a3a3c" stroke="#636366" stroke-width="1"><rect x="144" y="34" width="12" height="10" rx="3"/><rect x="144" y="48" width="12" height="10" rx="3"/><rect x="144" y="62" width="12" height="10" rx="3"/><rect x="144" y="76" width="12" height="10" rx="3"/><rect x="144" y="90" width="12" height="10" rx="3"/><rect x="144" y="104" width="12" height="10" rx="3"/><rect x="144" y="118" width="12" height="10" rx="3"/><rect x="144" y="132" width="12" height="10" rx="3"/><rect x="144" y="146" width="12" height="10" rx="3"/><rect x="144" y="160" width="12" height="10" rx="3"/><rect x="144" y="174" width="12" height="10" rx="3"/><rect x="144" y="188" width="12" height="10" rx="3"/><rect x="144" y="202" width="12" height="10" rx="3"/><rect x="144" y="216" width="12" height="10" rx="3"/><rect x="144" y="230" width="12" height="10" rx="3"/><rect x="144" y="244" width="12" height="10" rx="3"/><rect x="144" y="258" width="12" height="10" rx="3"/></g><g fill="none" stroke="#636366" stroke-width="4.5" stroke-linecap="round"><path d="M140 60c-18-7-42-8-66 0"/><g transform="matrix(-1 0 0 1 300 0)"><path d="M140 60c-18-7-42-8-66 0"/></g></g>`;
+const STETH=g=>`<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 2v12" stroke="${g?'#c9a227':'#8e8e93'}" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="28" r="16" fill="${g?'#ffd60a':'#d1d1d6'}"/><circle cx="24" cy="28" r="12.5" fill="${g?'#f5c542':'#aeaeb2'}"/><circle cx="24" cy="28" r="9" fill="${g?'#fff3c4':'#e5e5ea'}" opacity=".9"/><circle cx="19.5" cy="23.5" r="2.4" fill="#fff" opacity=".7"/></svg>`;
+const ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 3v5a5 5 0 0 0 10 0V3"/><path d="M11 13v2a5 5 0 0 0 10 0v-1"/><circle cx="21" cy="12" r="1.9"/></svg>';
+/* ---------- Aussehen ---------- */
+const css=`.ck-ausk{position:fixed;inset:0;z-index:2147483540;display:grid;place-items:end center;background:rgba(0,0,0,0);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0);transition:background .5s ${EZ},backdrop-filter .5s ${EZ},-webkit-backdrop-filter .5s ${EZ};font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;letter-spacing:-.01em;color:#f5f5f7}
+.ck-ausk.in{background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.ck-ausk .sh{width:min(1000px,100vw);max-height:94vh;overflow:auto;box-sizing:border-box;background:#1c1c1e;border-radius:28px 28px 0 0;border:.5px solid rgba(255,255,255,.1);border-bottom:0;padding:10px 24px 26px;transform:translateY(100%);transition:transform .65s ${EZ};overscroll-behavior:contain}
+.ck-ausk.in .sh{transform:none}.ck-ausk .grab{width:38px;height:5px;border-radius:3px;background:rgba(255,255,255,.22);margin:0 auto 12px}
+.ck-ausk .hd{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.ck-ausk .ey{font-size:12px;font-weight:600;color:#64d2ff;text-transform:uppercase;letter-spacing:.05em}.ck-ausk h2{margin:2px 0 0;font-size:26px;font-weight:700;letter-spacing:-.03em}
+.ck-ausk .x{all:unset;cursor:pointer;width:32px;height:32px;border-radius:50%;background:rgba(120,120,128,.24);display:grid;place-items:center;font-size:15px;color:#c7c7cc}.ck-ausk .x:hover{background:rgba(120,120,128,.36)}
+.ck-ausk .seg{display:inline-flex;padding:2px;border-radius:10px;background:rgba(118,118,128,.24);position:relative}
+.ck-ausk .seg button{all:unset;cursor:pointer;position:relative;z-index:1;padding:6px 16px;font-size:13px;font-weight:600;border-radius:8px;color:#f5f5f7;transition:color .2s}.ck-ausk .seg i{position:absolute;top:2px;bottom:2px;left:2px;border-radius:8px;background:#636366;box-shadow:0 3px 8px rgba(0,0,0,.2);transition:transform .45s ${EZ},width .45s ${EZ}}
+.ck-ausk .seg b{color:#30d158;margin-left:5px}
+.ck-ausk .bd{display:grid;grid-template-columns:minmax(260px,1fr) minmax(280px,1.05fr);gap:22px;margin-top:16px}@media (max-width:720px){.ck-ausk .bd{grid-template-columns:1fr}}
+.ck-ausk .th{position:relative;background:#000;border-radius:22px;padding:14px 12px 8px;overflow:hidden;touch-action:none}
+.ck-ausk .th svg.k{width:100%;height:auto;display:block}.ck-ausk .kr{stroke:#48484a;stroke-width:1.2}.ck-ausk .ln{fill:none;stroke:#48484a;stroke-width:1.4}.ck-ausk .rp path{fill:none;stroke:#3a3a3c;stroke-width:1.6}.ck-ausk .lu{stroke:rgba(100,210,255,.22);stroke-width:1}
+.ck-ausk .pt{cursor:pointer}.ck-ausk .pt circle.r{fill:rgba(10,132,255,.16);stroke:#0a84ff;stroke-width:1.6;transition:fill .25s,stroke .25s,r .35s ${EZ}}.ck-ausk .pt circle.c{fill:#0a84ff;transition:fill .25s}
+.ck-ausk .pt.g circle.r{stroke:#30d158;fill:rgba(48,209,88,.16)}.ck-ausk .pt.g circle.c{fill:#30d158}.ck-ausk .pt.on circle.r{r:15}
+.ck-ausk .pt.w circle.r{stroke:#ffd60a;fill:rgba(255,214,10,.22)}.ck-ausk .pt.w circle.c{fill:#ffd60a}.ck-ausk .pt.rf circle.r{stroke:#ff9f0a;stroke-dasharray:3 3}
+.ck-ausk .pt text{fill:#98989d;font:600 8.5px -apple-system,system-ui;text-anchor:middle;pointer-events:none}
+.ck-ausk .st{position:absolute;left:0;top:0;width:58px;height:58px;margin:-29px 0 0 -29px;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5));will-change:transform;transition:opacity .3s;opacity:0}.ck-ausk .st svg{width:100%;height:100%}.ck-ausk .th.an.drin .st{opacity:1}.ck-ausk .th.an{cursor:none}
+.ck-ausk .wl{display:flex;align-items:center;gap:10px;margin-top:6px;height:34px}.ck-ausk .wl canvas{flex:1;height:34px;width:100%}.ck-ausk .wl span{font-size:12px;color:#98989d;white-space:nowrap;min-width:150px}
+.ck-ausk .ok-ton{display:flex;align-items:center;justify-content:center;gap:10px;position:absolute;inset:0;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:opacity .4s ${EZ}}.ck-ausk .ok-ton.weg{opacity:0;pointer-events:none}
+.ck-ausk .btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:999px;background:#0a84ff;color:#fff;font-weight:600;font-size:14px;transition:transform .15s ${EZ},opacity .2s,background .2s}.ck-ausk .btn:active{transform:scale(.96)}.ck-ausk .btn[disabled]{opacity:.35;cursor:default}.ck-ausk .btn.gr{background:rgba(120,120,128,.24);color:#f5f5f7}
+.ck-ausk .pn h4{margin:0 0 4px;font-size:13px;color:#98989d;font-weight:600;text-transform:uppercase;letter-spacing:.04em}.ck-ausk .pn p.hint{margin:0 0 14px;color:#c7c7cc;font-size:14px;line-height:1.45}
+.ck-ausk .gh{display:flex;gap:6px;margin:0 0 16px}.ck-ausk .gh i{width:9px;height:9px;border-radius:50%;background:#3a3a3c;transition:background .3s}.ck-ausk .gh i.j{background:#30d158}
+.ck-ausk .fr{margin:0 0 14px}.ck-ausk .fr>b{display:block;font-size:13px;font-weight:600;margin-bottom:7px}.ck-ausk .ch{display:flex;flex-wrap:wrap;gap:6px}
+.ck-ausk .ch button{all:unset;cursor:pointer;padding:7px 13px;border-radius:999px;background:#2c2c2e;font-size:13.5px;transition:background .2s,color .2s,transform .15s ${EZ}}.ck-ausk .ch button:hover{background:#3a3a3c}.ck-ausk .ch button.s{background:#0a84ff;color:#fff}.ck-ausk .ch button:active{transform:scale(.95)}
+.ck-ausk .ch button.ok{background:rgba(48,209,88,.25);color:#30d158}.ck-ausk .ch button.no{background:rgba(255,69,58,.22);color:#ff6961}.ck-ausk .zu .ch button{cursor:default}
+.ck-ausk .pmw{font-size:13.5px;color:#c7c7cc;padding:8px 12px;border-radius:12px;background:#2c2c2e;display:inline-block}.ck-ausk .pmw.s{background:rgba(10,132,255,.2);color:#64d2ff}
+.ck-ausk .rs{font-size:13px;margin-top:6px;color:#98989d}.ck-ausk .rs b{color:#f5f5f7}
+.ck-ausk .vg{padding:12px 14px;border-radius:14px;background:#2c2c2e;font-size:14px;line-height:1.45;margin-bottom:12px}.ck-ausk .vg small{display:block;color:#98989d;font-size:12px;margin-bottom:3px}
+.ck-ausk .mc{display:grid;gap:8px}.ck-ausk .mc button{all:unset;box-sizing:border-box;cursor:pointer;padding:12px 14px;border-radius:14px;background:#2c2c2e;font-size:14.5px;transition:background .2s,opacity .3s}.ck-ausk .mc button:hover{background:#3a3a3c}
+.ck-ausk .mc button.ok{background:rgba(48,209,88,.25)}.ck-ausk .mc button.no{background:rgba(255,69,58,.22)}.ck-ausk .mc.zu button:not(.ok):not(.no){opacity:.4}
+.ck-ausk .er{margin-top:14px;padding:14px;border-radius:16px;background:#2c2c2e;font-size:14px;line-height:1.5}.ck-ausk .er b.t{display:block;font-size:16px;margin-bottom:4px}.ck-ausk .er .ck-dz{margin-top:10px}
+.ck-ausk .step{animation:ckAuskIn .5s ${EZ} both}@keyframes ckAuskIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.ck-ausk-b{position:absolute;top:clamp(14px,2.4vw,26px);z-index:6;width:38px;height:38px;border-radius:50%;border:0;background:rgba(120,120,128,.24);color:#f5f5f7;display:grid;place-items:center;cursor:pointer;transition:background .2s,transform .15s,right .45s ${EZ}}.ck-ausk-b:hover{background:rgba(120,120,128,.36)}.ck-ausk-b:active{transform:scale(.92)}.ck-ausk-b svg{width:19px;height:19px}
+.ck-ausk-b .dot{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:#0a84ff;box-shadow:0 0 0 2px #000;transform:scale(0);transition:transform .4s ${EZ}}.ck-ausk-b.neu .dot{transform:scale(1)}
+.ck-ausk-tip{position:fixed;z-index:2147483500;padding:7px 11px;border-radius:10px;background:#1c1c1e;border:.5px solid rgba(255,255,255,.14);color:#f5f5f7;font:500 12px -apple-system,system-ui;pointer-events:none;opacity:0;transition:opacity .2s}.ck-ausk-tip.on{opacity:1}
+html.ck-light .ck-ausk .sh{background:#fff!important;color:#1d1d1f!important}html.ck-light .ck-ausk .ch button,html.ck-light .ck-ausk .mc button,html.ck-light .ck-ausk .vg,html.ck-light .ck-ausk .er,html.ck-light .ck-ausk .pmw{background:#f2f2f7!important;color:#1d1d1f!important}html.ck-light .ck-ausk .ch button.s{background:#0a84ff!important;color:#fff!important}html.ck-light .ck-ausk .rs b{color:#1d1d1f!important}html.ck-light .ck-ausk .th{background:#000!important}html.ck-light .ck-ausk .th .wl span{color:#98989d!important}`;
+const s0=document.createElement('style');s0.id='ck-ausk-css';s0.textContent=css;document.head.append(s0);
+const E=(t,c,p,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;if(p)p.append(e);return e};
+const SVGNS='http://www.w3.org/2000/svg';
+/* ---------- Fenster ---------- */
+function oeffnen(start){if(document.querySelector('.ck-ausk'))return;const FL=fall();let art=start||(stand().herz&&!stand().lunge?'lunge':'herz');
+ const ov=E('div','ck-ausk');ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Daily-Auskultation');const sh=E('div','sh',ov);E('div','grab',sh);
+ const hd=E('div','hd',sh);const tl=E('div',null,hd);const d=new Date();E('div','ey',tl,'Daily · Auskultation · '+d.toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'}));const h2=E('h2',null,tl);
+ const rt=E('div',null,hd);rt.style.cssText='display:flex;align-items:center;gap:10px';const seg=E('div','seg',rt);const si=E('i',null,seg);const sb={};
+ [['herz','Fall 1 · Herz'],['lunge','Fall 2 · Lunge']].forEach(([k,t])=>{const b=E('button',null,seg,t);b.type='button';b.onclick=()=>wechsel(k);sb[k]=b});
+ const x=E('button','x',rt,'✕');x.type='button';x.setAttribute('aria-label','Schließen');x.onclick=zu;
+ const bd=E('div','bd',sh);const th=E('div','th',bd);const pn=E('div','pn',bd);
+ document.body.append(ov);requestAnimationFrame(()=>requestAnimationFrame(()=>ov.classList.add('in')));
+ /* wegwischen nach unten */
+ let y0=null;sh.addEventListener('pointerdown',e=>{if(e.target.closest('.th,button'))return;if(sh.scrollTop>0)return;y0=e.clientY});addEventListener('pointerup',()=>{y0=null});sh.addEventListener('pointermove',e=>{if(y0==null)return;const dy=e.clientY-y0;if(dy>0){sh.style.transition='none';sh.style.transform=`translateY(${dy}px)`}if(dy>140){y0=null;zu()}});
+ sh.addEventListener('pointerup',()=>{if(sh.style.transform&&!ov._zu){sh.style.transition='';sh.style.transform=''}});
+ const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();zu()}};document.addEventListener('keydown',key,true);
+ ov.addEventListener('click',e=>{if(e.target===ov)zu()});
+ let raf=0;
+ function zu(){if(ov._zu)return;ov._zu=1;still();cancelAnimationFrame(raf);document.removeEventListener('keydown',key,true);sh.style.transition='';sh.style.transform='';ov.classList.remove('in');setTimeout(()=>{ov.remove();knopf()},RM?1:600)}
+ function segPos(){const b=sb[art];si.style.width=b.offsetWidth+'px';si.style.transform=`translateX(${b.offsetLeft-2}px)`;const s=stand();for(const k in sb){sb[k].querySelector('b')?.remove();if(s[k])E('b',null,sb[k],s[k].ok?'✓':'·')}}
+ function wechsel(k){if(k===art&&th.childNodes.length)return;art=k;still();segPos();aufbau()}
+ function aufbau(){th.innerHTML='';pn.innerHTML='';const c=FL[art],PTS=art==='herz'?HP:LP;h2.textContent=art==='herz'?'Herz · von vorne':'Lunge · von hinten';
+  const gold=window.ckDienst&&window.ckDienst.hat('Goldenes Stethoskop');
+  const svg=document.createElementNS(SVGNS,'svg');svg.setAttribute('viewBox','0 0 300 300');svg.setAttribute('class','k');svg.innerHTML=art==='herz'?VORN:HINTEN;th.append(svg);
+  const st=E('div','st',th);st.innerHTML=STETH(gold);
+  const wl=E('div','wl',th);const cv=E('canvas',null,wl);const wt=E('span',null,wl,'Stethoskop auf einen Punkt halten');
+  const pe={};for(const k in PTS){const P=PTS[k];const g=document.createElementNS(SVGNS,'g');g.setAttribute('class','pt');g.dataset.k=k;g.innerHTML=`<circle class="r" cx="${P.x}" cy="${P.y}" r="11"/><circle class="c" cx="${P.x}" cy="${P.y}" r="3.2"/><text x="${P.x}" y="${P.y+24}">${art==='herz'?k:k}</text>`;svg.append(g);pe[k]=g;
+   const t=document.createElementNS(SVGNS,'title');t.textContent=P.n+(P.k?' · '+P.k:'');g.append(t)}
+  const tonOk=E('div','ok-ton',th);const tb=E('button','btn',tonOk,'🎧 Stethoskop anlegen');tb.type='button';
+  if(ac&&ac.state==='running'){tonOk.classList.add('weg');th.classList.add('an')}
+  tb.onclick=()=>{audio();if(ac&&ac.state==='suspended')ac.resume();tonOk.classList.add('weg');th.classList.add('an')};
+  /* Stethoskop folgt der Maus, rastet an Punkten ein */
+  const gehoert=new Set();let cur=null,tx=-100,ty=-100,sx=-100,sy=-100,modus=null,onPick=null;
+  const toSvg=e=>{const r=svg.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*300,y:(e.clientY-r.top)/r.height*300,r}};
+  const setze=k=>{if(cur===k)return;cur=k;for(const p in pe)pe[p].classList.toggle('on',p===k);
+   if(k){gehoert.add(k);pe[k].classList.add('g');upd();wt.textContent=PTS[k].n+(PTS[k].k?' · '+PTS[k].k:'');if(tonOk.classList.contains('weg'))hoeren(c,art,k)}else{wt.textContent='Stethoskop auf einen Punkt halten';still()}};
+  th.addEventListener('pointermove',e=>{const p=toSvg(e);th.classList.add('drin');let best=null,bd2=1e9;for(const k in PTS){const dd=dist(p,PTS[k]);if(dd<bd2){bd2=dd;best=k}}
+   const snap=cur&&dist(p,PTS[cur])<30?cur:(bd2<20?best:null);const r=p.r,sc=r.width/300;const tr=th.getBoundingClientRect();
+   if(snap){tx=r.left-tr.left+PTS[snap].x*sc;ty=r.top-tr.top+PTS[snap].y*sc}else{tx=e.clientX-tr.left;ty=e.clientY-tr.top}setze(snap)});
+  th.addEventListener('pointerleave',()=>{th.classList.remove('drin');setze(null)});
+  th.addEventListener('pointerdown',e=>{const p=toSvg(e);for(const k in PTS){if(dist(p,PTS[k])<22){if(modus&&onPick){onPick(k);return}setze(cur===k&&e.pointerType!=='mouse'?null:k);const tr=th.getBoundingClientRect(),sc=p.r.width/300;tx=p.r.left-tr.left+PTS[k].x*sc;ty=p.r.top-tr.top+PTS[k].y*sc;th.classList.add('drin');return}}});
+  const x2=cv.getContext('2d');const buf=new Uint8Array(512);
+  const loop=()=>{const kk=RM?1:cur?.5:.28;sx+=(tx-sx)*kk;sy+=(ty-sy)*kk;st.style.transform=`translate(${sx}px,${sy}px) scale(${cur?1.06:1})`;
+   const w=cv.clientWidth,h=cv.clientHeight,dpr=devicePixelRatio||1;if(cv.width!==w*dpr){cv.width=w*dpr;cv.height=h*dpr}x2.setTransform(dpr,0,0,dpr,0,0);x2.clearRect(0,0,w,h);x2.strokeStyle=art==='herz'?'#ff453a':'#64d2ff';x2.lineWidth=1.6;x2.beginPath();
+   if(ana&&cur){ana.getByteTimeDomainData(buf);for(let i=0;i<buf.length;i++){const xx=i/buf.length*w,yy=h/2+(buf[i]-128)/128*h*1.6;i?x2.lineTo(xx,yy):x2.moveTo(xx,yy)}}else{x2.moveTo(0,h/2);x2.lineTo(w,h/2)}x2.stroke();raf=requestAnimationFrame(loop)};cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+  /* rechte Seite: Schritte */
+  const s=stand();const fertig=s[art];
+  const upd=()=>{ghs.forEach((i,j)=>i.classList.toggle('j',j<gehoert.size));if(weiter)weiter.disabled=gehoert.size<Math.min(3,Object.keys(PTS).length)};
+  E('h4',null,pn,'1 · Hören');E('p','hint',pn,art==='herz'?'Halte das Stethoskop nacheinander auf die 5 Auskultationspunkte. Wo ist das Geräusch am lautesten? Prüfe mit Karotis und Axilla, wohin es fortgeleitet wird. Kopfhörer helfen.':'Halte das Stethoskop auf die Lungenfelder. Ein Atemzyklus dauert gut 4 Sekunden. Vergleiche rechts und links.');
+  const gh=E('div','gh',pn);const ghs=Object.keys(PTS).map(()=>E('i',null,gh));let weiter=null;
+  if(fertig){const er=E('div','er',pn);E('b','t',er,(fertig.ok?'✓ Heute gelöst: ':'Heute: ')+c.dx);E('div',null,er,c.e);const n=E('div','rs',er);n.textContent='Neuer Fall morgen. Hören kannst du trotzdem weiter.';if(window.ckDienst)er.append(window.ckDienst.zeile());return}
+  weiter=E('button','btn',pn,'Weiter zum Befund');weiter.type='button';weiter.disabled=true;weiter.onclick=()=>{weiter.remove();befund()};upd();
+  function befund(){const box=E('div','step',pn);E('h4',null,box,'2 · Befund');const ant={};const fr={};
+   const chips=(key,t,opts)=>{const f=E('div','fr',box);E('b',null,f,t);const ch=E('div','ch',f);fr[key]=ch;opts.forEach(([v,l])=>{const b=E('button',null,ch,l);b.type='button';b.dataset.v=v;b.onclick=()=>{if(box.classList.contains('zu'))return;ant[key]=v;[...ch.children].forEach(z=>z.classList.toggle('s',z===b));if(key==='zeit')sichtbar();pruefOk()}});return f};
+   const pick=(key,t,multi)=>{const f=E('div','fr',box);E('b',null,f,t);const w=E('div','pmw',f,multi?'Tippe am Thorax alle auffälligen Punkte an':'Tippe am Thorax auf den Punkt');fr[key]=w;const set=new Set();
+    const an=()=>{modus=key;onPick=k=>{if(box.classList.contains('zu'))return;if(multi){set.has(k)?set.delete(k):set.add(k);ant[key]=[...set]}else{set.clear();set.add(k);ant[key]=k}for(const p in pe)pe[p].classList.toggle('w',set.has(p));w.classList.add('s');w.textContent=[...set].map(z=>PTS[z].n).join(', ')||'–';pruefOk()}};an();return f};
+   let fC,fP,fF;
+   if(art==='herz'){chips('zeit','Geräusch',OPT.zeit);fC=chips('char','Charakter',OPT.char);fP=pick('pm','Punctum maximum',false);fF=chips('fort','Fortleitung',OPT.fort)}
+   else{chips('atem','Atemgeräusch (dort, wo es auffällt)',OPT.atem);chips('neben','Nebengeräusch',OPT.neben);fP=pick('wo','Wo?',true)}
+   const sichtbar=()=>{const kein=ant.zeit==='kein';[fC,fP,fF].forEach(f=>{if(f&&art==='herz')f.style.display=kein?'none':''})};
+   const pb=E('button','btn',box,'Befund prüfen');pb.type='button';pb.disabled=true;
+   const pruefOk=()=>{const need=art==='herz'?(ant.zeit==='kein'?['zeit']:['zeit','char','pm','fort']):['atem','neben'];if(!pb)return;pb.disabled=!need.every(k=>ant[k]!=null)};
+   pb.onclick=()=>{box.classList.add('zu');modus=null;onPick=null;pb.remove();let ok=0,n=0;
+    const mark=(key,soll)=>{n++;const ch=fr[key];const gut=ant[key]===soll;if(gut)ok++;if(ch&&ch.classList.contains('ch'))[...ch.children].forEach(b=>{if(b.dataset.v===soll)b.classList.add('ok');else if(b.dataset.v===ant[key])b.classList.add('no')})};
+    if(art==='herz'){mark('zeit',c.zeit);if(c.zeit!=='kein'){mark('char',c.char);mark('fort',c.fort);n++;const pmOk=ant.pm===c.pm;if(pmOk)ok++;fr.pm.textContent=(pmOk?'✓ ':'✗ ')+(ant.pm?HP[ant.pm].n:'–')+(pmOk?'':' · richtig: '+HP[c.pm].n);for(const p in pe){pe[p].classList.remove('w');if(p===c.pm)pe[p].classList.add('w')}}}
+    else{mark('atem',c.atem);mark('neben',c.neben);n++;const a=new Set(ant.wo||[]),b=new Set(c.wo);const inter=[...a].filter(z=>b.has(z)).length,uni=new Set([...a,...b]).size;const woOk=uni===0||inter/uni>=.5;if(woOk)ok++;
+     fr.wo.textContent=(woOk?'✓ ':'✗ ')+(c.wo.length?'richtig: '+c.wo.map(z=>LP[z].n).join(', '):'richtig: nirgends auffällig');for(const p in pe){pe[p].classList.remove('w');if(b.has(p))pe[p].classList.add('w')}}
+    const r=E('div','rs',box);r.innerHTML=`Befund: <b>${ok} von ${n}</b> richtig`;diagnose(ok,n)}}
+  function diagnose(ok,n){const box=E('div','step',pn);box.style.marginTop='18px';E('h4',null,box,'3 · Diagnose');const vg=E('div','vg',box);E('small',null,vg,'Patient:in');vg.append(c.v);
+   const mc=E('div','mc',box);[c.dx,...c.alt].sort(()=>Math.random()-.5).forEach(o=>{const b=E('button',null,mc,o);b.type='button';b.onclick=()=>{if(mc.classList.contains('zu'))return;mc.classList.add('zu');const gut=o===c.dx;
+    [...mc.children].forEach(z=>{if(z.textContent===c.dx)z.classList.add('ok')});if(!gut)b.classList.add('no');
+    const s=stand();s[art]={ok:gut,bef:ok+'/'+n};F.JS(SK,s);let res=null;if(gut&&window.ckDienst)res=window.ckDienst.erfolg('ausk');
+    const er=E('div','er step',box);E('b','t',er,gut?'Richtig: '+c.dx:'Es war: '+c.dx);E('div',null,er,c.e);if(window.ckDienst){er.append(window.ckDienst.zeile());const pbx=window.ckDienst.preisBox(res);if(pbx)er.append(pbx)}
+    const nx=E('div',null,er);nx.style.cssText='display:flex;gap:8px;margin-top:12px';const andere=art==='herz'?'lunge':'herz';
+    if(!stand()[andere]){const b2=E('button','btn',nx,andere==='lunge'?'Weiter zu Fall 2 · Lunge':'Weiter zu Fall 1 · Herz');b2.type='button';b2.onclick=()=>wechsel(andere)}else{const b3=E('button','btn gr',nx,'Fertig für heute');b3.type='button';b3.onclick=zu}
+    segPos();er.scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'})}})}}
+ segPos();aufbau();requestAnimationFrame(segPos)}
+/* ---------- Knopf oben ---------- */
+let tipEl=null;
+function knopf(){const thm=document.querySelector('.ck-thm');if(!thm)return;let b=document.querySelector('.ck-ausk-b');
+ if(!b){b=document.createElement('button');b.type='button';b.className='ck-ausk-b';b.innerHTML=ICO+'<span class="dot"></span>';b.setAttribute('aria-label','Daily-Auskultation');b.onclick=()=>{if(tipEl)tipEl.classList.remove('on');oeffnen()};thm.parentNode.insertBefore(b,thm);
+  b.addEventListener('mouseenter',()=>{if(!tipEl){tipEl=E('div','ck-ausk-tip',document.body)}tipEl.textContent=offen()?'Daily-Auskultation · heute noch offen':'Daily-Auskultation · heute geschafft ✓';const r=b.getBoundingClientRect();tipEl.style.top=(r.bottom+8)+'px';tipEl.style.left=Math.max(8,r.left-60)+'px';tipEl.classList.add('on')});
+  b.addEventListener('mouseleave',()=>{if(tipEl)tipEl.classList.remove('on')})}
+ if(!b.dataset.pl){b.dataset.pl=1;F.platz(b,0)}b.classList.toggle('neu',offen())}
+window.ckAusk=oeffnen;F.wort('auskultation',()=>oeffnen());F.wort('abhören',()=>oeffnen());F.wort('stethoskop',()=>oeffnen());
+let n=0;const boot=()=>{knopf();if(++n<30)setTimeout(boot,n<10?700:3000)};setTimeout(boot,1000);setInterval(knopf,60000);
+})();
+
+/* ===== 1.43 H2: Übergänge (ck-flow): Fenster wachsen aus dem angeklickten Knopf, Blätter gleiten von unten und lassen sich wegwischen, Apple-Kurve überall ===== */
+(()=>{if(window.__ckFlow)return;window.__ckFlow=1;const EZ='cubic-bezier(.32,.72,0,1)',RM=matchMedia('(prefers-reduced-motion: reduce)').matches;if(RM)return;
+const css=`.ck-ov{transition:opacity .32s ${EZ},backdrop-filter .5s ${EZ},-webkit-backdrop-filter .5s ${EZ}!important}
+.ck-ov:not(.in){-webkit-backdrop-filter:blur(0) saturate(100%)!important;backdrop-filter:blur(0) saturate(100%)!important}
+.ck-ov>.ck-spot,.ck-ov>.ck-sheet,.ck-ov>div:not(.ck-hs):first-child{transform-origin:var(--ck-o,50% 0)}
+.ck-ov>.ck-spot{transform:scale(.55)!important;opacity:0;transition:transform .55s ${EZ},opacity .28s ${EZ}!important}
+.ck-ov.in>.ck-spot{transform:none!important;opacity:1}
+.ck-hs{animation:ckhsUp .62s ${EZ}!important;transition:transform .3s ${EZ},opacity .25s ${EZ}}
+@keyframes ckhsUp{from{transform:translateY(70vh)}to{transform:none}}
+.ck-ov:not(.in)>.ck-hs{transform:translateY(48px);opacity:0}
+.ck-hs.ck-drag{transition:none!important}
+.ck-hs::before{content:"";position:absolute;top:7px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:rgba(255,255,255,.2)}
+html.ck-light .ck-hs::before{background:rgba(0,0,0,.18)}
+.ck-t{transition:transform .32s ${EZ},box-shadow .32s ${EZ}!important}
+.ck-pill .lv .fg,.ck-pill .lb .pb i{transition-timing-function:${EZ}!important}`;
+const st=document.createElement('style');st.id='ck-flow-css';st.textContent=css;document.head.append(st);
+/* letzter Klickpunkt = Ursprung fürs nächste Fenster */
+let lx=innerWidth/2,ly=60,lt=0;
+addEventListener('pointerdown',e=>{lx=e.clientX;ly=e.clientY;lt=Date.now()},true);
+addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'||e.key==='/'){const s=document.querySelector('.ck-srch,.ck-pill');if(s){const r=s.getBoundingClientRect();lx=r.left+r.width/2;ly=r.top+r.height/2;lt=Date.now()}}},true);
+const origin=el=>{const r=el.getBoundingClientRect();if(!r.width)return;const fresh=Date.now()-lt<1500;const x=fresh?lx:innerWidth/2,y=fresh?ly:0;el.style.setProperty('--ck-o',`${Math.round(x-r.left)}px ${Math.round(y-r.top)}px`)};
+/* Blatt nach unten wegwischen */
+function wisch(el){if(el.__w)return;el.__w=1;let y0=null,dy=0;
+ el.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('button,a,input,textarea,select,canvas,[contenteditable],.ck-bj'))return;if(el.scrollTop>2)return;y0=e.clientY;dy=0});
+ addEventListener('pointermove',e=>{if(y0==null)return;dy=Math.max(0,e.clientY-y0);if(dy>6){el.classList.add('ck-drag');el.style.transform=`translateY(${dy}px)`}},{passive:true});
+ addEventListener('pointerup',()=>{if(y0==null)return;y0=null;el.classList.remove('ck-drag');if(dy>130){el.style.transform=`translateY(${dy+60}px)`;el.style.opacity='0';document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))}else{el.style.transform=''}dy=0})}
+new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1)continue;
+ if(n.classList.contains('ck-ov')){const p=n.firstElementChild;if(p&&!p.classList.contains('ck-hs'))origin(p);if(p&&p.classList.contains('ck-hs'))wisch(p)}
+ else if(n.classList.contains('ck-hs'))wisch(n)}}).observe(document.body,{childList:true,subtree:true});
+})();
+
+/* Kleiner QR-Code-Generator (Byte-Modus, Fehlerkorrektur M, Version 1–20), nach dem Verfahren von Nayuki (MIT) */
+window.ckQR=window.ckQR||(()=>{
+const ECW=[-1,10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26],NB=[-1,1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16];
+const raw=v=>{let r=(16*v+128)*v+64;if(v>=2){const n=Math.floor(v/7)+2;r-=(25*n-10)*n-55;if(v>=7)r-=36}return r};
+const dcw=v=>Math.floor(raw(v)/8)-ECW[v]*NB[v];
+const mul=(x,y)=>{let z=0;for(let i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11D);z^=((y>>>i)&1)*x}return z};
+const div=d=>{const r=new Array(d).fill(0);r[d-1]=1;let root=1;for(let i=0;i<d;i++){for(let j=0;j<d;j++){r[j]=mul(r[j],root);if(j+1<d)r[j]^=r[j+1]}root=mul(root,2)}return r};
+const rem=(data,dv)=>{const r=new Array(dv.length).fill(0);for(const b of data){const f=b^r.shift();r.push(0);dv.forEach((c,i)=>r[i]^=mul(c,f))}return r};
+return function(text){const bytes=[...new TextEncoder().encode(text)];let v=1,cc;
+ for(;v<=20;v++){cc=v<10?8:16;if(4+cc+bytes.length*8<=dcw(v)*8)break}if(v>20)throw new Error('QR: Text zu lang');
+ const bits=[];const put=(val,n)=>{for(let i=n-1;i>=0;i--)bits.push((val>>>i)&1)};put(4,4);put(bytes.length,cc);bytes.forEach(b=>put(b,8));
+ const cap=dcw(v)*8;put(0,Math.min(4,cap-bits.length));put(0,(8-bits.length%8)%8);
+ const data=[];for(let i=0;i<bits.length;i+=8){let b=0;for(let j=0;j<8;j++)b=b<<1|bits[i+j];data.push(b)}for(let p=0xEC;data.length<dcw(v);p^=0xEC^0x11)data.push(p);
+ const nb=NB[v],el=ECW[v],rc=Math.floor(raw(v)/8),ns=nb-rc%nb,sl=Math.floor(rc/nb),dv=div(el),blocks=[];
+ for(let i=0,k=0;i<nb;i++){const d=data.slice(k,k+sl-el+(i<ns?0:1));k+=d.length;const e=rem(d,dv);if(i<ns)d.push(0);blocks.push(d.concat(e))}
+ const cw=[];for(let i=0;i<blocks[0].length;i++)blocks.forEach((b,j)=>{if(i!==sl-el||j>=ns)cw.push(b[i])});
+ const N=v*4+17,M=[...Array(N)].map(()=>new Array(N).fill(false)),FN=[...Array(N)].map(()=>new Array(N).fill(false));
+ const set=(x,y,d)=>{M[y][x]=d;FN[y][x]=true};
+ for(let i=0;i<N;i++){set(6,i,i%2===0);set(i,6,i%2===0)}
+ for(const [cx,cy] of [[3,3],[N-4,3],[3,N-4]])for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const x=cx+dx,y=cy+dy;if(x>=0&&x<N&&y>=0&&y<N){const d=Math.max(Math.abs(dx),Math.abs(dy));set(x,y,d!==2&&d!==4)}}
+ if(v>1){const n=Math.floor(v/7)+2,st=Math.ceil((v*4+4)/(n*2-2))*2,pos=[6];for(let p=N-7;pos.length<n;p-=st)pos.splice(1,0,p);
+  pos.forEach((y,i)=>pos.forEach((x,j)=>{if((i===0&&j===0)||(i===0&&j===n-1)||(i===n-1&&j===0))return;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)set(x+dx,y+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1)}))}
+ const fmt=mask=>{const d=0<<3|mask;let r=d;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);const b=(d<<10|r)^0x5412,g=i=>((b>>>i)&1)===1;
+  for(let i=0;i<=5;i++)set(8,i,g(i));set(8,7,g(6));set(8,8,g(7));set(7,8,g(8));for(let i=9;i<15;i++)set(14-i,8,g(i));
+  for(let i=0;i<8;i++)set(N-1-i,8,g(i));for(let i=8;i<15;i++)set(8,N-15+i,g(i));set(8,N-8,true)};
+ fmt(0);
+ if(v>=7){let r=v;for(let i=0;i<12;i++)r=(r<<1)^((r>>>11)*0x1F25);const b=v<<12|r;for(let i=0;i<18;i++){const bit=((b>>>i)&1)===1,a=N-11+i%3,c=Math.floor(i/3);set(a,c,bit);set(c,a,bit)}}
+ let i=0;for(let right=N-1;right>=1;right-=2){if(right===6)right=5;for(let vert=0;vert<N;vert++)for(let j=0;j<2;j++){const x=right-j,up=((right+1)&2)===0,y=up?N-1-vert:vert;
+  if(!FN[y][x]&&i<cw.length*8){M[y][x]=((cw[i>>>3]>>>(7-(i&7)))&1)===1;i++}}}
+ const MK=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,(x,y)=>(x+y)%3===0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,(x,y)=>x*y%2+x*y%3===0,(x,y)=>(x*y%2+x*y%3)%2===0,(x,y)=>((x+y)%2+x*y%3)%2===0];
+ const apply=m=>{for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(!FN[y][x]&&MK[m](x,y))M[y][x]=!M[y][x]};
+ const pen=()=>{let p=0,dark=0;for(let y=0;y<N;y++){let rx=1,ry=1;for(let x=0;x<N;x++){if(M[y][x])dark++;if(x>0){if(M[y][x]===M[y][x-1]){rx++;if(rx===5)p+=3;else if(rx>5)p++}else rx=1;if(M[x][y]===M[x-1][y]){ry++;if(ry===5)p+=3;else if(ry>5)p++}else ry=1}
+   if(x<N-1&&y<N-1){const c=M[y][x];if(c===M[y][x+1]&&c===M[y+1][x]&&c===M[y+1][x+1])p+=3}}}const k=Math.ceil(Math.abs(dark*20-N*N*10)/(N*N))-1;return p+k*10};
+ let best=0,bp=1e9;for(let m=0;m<8;m++){apply(m);fmt(m);const p=pen();if(p<bp){bp=p;best=m}apply(m)}apply(best);fmt(best);
+ return {size:N,dark:(x,y)=>M[y][x],svg:(col)=>{let d='';for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(M[y][x])d+=`M${x+4} ${y+4}h1v1h-1z`;return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${N+8} ${N+8}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="${col||'#000'}"/></svg>`}}}})();
+
+/* ===== 1.43: Einrichtungs-Check (ck-setup, C3) + „Aufs Handy holen“ mit QR-Code (C4) + Widget-Tipp (D5). Öffnen: „Einrichtung“ oder „Handy“ in die Suche; einmal automatisch nach dem Update ===== */
+(()=>{if(window.__ckSetup||!window.ckFun||!window.ckQR)return;window.__ckSetup=1;const F=window.ckFun,EZ=F.EZ,RM=F.RM;
+const APP=window.CK_PLATFORM==='mac'||window.CK_PLATFORM==='win';const be=()=>{const b=window.ckUI&&window.ckUI.backend;return b&&b.setupCheck?b:null};
+const PROMPT='Richte mir das Semester-Cockpit (Web) auf diesem Gerät ein. Anleitung: https://github.com/jacobmohr-glitch/ihre-Semestercockpit/blob/main/web-app/ANLEITUNG-WEB.md';
+const WIDGET='Mach mir ein Widget für den Home-Bildschirm: Tage bis zu meiner MC-Klausur am 19.02.2027, schlicht in Schwarz.';
+const ziel=()=>{const l=(F.LSG('ck-web-link')||'').trim();return /^https:\/\/claude\.ai\//.test(l)?l:'https://claude.ai/new?q='+encodeURIComponent(PROMPT)};
+const css=`.ck-setup{position:fixed;inset:0;z-index:2147483530;display:grid;place-items:end center;background:rgba(0,0,0,0);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0);transition:background .5s ${EZ},backdrop-filter .5s ${EZ},-webkit-backdrop-filter .5s ${EZ};font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;letter-spacing:-.01em;color:#f5f5f7}
+.ck-setup.in{background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.ck-setup .sh{position:relative;width:min(760px,100vw);max-height:92vh;overflow:auto;box-sizing:border-box;background:#1c1c1e;border-radius:28px 28px 0 0;border:.5px solid rgba(255,255,255,.1);border-bottom:0;padding:12px 26px 28px;transform:translateY(100%);transition:transform .65s ${EZ}}
+.ck-setup.in .sh{transform:none}.ck-setup .grab{width:38px;height:5px;border-radius:3px;background:rgba(255,255,255,.22);margin:0 auto 14px}
+.ck-setup .x{all:unset;cursor:pointer;position:absolute;top:18px;right:18px;width:30px;height:30px;border-radius:50%;background:rgba(120,120,128,.24);display:grid;place-items:center;color:#c7c7cc}
+:is(.ck-setup,.ck-su) h2{margin:0;font-size:26px;font-weight:700;letter-spacing:-.03em}:is(.ck-setup,.ck-su) .sub{color:#98989d;font-size:14px;margin:4px 0 18px}
+:is(.ck-setup,.ck-su) h3{margin:22px 0 10px;font-size:13px;color:#98989d;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+:is(.ck-setup,.ck-su) .ls{background:#2c2c2e;border-radius:16px;overflow:hidden}
+:is(.ck-setup,.ck-su) .rw{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:12px;padding:12px 14px;border-top:.5px solid rgba(255,255,255,.08);animation:ckSuIn .5s ${EZ} both}:is(.ck-setup,.ck-su) .rw:first-child{border-top:0}
+@keyframes ckSuIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+:is(.ck-setup,.ck-su) .ic{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;color:#000;background:#3a3a3c}
+:is(.ck-setup,.ck-su) .ok .ic{background:#30d158}:is(.ck-setup,.ck-su) .wa .ic{background:#ff9f0a}:is(.ck-setup,.ck-su) .no .ic{background:#ff453a;color:#fff}:is(.ck-setup,.ck-su) .lo .ic{background:transparent;border:2px solid #48484a;border-top-color:#0a84ff;animation:ckSuSp 1s linear infinite}
+@keyframes ckSuSp{to{transform:rotate(360deg)}}
+:is(.ck-setup,.ck-su) .rw b{display:block;font-size:15px;font-weight:600}:is(.ck-setup,.ck-su) .rw small{display:block;color:#98989d;font-size:12.5px;margin-top:2px;line-height:1.35}
+:is(.ck-setup,.ck-su) .bt{all:unset;cursor:pointer;padding:6px 12px;border-radius:999px;background:rgba(120,120,128,.28);font-size:13px;font-weight:600;white-space:nowrap;transition:background .2s,transform .15s ${EZ}}:is(.ck-setup,.ck-su) .bt:hover{background:rgba(120,120,128,.4)}:is(.ck-setup,.ck-su) .bt:active{transform:scale(.95)}:is(.ck-setup,.ck-su) .bt.p{background:#0a84ff;color:#fff}
+:is(.ck-setup,.ck-su) .hw{grid-column:2/4;font-size:13px;color:#c7c7cc;line-height:1.5;padding:8px 0 2px;display:none}:is(.ck-setup,.ck-su) .rw.auf .hw{display:block}:is(.ck-setup,.ck-su) .hw code{font:600 13px ui-monospace,SFMono-Regular,monospace;background:#1c1c1e;padding:2px 6px;border-radius:6px;user-select:all}
+:is(.ck-setup,.ck-su) .qr{display:grid;grid-template-columns:170px 1fr;gap:20px;align-items:center;background:#2c2c2e;border-radius:16px;padding:16px}@media (max-width:560px){:is(.ck-setup,.ck-su) .qr{grid-template-columns:1fr}}
+:is(.ck-setup,.ck-su) .qr .im{width:170px;height:170px;border-radius:14px;overflow:hidden;background:#fff;animation:ckSuQr .7s ${EZ} both}:is(.ck-setup,.ck-su) .qr .im svg{width:100%;height:100%;display:block}
+@keyframes ckSuQr{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+:is(.ck-setup,.ck-su) .qr p{margin:0 0 8px;font-size:14px;line-height:1.45;color:#c7c7cc}:is(.ck-setup,.ck-su) .qr p b{color:#f5f5f7}
+:is(.ck-setup,.ck-su) .qr input{width:100%;box-sizing:border-box;margin-top:6px;padding:8px 10px;border-radius:10px;border:.5px solid rgba(255,255,255,.14);background:#1c1c1e;color:#f5f5f7;font:13px -apple-system,system-ui;outline:none}:is(.ck-setup,.ck-su) .qr input:focus{border-color:#0a84ff}
+:is(.ck-setup,.ck-su) .wd{display:flex;gap:14px;align-items:flex-start;background:linear-gradient(135deg,rgba(10,132,255,.18),rgba(94,92,230,.14));border:.5px solid rgba(100,210,255,.25);border-radius:16px;padding:16px}
+:is(.ck-setup,.ck-su) .wd .mk{flex:none;width:64px;height:64px;border-radius:16px;background:#000;display:grid;place-items:center;text-align:center;line-height:1}:is(.ck-setup,.ck-su) .wd .mk b{font-size:24px;font-weight:700}:is(.ck-setup,.ck-su) .wd .mk small{display:block;font-size:9px;color:#98989d;margin-top:2px}
+:is(.ck-setup,.ck-su) .wd p{margin:0 0 8px;font-size:14px;line-height:1.45;color:#d1d1d6}:is(.ck-setup,.ck-su) .wd q{display:block;margin:6px 0 10px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.35);font-size:13.5px;color:#f5f5f7;quotes:none}
+html.ck-light .ck-setup .sh{background:#fff!important;color:#1d1d1f!important}html.ck-light :is(.ck-setup,.ck-su) .ls,html.ck-light :is(.ck-setup,.ck-su) .qr{background:#f2f2f7!important}html.ck-light :is(.ck-setup,.ck-su) .qr p b,html.ck-light :is(.ck-setup,.ck-su) .rw b{color:#1d1d1f!important}html.ck-light :is(.ck-setup,.ck-su) .wd q{background:#fff!important;color:#1d1d1f!important}html.ck-light :is(.ck-setup,.ck-su) .qr input{background:#fff!important;color:#1d1d1f!important}
+.ck-su{margin-top:6px}.ck-su h3:first-child{margin-top:18px}`;
+const s0=document.createElement('style');s0.id='ck-setup-css';s0.textContent=css;document.head.append(s0);
+const E=(t,c,p,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;if(p)p.append(e);return e};
+const copy=async t=>{try{await navigator.clipboard.writeText(t);F.note('Kopiert')}catch(e){F.note('Kopieren ging nicht · bitte markieren','warn')}};
+function bau(sh,zu){
+ /* --- Check --- */
+ if(APP){E('h3',null,sh,'Einrichtung');const ls=E('div','ls',sh);const ROWS=[['obsidian','Obsidian installiert'],['vault','Vault gefunden'],['anki','Anki installiert'],['ankiconnect','Anki ist verbunden'],['decks','Semester-Stapel in Anki'],['plan','Stundenplan eingerichtet']];const el={};
+  ROWS.forEach(([k,t])=>{const r=E('div','rw lo',ls);E('div','ic',r);const tx=E('div',null,r);E('b',null,tx,t);E('small',null,tx,'Prüfe …');E('div',null,r);E('div','hw',r);el[k]=r});
+  const zeile=(k,st,txt,btn,hilfe)=>{const r=el[k];r.className='rw '+st;r.querySelector('.ic').textContent=st==='ok'?'✓':st==='lo'?'':'!';r.querySelector('small').textContent=txt;const slot=r.children[2];slot.innerHTML='';
+   if(btn){const b=E('button','bt'+(btn.p?' p':''),slot,btn.t);b.type='button';b.onclick=btn.f}const hw=r.querySelector('.hw');hw.innerHTML='';if(hilfe&&st!=='ok'){hilfe(hw);const b=E('button','bt',slot,'So geht’s');b.type='button';b.style.marginLeft='6px';b.onclick=()=>r.classList.toggle('auf')}};
+  const pruef=async()=>{ROWS.forEach(([k])=>zeile(k,'lo','Prüfe …'));const b=be();let r={};try{r=b?await b.setupCheck():{}}catch(e){r={}}
+   zeile('obsidian',r.obsidian?'ok':'wa',r.obsidian?'Gefunden in Programme':'Nicht in Programme gefunden',null,h=>{h.append('Lade Obsidian von obsidian.md und zieh es in den Ordner Programme. Danach „Nochmal prüfen“.')});
+   zeile('vault',r.vault?'ok':'no',r.vault?'iCloud Drive › Obsidian › Charite':'Kein Vault unter iCloud Drive › Obsidian › Charite',null,h=>{h.append('Der Vault liegt im Starterpaket. Das Installations-Skript legt ihn automatisch dorthin. Alternativ: Ordner „Charite“ nach iCloud Drive › Obsidian kopieren und in Obsidian öffnen.')});
+   zeile('anki',r.anki?'ok':'wa',r.anki?'Gefunden in Programme':'Nicht in Programme gefunden',null,h=>{h.append('Lade Anki von apps.ankiweb.net, installieren, einmal öffnen und mit AnkiWeb anmelden.')});
+   if(r.ankiconnect)zeile('ankiconnect','ok','Die Erweiterung AnkiConnect antwortet');
+   else if(r.anki)zeile('ankiconnect','wa',r.ankiAus?'Anki ist zu oder AnkiConnect fehlt':'AnkiConnect antwortet nicht',{t:'Anki öffnen',f:async()=>{await b.openApp('Anki');F.note('Anki startet · gleich nochmal prüfen');setTimeout(pruef,6000)}},h=>{h.innerHTML='In Anki: Extras › Erweiterungen › Erweiterungen herunterladen › Code <code>2055492159</code> › Anki neu starten.';const bb=E('button','bt',h,'Code kopieren');bb.type='button';bb.style.marginLeft='8px';bb.onclick=()=>copy('2055492159')});
+   else zeile('ankiconnect','wa','Erst Anki installieren');
+   const sem=(r.deckNamen||[]).filter(n=>/M1[789]|M20|Charit|MSC|Semester|Altfrag/i.test(n)).length;
+   zeile('decks',!r.ankiconnect?'wa':sem?'ok':'wa',!r.ankiconnect?'Wird geprüft, sobald Anki verbunden ist':sem?sem+' passende Stapel gefunden':(r.decks||0)+' Stapel, aber keine Semester-Stapel erkannt',null,h=>{h.append('Importiere die Semester-Decks aus dem Starterpaket (Doppelklick auf die .apkg-Dateien) oder synchronisiere Anki mit AnkiWeb.')});
+   const w=F.LSG('ck-plan-wahl');zeile('plan',w?'ok':'wa',w==='eigen'?'Dein eigener Stundenplan':w==='g11'?'Gruppe 11':'Noch nicht festgelegt',w?null:{t:'Einrichten',p:1,f:()=>{zu();setTimeout(()=>window.ckPlanCheck&&window.ckPlanCheck(),650)}})};
+  const nb=E('button','bt',sh,'Nochmal prüfen');nb.type='button';nb.style.marginTop='10px';nb.onclick=pruef;setTimeout(pruef,400)}
+ /* --- Handy --- */
+ E('h3',null,sh,'Aufs Handy holen');const qr=E('div','qr',sh);const im=E('div','im',qr);const tx=E('div',null,qr);
+ const male=()=>{im.innerHTML=window.ckQR(ziel()).svg('#000')};male();
+ const p1=E('p',null,tx);p1.innerHTML='<b>Mit der Handy-Kamera scannen.</b> Claude öffnet sich mit dem fertigen Auftrag und richtet dir die Web-Version ein. Danach hast du das Cockpit auch auf iPhone, iPad oder Android.';
+ const p2=E('p',null,tx);p2.textContent='Hast du die Web-Version schon? Füge ihren Link ein, dann öffnet der QR-Code direkt dein Cockpit:';
+ const inp=E('input',null,tx);inp.type='url';inp.placeholder='https://claude.ai/artifact/…';inp.value=F.LSG('ck-web-link')||'';inp.oninput=()=>{const v=inp.value.trim();if(!v||/^https:\/\/claude\.ai\//.test(v)){F.LSS('ck-web-link',v||null);male()}};
+ /* --- Widget --- */
+ E('h3',null,sh,'Neu: Widget');const wd=E('div','wd',sh);const mk=E('div','mk',wd);const d=Math.max(0,Math.ceil((new Date(2027,1,19)-new Date())/864e5));E('b',null,mk,String(d));E('small',null,mk,'Tage');
+ const wt=E('div',null,wd);E('p',null,wt,'Die Tage bis zur Klausur auf dem Home-Bildschirm, ohne die App zu öffnen. Auf dem Mac (ab macOS Sonoma) liegt das Widget auch auf dem Schreibtisch. Öffne die neueste Claude-App auf dem iPhone (iOS 26.4 oder neuer) und schreib:');
+ E('q',null,wt,WIDGET);const cb=E('button','bt p',wt,'Text kopieren');cb.type='button';cb.onclick=()=>copy(WIDGET);
+}
+window.ckSetupBau=bau;
+function open(){if(document.querySelector('.ck-setup'))return;F.LSS('ck-setup-143','1');
+ const ov=E('div','ck-setup');ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Einrichtung');const sh=E('div','sh',ov);E('div','grab',sh);
+ const x=E('button','x',sh,'✕');x.type='button';x.setAttribute('aria-label','Schließen');x.onclick=zu;
+ E('h2',null,sh,APP?'Alles bereit?':'Aufs Handy und als Widget');E('div','sub',sh,APP?'Das Cockpit prüft, was für Vault und Anki da ist. Grün heißt fertig, bei Orange steht daneben, was zu tun ist.':'So hast du das Cockpit auch unterwegs dabei.');
+ bau(sh,zu);
+ document.body.append(ov);requestAnimationFrame(()=>requestAnimationFrame(()=>ov.classList.add('in')));
+ const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();zu()}};document.addEventListener('keydown',key,true);ov.addEventListener('click',e=>{if(e.target===ov)zu()});
+ function zu(){document.removeEventListener('keydown',key,true);ov.classList.remove('in');setTimeout(()=>ov.remove(),RM?1:600)}}
+window.ckSetup=open;['einrichtung','einrichten','handy','qr','widget','check'].forEach(w=>F.wort(w,open));
+/* einmal nach dem Update: kurz Bescheid geben, nicht ungefragt aufklappen */
+setTimeout(()=>{if(F.LSG('ck-setup-143')||F.busy())return;F.LSS('ck-setup-143','1');if(window.ckIsland)window.ckIsland('big',{kind:'ok',title:'Neu in der Hilfe: Einrichtungs-Check, QR-Code und Widget',lines:['Tippe oben rechts auf das Fragezeichen.'],ms:9000});else F.note('Neu in der Hilfe (?): Einrichtungs-Check, QR-Code und Widget')},9000);
 })();
 </script>
 </body></html>

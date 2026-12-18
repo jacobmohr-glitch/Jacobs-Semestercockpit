@@ -171,7 +171,7 @@ async function refreshAll(){if(busy)return;setBusy(true,btnAll);runLbl(btnAll);c
   catch(e){say('Aktualisieren fehlgeschlagen');toast('err','Aktualisieren fehlgeschlagen',[errText(e)],steps);setBusy(false);flash(btnAll,'err')}
   finally{setBusy(false)}}
 window.ckOpenURL=u=>{if(!/^(obsidian:\/\/|https:\/\/claude\.ai\/|https:\/\/next\.amboss\.com\/de\/search\?|https:\/\/viamedici\.thieme\.de\/suche\?|https:\/\/github\.com\/[\w-]+\/[\w-]+\/issues\/new\?)/.test(u))return;sh(`start "" ${q(u)}`).then(r=>{if(r&&r.code)island&&island('mini',{kind:'warn',text:'Obsidian ließ sich nicht öffnen',ms:3000})}).catch(()=>{})};
-const APP_VER='202612172329',APP_NUM='1.42';
+const APP_VER='202612180135',APP_NUM='1.43';
 (()=>{const v=APP_VER;const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(v);const t=m?`${m[3]}.${m[2]}.${m[1]}, ${m[4]}:${m[5]} Uhr`:v;
   const root=document.getElementById('cockpit')||document.querySelector('.ck')||document.body;const f=document.createElement('div');f.className='ck-ver';f.textContent='Semester-Cockpit · Version '+APP_NUM+' vom '+t;
   f.style.cssText='text-align:center;color:#636366;font:12px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;padding:28px 0 36px;letter-spacing:.01em;line-height:1.9';
@@ -279,7 +279,7 @@ window.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key===','){e.
 
 
 /* --- Update-Hinweis: fragt beim Start GitHub nach der neuesten Version --- */
-const CK_VERSION='202612172329';const UPD_URL='https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/version.json';
+const CK_VERSION='202612180135';const UPD_URL='https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/version.json';
 const UPD_PROMPT='Bitte aktualisiere mein Semester-Cockpit (Windows-App, Artifact „Semester-Cockpit“). Lade die Dateien index.html, app.js, d3.min.js und shim.js aus dem Ordner windows-app von https://github.com/jacobmohr-glitch/Jacobs-Semestercockpit (Branch main, z. B. über raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/windows-app/…) und veröffentliche sie mit publish_files als neue Version meines bestehenden Artifacts. Nur diese 4 Dateien ersetzen (Modus patch); alle anderen Dateien bleiben unbedingt liegen, vor allem egg1.bin, egg2.bin und ältere Foto-Dateien wie face.webp, prof.webp, face.jpg oder prof.jpg. Meine Daten liegen im Obsidian-Vault und bleiben unverändert. Danach: App mit Alt+F4 schließen und neu öffnen.';
 const updDate=v=>{const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(String(v||''));return m?`${m[3]}.${m[2]}.${m[1]}, ${m[4]}:${m[5]} Uhr`:String(v||'')};
 function updCss(){if(document.getElementById('ck-upd-css'))return;const st=document.createElement('style');st.id='ck-upd-css';st.textContent=`
@@ -347,6 +347,13 @@ if(window.ckSetBackend)window.ckSetBackend({
   async polSave(c,name,text){if(!/^pol-[\w-]+$/.test(c.id))throw new Error('ungültige Fall-ID');await fs.mkdir(VAULT+'/POL/.daten',{recursive:true});await fs.writeFile(VAULT+'/POL/.daten/'+c.id+'.json',JSON.stringify(c),'utf8');
     const safe=String(name).replace(/[\\/:*?"<>|#^\[\]]/g,'-').slice(0,120);await fs.writeFile(VAULT+'/POL/'+safe+'.md',text,'utf8');return 'POL/'+safe+'.md'},
   async proj(p){return rdProj(p)},
+  /* Einrichtungs-Assistent (1.43): prüft nur auf Knopfdruck, was da ist. Keine Rechte-Abfrage. */
+  async setupCheck(){const ex=async p=>{try{await fs.stat(p);return true}catch(e){return false}};const r={};
+    r.obsidian=await ex('/Applications/Obsidian.app')||await ex(HOME+'/Applications/Obsidian.app');
+    r.vault=await ex(VAULT);r.anki=await ex('/Applications/Anki.app')||await ex(HOME+'/Applications/Anki.app');
+    try{const v=await ankiConnect('version',{},4000);r.ankiconnect=!!v;const d=await ankiConnect('deckNames',{},5000);r.decks=(d||[]).length;r.deckNamen=(d||[]).slice(0,40)}catch(e){r.ankiconnect=false;r.ankiAus=String(e&&e.message||e).includes('ANKI_ZU')}
+    return r},
+  async openApp(n){if(!/^(Anki|Obsidian)$/.test(n))return false;await sh(`open -a "${n}"`,8000).catch(()=>null);return true},
   /* Stundenplan-Spiegel (1.42): eigener Stundenplan zusätzlich im Vault, damit er ein Update/Neuinstallieren überlebt */
   async planRead(){return await fs.readFile(VAULT+'/'+CKB()+'/.stundenplan.json','utf8').catch(()=>null)},
   async planWrite(t){await fs.mkdir(VAULT+'/'+CKB(),{recursive:true});await fs.writeFile(VAULT+'/'+CKB()+'/.stundenplan.json',String(t),'utf8');return true},
