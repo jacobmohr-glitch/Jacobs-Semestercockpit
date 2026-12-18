@@ -1499,14 +1499,14 @@ function openSearch(){const box=$('div','ck-spot');const iw=$('div','in',box);co
   const rs=$('div','rs',box);const ft=$('div','ft',box);['↑↓ auswählen','↩ öffnen','esc schließen'].forEach(t=>$('span',null,ft,t));
   let items=[],sel=0;
   const render=()=>{rs.replaceChildren();items=find(inp.value);sel=Math.min(sel,Math.max(0,items.length-1));if(!items.length){$('div','em',rs,'Nichts gefunden.');return}
-    let last='';items.forEach((x,i)=>{const g=x.k==='v'?'Veranstaltungen':x.k==='q'?'Querschnitt-Erkrankungen':x.k==='y'?'Symptome':x.k==='e'?'Erkrankungen':x.k==='m'?'Medikamente':'Abschnitte';if(g!==last){$('div','gh',rs,inp.value?g:'Höchster Rang');last=g}
+    let last='';items.forEach((x,i)=>{const g=x.gr||(x.k==='v'?'Veranstaltungen':x.k==='q'?'Querschnitt-Erkrankungen':x.k==='y'?'Symptome':x.k==='e'?'Erkrankungen':x.k==='m'?'Medikamente':'Abschnitte');if(g!==last){$('div','gh',rs,inp.value?g:'Höchster Rang');last=g}
       const it=$('div','it'+(i===sel?' sel':''),rs);it.style.setProperty('--c',x.c);$('i',null,it);const m=$('div',null,it);$('b',null,m,x.t);$('small',null,m,x.sub);$('span','rt',it,x.rt);
       it.addEventListener('mousemove',()=>{if(sel!==i){sel=i;render()}});it.addEventListener('click',()=>go(x))})};
-  const go=x=>{closeOv(true);if('mey'.includes(x.k)&&window.ckOpenKB){window.ckOpenKB(x.k,x.key);return}if(x.k==='v')openSheet('v',x.key);else if(x.k==='q')openSheet('q',x.key);else{const t=document.getElementById(x.key);if(t){t.scrollIntoView({behavior:'smooth',block:'start'});t.classList.add('ck-hl');setTimeout(()=>t.classList.remove('ck-hl'),3400)}}};
+  const go=x=>{closeOv(true);if(x.fn){x.fn();return}if('mey'.includes(x.k)&&window.ckOpenKB){window.ckOpenKB(x.k,x.key);return}if(x.k==='v')openSheet('v',x.key);else if(x.k==='q')openSheet('q',x.key);else{const t=document.getElementById(x.key);if(t){t.scrollIntoView({behavior:'smooth',block:'start'});t.classList.add('ck-hl');setTimeout(()=>t.classList.remove('ck-hl'),3400)}}};
   inp.addEventListener('input',()=>{sel=0;render()});
   inp.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();sel=Math.min(items.length-1,sel+1);render();rs.querySelector('.sel')?.scrollIntoView({block:'nearest'})}else if(e.key==='ArrowUp'){e.preventDefault();sel=Math.max(0,sel-1);render();rs.querySelector('.sel')?.scrollIntoView({block:'nearest'})}else if(e.key==='Enter'&&items[sel]){e.preventDefault();go(items[sel])}});
   openOv(box);render();setTimeout(()=>inp.focus(),30)}
-window.ckOpenSearch=openSearch;
+window.ckOpenSearch=openSearch;window.ckOpenV=id=>openSheet('v',id);
 
 /* ---------- Veranstaltungs-/Erkrankungs-Karte ---------- */
 let sCtl=null;
@@ -2586,7 +2586,6 @@ renderCard();
 })();
 </script>
 <script src="app.js"></script>
-<script>window.CK_NEWS={"num": "1.73", "items": [["🧬", "Bessere Wirkmechanismus-Grafiken", "Echte Rezeptor-Formen (Tyrosinkinase, G-Protein-Rezeptor, Kanal, Kernrezeptor) und das Ziel steht in jeder Grafik (nur Windows-App)"]]}</script>
 <script data-ck-help>/* ===== Tour, Hilfe, Was ist neu (ck-help) ===== */
 (()=>{if(window.__ckHelp)return;window.__ckHelp=1;
 const P=window.CK_PLATFORM||'web',MAC=P==='mac',WIN=P==='win',APP=MAC||WIN,K=WIN?'Strg+':MAC?'⌘':'⌘/Strg+';
@@ -3680,7 +3679,7 @@ const css=`.ck-vis{position:fixed;inset:0;z-index:2147483550;display:grid;place-
 .ck-vis .cd{width:min(520px,94vw);box-sizing:border-box;margin:0 0 3vh;padding:22px 22px 20px;border-radius:26px;background:#1c1c1e;color:#f5f5f7;border:.5px solid rgba(255,255,255,.1);box-shadow:0 30px 80px rgba(0,0,0,.5);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;letter-spacing:-.01em;transform:translateY(60px) scale(.96);opacity:0;transition:transform .6s ${EZ},opacity .35s ${EZ}}
 .ck-vis.in .cd{transform:none;opacity:1}
 .ck-vis .ey{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;font-weight:600;color:#ff9f0a;text-transform:uppercase;letter-spacing:.04em}
-.ck-vis .tm{position:relative;width:38px;height:38px;flex:none}.ck-vis .tm svg{width:38px;height:38px;transform:rotate(-90deg)}.ck-vis .tm circle{fill:none;stroke-width:3.2}.ck-vis .tm .bg{stroke:rgba(255,255,255,.12)}.ck-vis .tm .fg{stroke:#30d158;stroke-linecap:round;transition:stroke .3s}
+.ck-vis .tm{position:relative;width:38px;height:38px;flex:none}.ck-vis .tm>svg{width:38px;height:38px;transform:rotate(-90deg)}.ck-vis .tm circle{fill:none;stroke-width:3.2}.ck-vis .tm .bg{stroke:rgba(255,255,255,.12)}.ck-vis .tm .fg{stroke:#30d158;stroke-linecap:round;transition:stroke .3s}
 .ck-vis .tm b{position:absolute;inset:0;display:grid;place-items:center;font:600 13px -apple-system,system-ui;font-variant-numeric:tabular-nums;color:#f5f5f7}
 .ck-vis .who{display:flex;align-items:center;gap:12px;margin:12px 0 4px}.ck-vis .av{width:44px;height:44px;border-radius:50%;background:#2c2c2e;display:grid;place-items:center;flex:none}.ck-vis .av svg{width:30px;height:30px}
 .ck-vis .who small{display:block;color:#98989d;font-size:12px}.ck-vis .who span{font-size:14px;font-weight:600}
@@ -3697,6 +3696,11 @@ const css=`.ck-vis{position:fixed;inset:0;z-index:2147483550;display:grid;place-
 .ck-vis .ft{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
 .ck-vis .ft button{all:unset;cursor:pointer;padding:9px 18px;border-radius:999px;background:#0a84ff;color:#fff;font:600 14px -apple-system,system-ui}.ck-vis .ft button[hidden]{display:none}
 html.ck-light .ck-vis .cd{background:#fff!important;color:#1d1d1f!important;border-color:rgba(0,0,0,.08)!important}html.ck-light .ck-vis .an button{background:#f2f2f7!important;color:#1d1d1f!important}html.ck-light .ck-vis .an button.ok{background:rgba(48,209,88,.2)!important}html.ck-light .ck-vis .an button.no{background:rgba(255,69,58,.18)!important}html.ck-light .ck-vis .tm b,html.ck-light .ck-vis .fb b{color:#1d1d1f!important}html.ck-light .ck-vis .av{background:#f2f2f7!important}
+.ck-vis .los{display:none;margin:16px 0 4px}.ck-vis .los p{margin:0 0 16px;font-size:15px;line-height:1.4;color:#c7c7cc}
+.ck-vis .los button{all:unset;box-sizing:border-box;display:block;width:100%;text-align:center;padding:14px;border-radius:14px;background:#0a84ff;color:#fff;cursor:pointer;font-size:16px;font-weight:600;transition:transform .15s ${EZ}}.ck-vis .los button:active{transform:scale(.98)}.ck-vis .los button:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+.ck-vis .cd.wart .los{display:block}.ck-vis .cd.wart :is(.tm,.in2,h3,.an,.fb,.ft){display:none}.ck-vis .cd.wart .ey{min-height:38px}
+.ck-vis .cd:not(.wart) :is(.tm,.in2,h3,.an){animation:ckVisAuf .5s ${EZ} both}@keyframes ckVisAuf{from{opacity:0;transform:translateY(10px)}to{opacity:1}}
+html.ck-light .ck-vis .los p{color:#3a3a3c}
 .ck-strafe{position:fixed;left:50%;bottom:18px;z-index:2147483400;transform:translate(-50%,20px);opacity:0;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:#1d1d1f;color:#fff;font:500 12.5px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-variant-numeric:tabular-nums;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:opacity .3s ${EZ},transform .5s ${EZ};pointer-events:none}
 .ck-strafe.on{opacity:1;transform:translate(-50%,0)}.ck-strafe b{color:#ffd60a}`;
 const s0=document.createElement('style');s0.id='ck-vis-css';s0.textContent=css;document.head.append(s0);
@@ -3707,27 +3711,29 @@ let sT=0;const strafeBis=()=>+(F.LSG(LK)||0);
 const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function strafeTick(){const rest=strafeBis()-Date.now();let el=document.querySelector('.ck-strafe');
  if(rest<=0){clearInterval(sT);sT=0;if(el){el.classList.remove('on');setTimeout(()=>el.remove(),500)}
-  if(F.LSG(LK)){const war=F.LSG(LK+'-war');F.LSS(LK,null);F.LSS(LK+'-war',null);if(war==='dunkel'&&light()&&window.ckTheme)window.ckTheme();F.note('Strafe abgesessen. Der Chefarzt hat es sich notiert.')}return}
+  if(F.LSG(LK)){F.LSS(LK,null);if(light()&&window.ckTheme)window.ckTheme();F.note('Strafe abgesessen. Der Chefarzt hat es sich notiert.')}return}
  if(!light()&&window.ckTheme&&!document.querySelector('.ck-boom'))window.ckTheme();
  if(!el){el=document.createElement('div');el.className='ck-strafe';el.innerHTML='Chefarzt-Strafe · Hellmodus noch <b></b>';document.body.append(el);requestAnimationFrame(()=>el.classList.add('on'))}
  el.querySelector('b').textContent=fmt(rest)}
-function strafe(){if(strafeBis()<Date.now())F.LSS(LK+'-war',light()?'hell':'dunkel');F.LSS(LK,String(Date.now()+STRAFE));clearInterval(sT);sT=setInterval(strafeTick,500);setTimeout(strafeTick,450)}
+function strafe(){F.LSS(LK,String(Date.now()+STRAFE));clearInterval(sT);sT=setInterval(strafeTick,500);setTimeout(strafeTick,450)}
 document.addEventListener('click',e=>{if(strafeBis()>Date.now()&&e.target.closest&&e.target.closest('.ck-thm')){e.stopImmediatePropagation();e.preventDefault();F.note('Nix da. Noch '+fmt(strafeBis()-Date.now())+' Hellmodus. Der Chefarzt sieht alles.','warn')}},true);
-if(strafeBis()>Date.now()){const w=()=>{if(window.ckTheme){sT=setInterval(strafeTick,500);strafeTick()}else setTimeout(w,500)};setTimeout(w,1500)}else if(F.LSG(LK)){F.LSS(LK,null)}
+/* auch nach Neustart: abgelaufene Strafe schaltet zurück auf dunkel */
+if(F.LSG(LK)){const w=()=>{if(window.ckTheme){sT=setInterval(strafeTick,500);strafeTick()}else setTimeout(w,500)};setTimeout(w,1500)}
 /* ---- Visite ---- */
-function visite(manuell){if(document.querySelector('.ck-vis'))return;const st=F.J(SK,{});if(!manuell){st.done=true;F.JS(SK,st)}
+function visite(manuell){if(document.querySelector('.ck-vis'))return;
  const [frage,ant]=pick(Q),richtig=ant[0],opts=ant.slice().sort(()=>Math.random()-.5);
  const ov=document.createElement('div');ov.className='ck-vis';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Chefarztvisite');
- const cd=document.createElement('div');cd.className='cd';ov.append(cd);
+ const cd=document.createElement('div');cd.className='cd wart';ov.append(cd);
  cd.innerHTML=`<div class="ey"><span>Chefarztvisite</span><div class="tm"><svg viewBox="0 0 38 38"><circle class="bg" cx="19" cy="19" r="16"/><circle class="fg" cx="19" cy="19" r="16"/></svg><b>${SEK}</b></div></div>
- <div class="who"><div class="av">${PROF}</div><div><span>Prof. Dr. med. Ernst</span><small>Chefarzt · Innere Medizin · hat heute schlecht geschlafen</small></div></div><div class="in2"></div><h3></h3><div class="an"></div><div class="fb"></div><div class="ft"><div class="dz"></div><button type="button" hidden>Zurück an die Arbeit</button></div>`;
+ <div class="who"><div class="av">${PROF}</div><div><span>Prof. Dr. med. Ernst</span><small>Chefarzt · Innere Medizin · hat heute schlecht geschlafen</small></div></div><div class="los"><p>Der Chefarzt steht vor dir und hat eine Frage. Die 15 Sekunden laufen erst, wenn du auf Starten drückst.</p><button type="button">Visite starten</button></div><div class="in2"></div><h3></h3><div class="an"></div><div class="fb"></div><div class="ft"><div class="dz"></div><button type="button" hidden>Zurück an die Arbeit</button></div>`;
  cd.querySelector('.in2').textContent=pick(INTRO);cd.querySelector('h3').textContent=frage;const an=cd.querySelector('.an'),fb=cd.querySelector('.fb'),ok=cd.querySelector('.ft button');
  const fg=cd.querySelector('.fg'),tb=cd.querySelector('.tm b'),U=2*Math.PI*16;fg.style.strokeDasharray=U;
  opts.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.innerHTML='<i></i><span></span>';b.querySelector('i').textContent='ABCD'[i];b.querySelector('span').textContent=o;b.onclick=()=>fertig(o,b);an.append(b)});
- document.body.append(ov);requestAnimationFrame(()=>requestAnimationFrame(()=>ov.classList.add('in')));setTimeout(()=>{const b=an.querySelector('button');b&&b.focus({preventScroll:true})},500);
- const t0=performance.now();let done=false,raf=0;
- const tick=t=>{if(done)return;const rest=Math.max(0,SEK-(t-t0)/1000);fg.style.strokeDashoffset=String(U*(1-rest/SEK));tb.textContent=Math.ceil(rest);fg.style.stroke=rest<=3?'#ff453a':rest<=6?'#ff9f0a':'#30d158';if(rest<=0){fertig(null,null);return}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick);
- const key=e=>{if(!done){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();fertig(null,null,'weg')}else if(/^[1-4a-d]$/i.test(e.key)){const i=isNaN(+e.key)?'abcd'.indexOf(e.key.toLowerCase()):+e.key-1;const b=an.children[i];if(b){e.preventDefault();b.click()}}}else if(e.key==='Escape'||e.key==='Enter'){e.preventDefault();e.stopPropagation();zu()}};
+ document.body.append(ov);requestAnimationFrame(()=>requestAnimationFrame(()=>ov.classList.add('in')));const los=cd.querySelector('.los button');setTimeout(()=>los.focus({preventScroll:true}),500);
+ let t0=0,lauft=false,done=false,raf=0;
+ const tick=t=>{if(done)return;const rest=Math.max(0,SEK-(t-t0)/1000);fg.style.strokeDashoffset=String(U*(1-rest/SEK));tb.textContent=Math.ceil(rest);fg.style.stroke=rest<=3?'#ff453a':rest<=6?'#ff9f0a':'#30d158';if(rest<=0){fertig(null,null);return}raf=requestAnimationFrame(tick)};
+ los.onclick=()=>{if(lauft)return;lauft=true;if(!manuell){const p=plan();p.done=true;F.JS(SK,p)}cd.classList.remove('wart');t0=performance.now();raf=requestAnimationFrame(tick);setTimeout(()=>{const b=an.querySelector('button');b&&!done&&b.focus({preventScroll:true})},60)};
+ const key=e=>{if(!lauft){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(manuell)zu()}return}if(!done){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();fertig(null,null,'weg')}else if(/^[1-4a-d]$/i.test(e.key)){const i=isNaN(+e.key)?'abcd'.indexOf(e.key.toLowerCase()):+e.key-1;const b=an.children[i];if(b){e.preventDefault();b.click()}}}else if(e.key==='Escape'||e.key==='Enter'){e.preventDefault();e.stopPropagation();zu()}};
  document.addEventListener('keydown',key,true);
  function fertig(o,b,grund){if(done)return;done=true;cancelAnimationFrame(raf);an.classList.add('zu');const gut=o===richtig;
   [...an.children].forEach(x=>{x.disabled=true;if(x.querySelector('span').textContent===richtig)x.classList.add('ok')});if(b&&!gut)b.classList.add('no');
@@ -3738,7 +3744,7 @@ function visite(manuell){if(document.querySelector('.ck-vis'))return;const st=F.
   ok.hidden=false;ok.textContent=gut?'Zurück an die Arbeit':'Licht an, ich weiß';ok.onclick=zu;setTimeout(()=>ok.focus({preventScroll:true}),60);ov.dataset.gut=gut?'1':'0';if(!gut)ov._strafe=true}
  function zu(){document.removeEventListener('keydown',key,true);ov.classList.remove('in');const s=ov._strafe;setTimeout(()=>{ov.remove();if(s)strafe()},RM?1:420)}}
 window.ckVisite=()=>visite(true);
-F.wort('chefarzt',()=>visite(true));F.wort('visite',()=>visite(true));
+F.wort('chef',()=>visite(true));F.wort('chefarzt',()=>visite(true));F.wort('visite',()=>visite(true));
 /* einmal am Tag zu einer zufälligen Zeit zwischen 9 und 21 Uhr */
 const T0=Date.now();
 function plan(){const h=F.heute();let st=F.J(SK,{});if(st.tag!==h){st={tag:h,um:9*60+Math.floor(Math.random()*12*60),done:false};F.JS(SK,st)}return st}

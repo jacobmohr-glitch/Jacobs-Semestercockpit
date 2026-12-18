@@ -1,10 +1,14 @@
 {
- "version": "202612181719",
- "win": "202612181719",
- "web": "202612181719",
- "name": "1.73",
+ "version": "202612181944",
+ "win": "202612181944",
+ "web": "202612181944",
+ "name": "1.78",
  "notes": [
-  "Wirkmechanismus-Grafiken: echte Rezeptor-Formen (Tyrosinkinase, G-Protein-Rezeptor, Ionenkanal, Kernrezeptor) und das Ziel (PBP, Gyrase, β-Tubulin, Kanäle) steht jetzt in jeder Grafik"
+  "Insulin: alle Formen erklärt (Normal, schnelle Analoga, NPH, lange Analoga, Mischinsulin, Schemata)",
+  "Poster vergrößert: volle Seitenbreite, näher dran, zum Scrollen",
+  "Chefarztvisite: erst auf „Visite starten“ drücken, dann Frage und Timer; auch „Chef“ in der Suche ruft sie",
+  "Erreger: Bakterien-Stammbaum, Antibiotika-Matrix, Viren-Poster, Steckbriefe in der Suche, verknüpft mit Erkrankungen, Medikamenten und Veranstaltungen",
+  "Erreger: Zahlen in den Zeichnungen zeigen beim Drüberfahren die wirksamen Mittel; nach der Chefarzt-Strafe wird es automatisch wieder dunkel"
  ],
- "news": true
+ "news": false
 }
