@@ -1,12 +1,15 @@
 {
- "version": "202612180941",
- "win": "202612180941",
- "web": "202612180941",
- "name": "1.49",
+ "version": "202612181509",
+ "win": "202612181509",
+ "web": "202612181509",
+ "name": "1.54",
  "notes": [
-  "Altfragen: „Nochmal versuchen“ synchronisiert alles inkl. Anki, damit die Verbindung sofort steht",
-  "Altfragen und tell.me: Kacheln zeigen den echten Anki-Stand (gelernt, neu, fällig)",
-  "Altfragen und tell.me: Auswahl Alle / Heute fällig / Falsch (Rot oder Orange in Anki), Farben erklärt"
+  "Neu: iPhone-Widget „MC-Klausur Countdown“ im Cockpit-Ring (Home- und Sperrbildschirm, Tage bis zur Klausur, Heute-Routine, Link ins Cockpit)",
+  "Neuer Obsidian-Ordner „Geteilt“: Jacobs Übersichten kommen mit jedem Update automatisch in deinen Vault (Mac-App)",
+  "Poster (Hämatopoese-Grafik) in passenden Artikeln mit Hover-Infos und Vollbild",
+  "Controller: Verbinden-Animation wie bei AirPods und Einrichtungs-Assistent mit zwei Probefragen (ein Knopf pro Antwort oder Steuerkreuz, Richtung frei wählbar)",
+  "Controller: ein Knopf darf Bestätigen und eine Bewertung (z. B. Gut) zugleich sein",
+  "Feinschliff"
  ],
  "news": false
 }

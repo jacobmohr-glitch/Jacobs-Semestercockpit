@@ -1545,6 +1545,7 @@ function openSheet(kind,key,opt){let R=null;opt=opt||{};
     else{bar(bs,'MSC-Karten gelernt',nb(R.anki_gelernt),R.anki_gelernt===''?'–':Math.round(nb(R.anki_gelernt))+' %','#0a84ff');bar(bs,'tell.me sicher',nb(R.tellme_sicher),R.tellme_sicher===''?'–':Math.round(nb(R.tellme_sicher))+' %','#30d158');bar(bs,'Erklärt',R.erklaert==='1'?100:0,R.erklaert==='1'?'✓':'–','#ffd60a');
       const kv=$('div','kv',bd);[['Rang im Querschnitt',R.rang||'–'],['Summe n×',R.summe||'0'],['Familien',R.familien||'0']].forEach(([a,b])=>{const s=$('span',null,kv,a+': ');$('b',null,s,String(b))})}
     const acts=$('div','acts',bd);
+    if(window.ckPoster)window.ckPoster(bd,kind==='v'?`${R.modul}/${R.notiz}.md`:`Querschnitt/${R.notiz}.md`,acts);
     const b1=$('button','p',acts,'▶︎ Vorbereitung starten');if(kind==='v'&&window.ckSheetActs)try{window.ckSheetActs(R,acts)}catch(e){}b1.type='button';b1.onclick=()=>prep(kind,R,bd,home);{const J=JOBS.get(jkey(kind,R));const stamp=d=>{const st=$('span','pst',null,' · gespeichert '+(d?whenDE(d):''));st.style.cssText='display:block;font-size:11px;opacity:.7;font-weight:400';b1.append(st)};
       const live=J=>{if(!b1.isConnected){J.subs.delete(live);return}if(J.state==='run'){const rd=window.ckReadable&&window.ckReadable(J);b1.textContent=rd?'Schon lesbar · ansehen':'⏳ Vorbereitung läuft … ansehen';b1.classList.toggle('ck-rdb',!!rd);}else if(J.state==='done'){b1.classList.remove('ck-rdb');b1.textContent='📄 Vorbereitung ansehen';stamp(J.at);J.subs.delete(live)}else{b1.textContent='▶︎ Vorbereitung starten';J.subs.delete(live)}};
       if(J&&J.state==='run'){live(J);J.subs.add(live)}else if(J&&J.state==='done'){b1.textContent='📄 Vorbereitung ansehen';stamp(J.at)}else savedPrep(kind,R).then(sv=>{if(sv&&b1.isConnected){b1.textContent='📄 Vorbereitung ansehen';const st=$('span','pst',null,' · gespeichert '+(sv.at?whenDE(sv.at):''));st.style.cssText='display:block;font-size:11px;opacity:.7;font-weight:400';b1.append(st)}})}
@@ -2047,7 +2048,7 @@ function openLib(tab,key){const b=B();const sh=$('div','ck-sheet ck-lib');sh.set
     bar(bs,'MSC-Karten gelernt',pct(A.msc),txt(A.msc),'#0a84ff');bar(bs,'Charité-Semesterdeck',pct(A.sem),txt(A.sem),'#bf5af2');bar(bs,'tell.me sicher',A.tms||0,A.tm&&A.tm[1]?(A.tms||0)+' % von '+A.tm[1]:'–','#30d158');bar(bs,'Altfragen-Karten geklickt',pct(A.af),txt(A.af),'#ffd60a')}
   function detail(kind,n){tb.style.display='none';const x=(kind==='m'?b.m:b.e).find(y=>y.n===n);if(!x){list();return}h3.textContent=x.n;
     const top=$('div',null,bd);head(top,x,kind);
-    const tl=$('div','tiles',bd);[[`#${x.rk}`,kind==='m'?'Rang unter 103 Medikamenten':'Rang unter den Erkrankungen'],[x.kn+'×','Klausur-Auftritte (Summe n×)'],[String(x.fa),'Altfragen-Familien'],[String((x.v||[]).length),'Veranstaltungen'],[String(x.lz||0),'Lernziele nennen es']].forEach(([a,c])=>{const t=$('div','tile',tl);$('b',null,t,a);$('small',null,t,c)});stagger([...tl.children]);
+    if(window.ckPoster)window.ckPoster($('div',null,bd),(kind==='m'?'Medikamente/':'Erkrankungen/')+x.n+'.md');const tl=$('div','tiles',bd);[[`#${x.rk}`,kind==='m'?'Rang unter 103 Medikamenten':'Rang unter den Erkrankungen'],[x.kn+'×','Klausur-Auftritte (Summe n×)'],[String(x.fa),'Altfragen-Familien'],[String((x.v||[]).length),'Veranstaltungen'],[String(x.lz||0),'Lernziele nennen es']].forEach(([a,c])=>{const t=$('div','tile',tl);$('b',null,t,a);$('small',null,t,c)});stagger([...tl.children]);
     if(kind==='m'){const w=$('div','wm',bd);$('b',null,w,'Wirkmechanismus · ');w.append(KB.wm[x.n]||x.k);$('em',null,w,`${x.k} · ${x.g} · [Ergänzung], ganz kurz`);
       $('h4',null,bd,'Gegeben bzw. abgefragt bei');chips(bd,x.e||[],'e',nav);$('h4',null,bd,'Oft zusammen abgefragt mit');chips(bd,x.z||[],'m',nav)}
     else{const sy=b.rev[x.n]||[];$('h4',null,bd,'Leitsymptome');const c=$('div','chips',bd);sy.forEach(s=>{const bb=$('button','chip',c,s);bb.type='button';bb.onclick=()=>{hist.push(()=>symp(s));swap(bd,1,()=>symp(s))}});if(!sy.length)$('small',null,c,'–').style.color='#8e8e93';
@@ -2728,10 +2729,12 @@ const hex=(r,g,b)=>'#'+[r,g,b].map(x=>Math.round(Math.max(0,Math.min(255,x))).to
 const fmt=(r,g,b,a)=>a>=1?hex(r,g,b):`rgba(${Math.round(r)},${Math.round(g)},${Math.round(b)},${+a.toFixed(3)})`;
 function hsl(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,s=0;if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h/=6}return[h,s,l]}
 function rgb(h,s,l){if(!s)return[l*255,l*255,l*255];const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q,f=t=>{t<0&&(t+=1);t>1&&(t-=1);return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p};return[f(h+1/3)*255,f(h)*255,f(h-1/3)*255]}
-function mapTok(m,keepWhite){const lo=m.toLowerCase();if(OUT.has(lo))return m;const key=lo+(keepWhite?'|w':'');if(FWD.has(key))return FWD.get(key);
+let EMA=false,emaN=0,builtEma=false;
+function mapTok(m,keepWhite){const lo=m.toLowerCase();if(OUT.has(lo))return m;const key=lo+(keepWhite?'|w':'')+(EMA?'|e':'');if(FWD.has(key))return FWD.get(key);
  const [r,g,b,a]=parse(m);if([r,g,b].some(isNaN))return m;const [h,s,l]=hsl(r,g,b);let o;
  const hx=hex(r,g,b);
- if(PAL[hx])o=fmt(...parse(PAL[hx]).slice(0,3),a);
+ if(EMA&&a>=.7&&l<=.2&&s<=.18)o=`rgba(255,255,255,${(Math.min(1,a)-(++emaN)*.0004).toFixed(4)})`;
+ else if(PAL[hx])o=fmt(...parse(PAL[hx]).slice(0,3),a);
  else if(s>.18&&l>.12&&l<.95){o=fmt(...rgb(h,s,l>.6?l*.84:l),a)}
  else if(keepWhite&&l>.9)o=m;
  else if(a<.7){if(l<.3)o=`rgba(0,0,0,${+(a*.42).toFixed(3)})`;else if(l<.65)o=m;else o=`rgba(0,0,0,${+(a*.85).toFixed(3)})`}
@@ -2756,7 +2759,7 @@ function fixEl(e,on){if(e.nodeType!==1||(e.closest&&e.closest('.ck-boom,.egg2,.c
 const fixTree=(root,on)=>{fixEl(root,on);root.querySelectorAll&&root.querySelectorAll('[style],[fill],[stroke],[stop-color]').forEach(e=>fixEl(e,on))};
 const mo=new MutationObserver(ms=>{if(!light())return;for(const m of ms){if(m.type==='attributes')fixEl(m.target,true);else m.addedNodes.forEach(n=>n.nodeType===1&&fixTree(n,true))}});
 let built=false,rbT=0;new MutationObserver(ms=>{if(!light())return;if(ms.some(m=>[...m.addedNodes].some(n=>n.tagName==='STYLE'&&n.id!=='ck-light-css'))){clearTimeout(rbT);rbT=setTimeout(buildCSS,60)}}).observe(document.head,{childList:true});
-const apply=on=>{if(on){if(!built){buildCSS();built=true}else{const el=document.getElementById('ck-light-css');if(el)document.head.append(el)}H.classList.add('ck-light');fixTree(document.body,true);mo.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['style',...ATTR]})}
+const apply=on=>{if(on){if(!built||builtEma!==EMA){buildCSS();built=true;builtEma=EMA}else{const el=document.getElementById('ck-light-css');if(el)document.head.append(el)}H.classList.add('ck-light');fixTree(document.body,true);mo.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['style',...ATTR]})}
  else{mo.disconnect();H.classList.remove('ck-light');fixTree(document.body,false)}
  document.querySelectorAll('.ck-pulse canvas').forEach(c=>{const x=c.getContext('2d');x.save();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.restore()});
  try{localStorage.setItem(LSK,on?'light':'dark')}catch(e){}setIcon()};
@@ -2859,9 +2862,9 @@ const flag=()=>{if(document.querySelector('.ck-si,.ck-si-i'))return;const E='cub
  f.animate([{transform:'scale(.2)',opacity:0},{transform:'scale(.2)',opacity:0,offset:.4},{transform:'scale(1)',opacity:1}],{duration:RM?1:760,easing:E,fill:'forwards'});
  setTimeout(()=>{f.animate([{transform:'scale(1)',opacity:1},{transform:'scale(.2)',opacity:0}],{duration:RM?1:240,easing:'cubic-bezier(.5,0,.75,0)',fill:'forwards'});
   w.animate([{width:'58px',transform:'translateX(-50%) scale(1)',opacity:1},{width:'36px',transform:'translateX(-50%) scale(1)',opacity:1,offset:.55},{width:'36px',transform:'translateX(-50%) scale(.4)',opacity:0}],{duration:RM?1:640,delay:RM?0:160,easing:E,fill:'forwards'}).onfinish=()=>w.remove()},HOLD)};
-const back=()=>{tmpT=0;const ls=tmpLS;tmpLS=null;if(!light())return;fade(false,()=>{try{ls==null?localStorage.removeItem(LSK):localStorage.setItem(LSK,ls)}catch(e){}});setTimeout(flag,RM?0:900)};
+const back=()=>{tmpT=0;const ls=tmpLS;tmpLS=null;if(!light())return;fade(false,()=>{EMA=false;try{ls==null?localStorage.removeItem(LSK):localStorage.setItem(LSK,ls)}catch(e){}});setTimeout(flag,RM?0:900)};
 const tmp=()=>{if(tmpT){clearTimeout(tmpT);tmpT=setTimeout(back,10000);return}if(light()||running)return;try{tmpLS=localStorage.getItem(LSK)}catch(e){tmpLS=null}
- fade(true,()=>{try{tmpLS==null?localStorage.removeItem(LSK):localStorage.setItem(LSK,tmpLS)}catch(e){}});tmpT=setTimeout(back,10000)};
+ EMA=true;fade(true,()=>{try{tmpLS==null?localStorage.removeItem(LSK):localStorage.setItem(LSK,tmpLS)}catch(e){}});tmpT=setTimeout(back,10000)};
 document.addEventListener('click',e=>{if(tmpT&&e.target.closest&&e.target.closest('.ck-thm')){clearTimeout(tmpT);tmpT=0;tmpLS=null}},true);
 const isField=t=>{if(!t||t.nodeType!==1)return false;if(t.isContentEditable)return true;const n=t.tagName;if(n==='TEXTAREA'||n==='SELECT')return true;
  if(n==='INPUT'){const ty=(t.type||'text').toLowerCase();return !/^(button|checkbox|radio|range|color|file|submit|reset|image)$/.test(ty)}return false};

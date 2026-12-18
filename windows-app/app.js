@@ -132,7 +132,19 @@ async function withMirror(run){const T=CACHE+'/home',M=T+'/mnt/Charite';await fs
   const res=await run(T,M);res.written='die';return res}
 async function loadKB(){try{if(ABS_VAULT&&await findPy())await sh(`cd /d ${qp(ABS_VAULT)} && set PYTHONUTF8=1&& ${PY} .obsidian\\claude_wissen_export.py`,30000);const t=await fs.readFile(VAULT+'/Cockpit/wissen.json','utf8');if(window.ckSetKB)window.ckSetKB(JSON.parse(t))}catch(e){}}
 async function readAll(){await ensureHome();const d=await exportVault();await loadKB();let k=null,kerr='';try{k=await ankiHeute()}catch(e){kerr=e.message}
-  const sets={v:d.v,f:d.f,h:d.h,q:d.q,l:parse(SNAP.l),s:parse(SNAP.s)};if(k)sets.k=k;const diff=changes(d.v,d.f,k,d.q);ckSetData(sets);prevV=d.v;prevF=d.f;prevQ=d.q;if(k)prevK=k;return {d,k,kerr,diff}}
+  const sets={v:d.v,f:d.f,h:d.h,q:d.q,l:parse(SNAP.l),s:parse(SNAP.s)};if(k)sets.k=k;const diff=changes(d.v,d.f,k,d.q);ckSetData(sets);prevV=d.v;prevF=d.f;prevQ=d.q;if(k)prevK=k;geteiltSync();return {d,k,kerr,diff}}
+/* --- Geteilt (1.50): Ordner „Geteilt“ aus dem Update-Repo in den Vault legen. Nur Dateien aus geteilt/index.json, eigene Notizen bleiben unberührt --- */
+const GURL='https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/geteilt/';let gLauf=false;
+async function geteiltSync(force){if(gLauf||!HOME||!ABS_VAULT)return null;try{if(!force&&Date.now()-(+localStorage.getItem('ck-geteilt-t')||0)<2*36e5)return null}catch(e){}
+ gLauf=true;try{const G=ABS_VAULT+'/Geteilt';if(await fs.exists(G+'/.quelle').catch(()=>false))return null;
+  const r=await sh('curl -fsSL -m 10 '+q(GURL+'index.json'),15000);if(r.code||!r.stdout)return null;const idx=JSON.parse(r.stdout);const L=(idx.dateien||[]).filter(d=>d&&d.p&&!d.p.startsWith('/')&&!/(^|\/)\.\.?(\/|$)/.test(d.p));
+  let alt={dateien:[]};try{alt=JSON.parse(await fs.readFile(G+'/.geteilt.json','utf8'))}catch(e){}const altH=new Map((alt.dateien||[]).map(d=>[d.p,d.h]));const neu=[];
+  for(const d of L){const z=G+'/'+d.p;if(altH.get(d.p)===d.h&&await fs.exists(z).catch(()=>false))continue;const u=GURL+d.p.split('/').map(encodeURIComponent).join('/');
+   const x=await sh('mkdir -p '+q(z.replace(/\/[^/]*$/,''))+' && curl -fsSL -m 60 -o '+q(z+'.part')+' '+q(u)+' && mv -f '+q(z+'.part')+' '+q(z),70000);if(!x.code)neu.push(d.p)}
+  const jetzt=new Set(L.map(d=>d.p));for(const p of altH.keys())if(!jetzt.has(p)&&!p.startsWith('/')&&!/(^|\/)\.\.?(\/|$)/.test(p))await sh('rm -f '+q(G+'/'+p),5000);
+  await sh('mkdir -p '+q(G),5000);await fs.writeFile(G+'/.geteilt.json',JSON.stringify({stand:idx.stand,dateien:L}),'utf8');try{localStorage.setItem('ck-geteilt-t',String(Date.now()))}catch(e){}
+  if(neu.length&&window.ckIsland)window.ckIsland('mini',{kind:'ok',text:neu.length===1?'Neu in Obsidian › Geteilt: '+neu[0].split('/').pop().replace(/\.md$/,''):neu.length+' neue Dateien in Obsidian › Geteilt',ms:5000});return neu}catch(e){return null}finally{gLauf=false}}
+window.ckGeteiltSync=async f=>{await ensureHome();return geteiltSync(f)};
 const isHid=e=>/ENOTSUP|window is hidden|while the app's window/i.test(String(e&&e.message||e));
 const errText=e=>{const m=String(e&&e.message||e);if(isHid(e))return 'Die App lief im Hintergrund, deshalb konnte Windows nicht nach dem Zugriff fragen. Fenster nach vorne holen und auf „↻ Vault“ klicken.';return m.startsWith('EPERM')||/permission/i.test(m)?'Kein Zugriff auf den Vault. Klicke auf „↻ Vault“ und erlaube den Zugriff, wenn macOS fragt.':m.startsWith('ENOENT')?'Vault-Ordner nicht gefunden. Ist iCloud Drive auf diesem Mac aktiv und der Obsidian-Ordner geladen?':'Unerwarteter Fehler: '+m};
 let pendVis=false;const visible=()=>document.visibilityState==='visible';
@@ -172,7 +184,7 @@ async function refreshAll(){if(busy)return;setBusy(true,btnAll);runLbl(btnAll);c
   catch(e){say('Aktualisieren fehlgeschlagen');toast('err','Aktualisieren fehlgeschlagen',[errText(e)],steps);setBusy(false);flash(btnAll,'err')}
   finally{setBusy(false)}}
 window.ckOpenURL=u=>{if(!/^(obsidian:\/\/|https:\/\/claude\.ai\/|https:\/\/next\.amboss\.com\/de\/search\?|https:\/\/viamedici\.thieme\.de\/suche\?|https:\/\/github\.com\/[\w-]+\/[\w-]+\/issues\/new\?)/.test(u))return;sh(`start "" ${q(u)}`).then(r=>{if(r&&r.code)island&&island('mini',{kind:'warn',text:'Obsidian ließ sich nicht öffnen',ms:3000})}).catch(()=>{})};
-const APP_VER='202612180941',APP_NUM='1.49';
+const APP_VER='202612181509',APP_NUM='1.54';
 (()=>{const v=APP_VER;const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(v);const t=m?`${m[3]}.${m[2]}.${m[1]}, ${m[4]}:${m[5]} Uhr`:v;
   const root=document.getElementById('cockpit')||document.querySelector('.ck')||document.body;const f=document.createElement('div');f.className='ck-ver';f.textContent='Semester-Cockpit · Version '+APP_NUM+' vom '+t;
   f.style.cssText='text-align:center;color:#636366;font:12px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;padding:28px 0 36px;letter-spacing:.01em;line-height:1.9';
@@ -194,7 +206,7 @@ const APP_VER='202612180941',APP_NUM='1.49';
   const plain=async()=>{const r=await sh((/^win/i.test(navigator.platform)?'curl.exe':'curl')+' -fsSL -m 8 '+URL0,12000);if(r.code||!r.stdout)throw new Error('offline');const j=JSON.parse(r.stdout);return {neu:!!j.win&&String(j.win)>APP_VER,j}};
   ub.onclick=async ev=>{ev.stopPropagation();if(ub.disabled)return;clearTimeout(ubT);ub.disabled=true;ub.className='upc';ub.replaceChildren(document.createElement('i'),'Suche …');let r;
     try{r=window.ckUpdCheck?await window.ckUpdCheck():await plain()}catch(e){r={err:1}}
-    ub.disabled=false;if(r.err){ub.className='upc err';ub.textContent='Keine Verbindung zu GitHub · nochmal versuchen'}
+    ub.disabled=false;if(!r.err&&window.ckGeteiltSync)window.ckGeteiltSync(true).catch(()=>{});if(r.err){ub.className='upc err';ub.textContent='Keine Verbindung zu GitHub · nochmal versuchen'}
     else if(r.neu){ub.className='upc neu';ub.textContent='⬆ Version '+((r.j&&r.j.name)||'')+' verfügbar'+(window.ckUpdCheck?'':' (im Repo)')}
     else{ub.className='upc ok';ub.textContent='✓ Du hast die neueste Version'}
     ubT=setTimeout(()=>{ub.className='upc';ub.textContent='Nach Updates suchen'},6000)};
@@ -280,7 +292,7 @@ window.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key===','){e.
 
 
 /* --- Update-Hinweis: fragt beim Start GitHub nach der neuesten Version --- */
-const CK_VERSION='202612180941';const UPD_URL='https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/version.json';
+const CK_VERSION='202612181509';const UPD_URL='https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/version.json';
 const UPD_PROMPT='Bitte aktualisiere mein Semester-Cockpit (Windows-App, Artifact „Semester-Cockpit“). Lade die Dateien index.html, app.js, d3.min.js und shim.js aus dem Ordner windows-app von https://github.com/jacobmohr-glitch/Jacobs-Semestercockpit (Branch main, z. B. über raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/windows-app/…) und veröffentliche sie mit publish_files als neue Version meines bestehenden Artifacts. Nur diese 4 Dateien ersetzen (Modus patch); alle anderen Dateien bleiben unbedingt liegen, vor allem egg1.bin, egg2.bin und ältere Foto-Dateien wie face.webp, prof.webp, face.jpg oder prof.jpg. Meine Daten liegen im Obsidian-Vault und bleiben unverändert. Danach: App mit Alt+F4 schließen und neu öffnen.';
 const updDate=v=>{const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(String(v||''));return m?`${m[3]}.${m[2]}.${m[1]}, ${m[4]}:${m[5]} Uhr`:String(v||'')};
 function updCss(){if(document.getElementById('ck-upd-css'))return;const st=document.createElement('style');st.id='ck-upd-css';st.textContent=`
@@ -367,6 +379,61 @@ function icon(){const c=document.createElement('canvas');c.width=c.height=256;co
   const a=x.createLinearGradient(40,40,216,216);a.addColorStop(0,'#0a84ff');a.addColorStop(1,'#64d2ff');x.strokeStyle=a;x.lineCap='round';x.beginPath();x.arc(128,128,76,-Math.PI/2,Math.PI*1.05);x.stroke();
   x.fillStyle='#fff';x.font='bold 64px -apple-system, Helvetica, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('MC',128,132);return c.toDataURL('image/png')}
 })();
+
+/* --- CK-POSTER (1.51): Grafiken aus Charite/Bilder (![[x.svg]] im Abschnitt „## 🧠“) in Artikeln zeigen; nur Mac-App --- */
+window.ckPoster=(function(){
+  const EZ='cubic-bezier(.32,.72,0,1)',SVGS=new Map(),NOTES=new Map();
+  const CSS=`.ck-poster{margin:14px 0 6px;border-radius:16px;overflow:hidden;background:#000;border:.5px solid rgba(255,255,255,.1);cursor:zoom-in;transition:transform .35s ${EZ}}.ck-poster:active{transform:scale(.995)}
+.ck-poster svg,.ck-pz svg{display:block;width:100%;height:auto}.ck-poster img{display:block;width:100%;height:auto}
+.ck-poster svg .z,.ck-pz svg .z{transition:opacity .35s ${EZ};outline:none}.ck-poster svg.dim .z:not(.on),.ck-pz svg.dim .z:not(.on){opacity:.55}
+.ck-pt{position:fixed;z-index:2147483600;max-width:320px;background:#1c1c1e;color:#f5f5f7;border:.5px solid rgba(255,255,255,.1);border-radius:16px;padding:12px 14px;font:13px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;letter-spacing:-.01em;pointer-events:none;opacity:0;transform:translateY(4px) scale(.98);transition:opacity .25s ${EZ},transform .35s ${EZ};box-shadow:0 8px 30px rgba(0,0,0,.45)}
+.ck-pt.in{opacity:1;transform:none}.ck-pt b{display:block;font-weight:700;font-size:14px;margin-bottom:4px}.ck-pt ul{margin:0;padding:0 0 0 16px;color:#c7c7cc}.ck-pt li{margin:2px 0}
+.ck-pz{position:fixed;inset:0;z-index:2147483500;background:rgba(0,0,0,.5);backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .45s ${EZ},backdrop-filter .45s ${EZ},-webkit-backdrop-filter .45s ${EZ};cursor:zoom-out}
+.ck-pz.in{opacity:1;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}.ck-pz .bx{width:min(96vw,calc(94vh*1.2183));background:#000;border-radius:24px;overflow:hidden;transform:scale(.96);transition:transform .5s ${EZ}}.ck-pz.in .bx{transform:none}
+@media(prefers-reduced-motion:reduce){.ck-poster,.ck-pt,.ck-pz,.ck-pz .bx,.ck-poster svg .z{transition:none}}`;
+  let tip=null;
+  function css(){if(document.getElementById('ck-poster-css'))return;const s=document.createElement('style');s.id='ck-poster-css';s.textContent=CSS;document.head.append(s)}
+  function bind(svg){
+    svg.querySelectorAll('title').forEach(t=>{const g=t.parentNode;if(g&&g.classList&&g.classList.contains('z'))g.setAttribute('data-t',t.textContent);t.remove()});
+    svg.removeAttribute('width');svg.removeAttribute('height');
+    const hide=()=>{svg.classList.remove('dim');svg.querySelectorAll('.z.on').forEach(x=>x.classList.remove('on'));if(tip)tip.classList.remove('in')};
+    const show=(g,x,y)=>{const t=g.getAttribute('data-t');if(!t)return;const [nm,...rest]=t.split('\n');
+      if(!tip){tip=document.createElement('div');tip.className='ck-pt';document.body.append(tip)}
+      tip.textContent='';const b=document.createElement('b');b.textContent=nm;tip.append(b);
+      const info=rest.join(' ').split(' · ').map(v=>v.trim()).filter(Boolean);if(info.length){const u=document.createElement('ul');info.forEach(v=>{const l=document.createElement('li');l.textContent=v;u.append(l)});tip.append(u)}
+      svg.classList.add('dim');svg.querySelectorAll('.z.on').forEach(z=>{if(z!==g)z.classList.remove('on')});g.classList.add('on');
+      tip.classList.add('in');const w=tip.offsetWidth,h=tip.offsetHeight;let L=x+16,T=y+16;if(L+w>innerWidth-8)L=x-w-16;if(T+h>innerHeight-8)T=y-h-16;tip.style.left=Math.max(8,L)+'px';tip.style.top=Math.max(8,T)+'px'};
+    svg.addEventListener('mousemove',e=>{const g=e.target.closest&&e.target.closest('.z');if(g)show(g,e.clientX,e.clientY);else hide()});
+    svg.addEventListener('mouseleave',hide);
+    svg.querySelectorAll('.z').forEach(g=>g.addEventListener('focus',()=>{const r=g.getBoundingClientRect();show(g,r.right,r.top)}));
+    svg.querySelectorAll('.z').forEach(g=>g.addEventListener('blur',hide));
+    return svg}
+  function full(src){
+    const o=document.createElement('div');o.className='ck-pz';const bx=document.createElement('div');bx.className='bx';o.append(bx);
+    const el=src.cloneNode(true);if(el.tagName.toLowerCase()==='svg'){bx.append(bind(el))}else bx.append(el);
+    document.body.append(o);requestAnimationFrame(()=>requestAnimationFrame(()=>o.classList.add('in')));
+    const esc=e=>{if(e.key==='Escape'){e.stopPropagation();close()}};const close=()=>{document.removeEventListener('keydown',esc,true);if(tip)tip.classList.remove('in');o.classList.remove('in');setTimeout(()=>o.remove(),480)};
+    o.addEventListener('click',close);document.addEventListener('keydown',esc,true)}
+  async function load(name){
+    if(SVGS.has(name))return SVGS.get(name);
+    const p=(async()=>{const path=VAULT+'/Bilder/'+name;
+      if(/\.svg$/i.test(name)){const t=await fs.readFile(path,'utf8');const d=new DOMParser().parseFromString(t,'image/svg+xml').documentElement;if(!d||d.tagName.toLowerCase()!=='svg')return null;
+        d.querySelectorAll('script,foreignObject').forEach(x=>x.remove());const r=document.importNode(d,true);r.querySelectorAll('svg > title').forEach(x=>x.remove());return r}
+      const b=await fs.readFile(path,'base64');if(!b||typeof b!=='string')return null;const i=document.createElement('img');i.src='data:image/'+(/\.png$/i.test(name)?'png':'jpeg')+';base64,'+b;return i})().catch(()=>null);
+    SVGS.set(name,p);return p}
+  async function names(rel){
+    if(NOTES.has(rel))return NOTES.get(rel);
+    const p=fs.readFile(VAULT+'/'+rel,'utf8').then(t=>{const m=t.match(/^##\s*🧠[^\n]*\n([\s\S]*?)(?=^##\s|(?![\s\S]))/m);if(!m)return[];const out=[];const re=/!\[\[([^\]|]+\.(?:svg|png|jpe?g))(?:\|[^\]]*)?\]\]/gi;let x;while((x=re.exec(m[1])))if(!out.includes(x[1].trim()))out.push(x[1].trim());return out}).catch(()=>[]);
+    NOTES.set(rel,p);return p}
+  /* ckPoster(container, 'Medikamente/Imatinib.md', beforeEl?) */
+  return async function(host,rel,before){
+    try{const ns=await names(rel);if(!ns.length||!host.isConnected)return;css();
+      for(const n of ns){const src=await load(n);if(!src||!host.isConnected)continue;
+        const w=document.createElement('div');w.className='ck-poster';const el=src.cloneNode(true);w.append(el.tagName.toLowerCase()==='svg'?bind(el):el);
+        w.addEventListener('click',()=>full(src));w.style.opacity='0';w.style.transition+=',opacity .45s '+EZ;
+        if(before&&before.parentNode===host)host.insertBefore(w,before);else host.append(w);requestAnimationFrame(()=>w.style.opacity='1')}
+    }catch(e){}}
+})();
 /* CK-ALTKLAUSUREN-START: Altklausuren + tell.me kreuzen mit Anki und Controller (nur Mac-App, 18.12.2026) */
 (function(){
 const MC='MC 5.FS (Stand WiSe25)',TM='Tellme 05.Semester (M17-M20)',LET='ABCDEFGH',PASS=60;
@@ -392,8 +459,9 @@ let SET=Object.assign(JSON.parse(JSON.stringify(DEF)),ld(LSS,{}));SET.keys=Objec
 const saveSet=()=>sv(LSS,SET);
 const keyName=k=>({' ':'Leertaste',Enter:'Enter',Escape:'Esc',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Backspace:'⌫',Tab:'Tab'}[k]||k.toUpperCase());
 const PADN={b0:'✕',b1:'○',b2:'□',b3:'△',b4:'L1',b5:'R1',b6:'L2',b7:'R2',b8:'Share',b9:'Options',b10:'L3',b11:'R3',b12:'↑',b13:'↓',b14:'←',b15:'→',b16:'PS'};
-const padShort=c=>PADN[c]||(c[0]==='a'?'Achse '+c.slice(1):c);
-const padName=c=>PADN[c]?PADN[c]+' · Knopf '+c.slice(1):c[0]==='a'?'Achse '+c.slice(1,-1)+' '+(c.endsWith('-')?'−':'+'):c;
+const AXN=c=>{const m=/^a(\d+)([+-])$/.exec(c);if(!m)return '';const k=+m[1];if(k>3)return 'Achse '+k+(m[2]==='-'?' −':' +');return (k<2?'L-Stick ':'R-Stick ')+(k%2?(m[2]==='-'?'↑':'↓'):(m[2]==='-'?'←':'→'))};
+const padShort=c=>PADN[c]||(c[0]==='a'?AXN(c):c);
+const padName=c=>PADN[c]?PADN[c]+' · Knopf '+c.slice(1):c[0]==='a'?AXN(c):c;
 
 /* ---------- Speicher ---------- */
 let DB=Object.assign({prog:{},res:{},hist:{}},ld(LS,{}));const saveDB=()=>sv(LS,DB);
@@ -573,15 +641,82 @@ const css=`
 .akx-test .big{display:block;font:700 22px -apple-system,system-ui,sans-serif;color:#f5f5f7;margin:2px 0}
 .akx-foot{color:#8e8e93;font-size:12.5px;line-height:1.5;margin:10px 4px 0}
 .akx-empty{color:#8e8e93;font-size:14px;padding:24px 4px}
+/* Controller: Verbunden-Karte + Einrichtung */
+#akx-pd{cursor:pointer}
+.akx-pad{width:100%;height:auto;display:block;overflow:visible}
+.akx-pad .bd{fill:#2c2c2e;stroke:rgba(255,255,255,.12);stroke-width:1}
+.akx-pad .k{fill:#48484a;transition:fill .18s ${EZ}}
+.akx-pad .ring{fill:#1c1c1e;stroke:rgba(255,255,255,.1)}
+.akx-pad text{font:700 8.5px -apple-system,system-ui,sans-serif;fill:#c7c7cc;text-anchor:middle;pointer-events:none}
+.akx-pad .on.k,.akx-pad .on .k{fill:#0a84ff}.akx-pad .on text{fill:#fff}
+.chk circle{fill:none;stroke:#30d158;stroke-width:3;stroke-dasharray:120;stroke-dashoffset:120;animation:akxDraw .7s ${EZ} .2s forwards}
+.chk path{fill:none;stroke:#30d158;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30;stroke-dashoffset:30;animation:akxDraw .45s ${EZ} .75s forwards}
+@keyframes akxDraw{to{stroke-dashoffset:0}}
+.akx-wz-ch{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.akx-wz-o{display:flex!important;flex-direction:column;gap:6px;background:#1c1c1e;border-radius:20px;padding:18px!important;border:.5px solid rgba(255,255,255,.08);transition:background .3s ${EZ},box-shadow .3s ${EZ},transform .15s ${EZ}}
+.akx-wz-o:hover{background:#2c2c2e}.akx-wz-o:active{transform:scale(.98)}.akx-wz-o.sel{box-shadow:inset 0 0 0 2px #0a84ff}
+.akx-wz-o b{font-size:17px;font-weight:600;color:#f5f5f7}.akx-wz-o small{color:#98989d;font-size:13.5px;line-height:1.45}
+.akx-wz-o .ill{height:64px;display:flex;align-items:center;margin-bottom:4px}
+.akx-wz-o .dots{display:flex;gap:6px}.akx-wz-o .dots i{width:30px;height:30px;border-radius:50%;background:#2c2c2e;display:grid;place-items:center;font:700 12px/1 -apple-system,system-ui,sans-serif;font-style:normal;color:#c7c7cc;transition:background .3s ${EZ}}
+.akx-wz-o.sel .dots i{background:rgba(10,132,255,.25);color:#fff}
+.akx-wz-o .lst{display:flex;flex-direction:column;gap:5px;width:120px;position:relative}.akx-wz-o .lst i{height:12px;border-radius:6px;background:#2c2c2e}
+.akx-wz-o .lst i.on{position:absolute;left:0;right:0;top:0;background:#0a84ff;animation:akxLst 2.6s ${EZ} infinite}
+@keyframes akxLst{0%,100%{transform:translateY(0)}33%{transform:translateY(17px)}66%{transform:translateY(34px)}}
+.akx-wz-live{display:flex;align-items:center;gap:22px;margin-top:14px;background:#1c1c1e;border-radius:20px;padding:16px 22px}
+.akx-wz-live svg{width:170px;flex:none}.akx-wz-live p{color:#98989d;font-size:14px;margin:0;line-height:1.45}
+.akx-wz-ask{display:flex;gap:20px;align-items:center;background:#1c1c1e;border-radius:20px;padding:20px 22px;margin-bottom:14px;border:.5px solid rgba(255,255,255,.08)}
+.akx-wz-ask .tx{flex:1;min-width:0}.akx-wz-ask .pad{width:200px;flex:none}
+.akx-wz-ask small{color:#98989d;font-size:12px;font-variant-numeric:tabular-nums;text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+.akx-wz-ask .big{font:600 22px/1.25 -apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif;letter-spacing:-.02em;margin:4px 0 6px}.akx-wz-ask .big b{color:#0a84ff;font-weight:600;transition:color .3s ${EZ}}
+.akx-wz-ask.okf .big b{color:#30d158}
+.akx-wz-ask p{color:#98989d;font-size:14px;margin:0 0 12px;min-height:20px;line-height:1.45;transition:color .3s ${EZ}}
+.akx-wz-ask .akx-row{margin-top:12px}.akx-wz-ask .akx-btn{padding:8px 14px!important;font-size:13.5px!important}
+.akx-wz-pr{display:flex;gap:5px}.akx-wz-pr i{height:4px;flex:1;border-radius:2px;background:#3a3a3c;transition:background .35s ${EZ}}.akx-wz-pr i.d{background:#30d158}.akx-wz-pr i.c{background:#0a84ff}
+.akx-wz-ask.shake{animation:akxShake .42s ${EZ}}
+@keyframes akxShake{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+.akx-opt.wz{pointer-events:none}
+.akx-opt.wz-t{animation:akxBreath 1.4s ${EZ} infinite alternate}.akx-opt.wz-t .lt b{background:#0a84ff;color:#fff}
+@keyframes akxBreath{from{background:#2c2c2e}to{background:#3a3a3c}}
+.akx-opt.wz-ok .lt b{background:rgba(48,209,88,.28);color:#fff}
+.akx-wz-gr{opacity:0;max-height:0;overflow:hidden;transition:opacity .45s ${EZ},max-height .55s ${EZ}}.akx-wz-gr.show{opacity:1;max-height:200px}
+.akx-wz-gr .akx-g .k:empty::before{content:'–';color:#636366}
+.akx-wz-nx{display:inline-flex;gap:8px;align-items:center;margin-top:14px;background:#2c2c2e;border-radius:999px;padding:8px 16px;font-weight:600;font-size:14px;transition:box-shadow .3s ${EZ}}
+.akx-wz-nx kbd{font:600 12px -apple-system,system-ui,sans-serif;background:rgba(120,120,128,.24);border-radius:6px;padding:2px 7px;color:#64d2ff}.akx-wz-nx kbd:empty{display:none}
+.akx-wz-nx.sug{box-shadow:inset 0 0 0 2px #0a84ff}
+.akx-wz-hint{background:rgba(10,132,255,.12);color:#d1d1d6;border-radius:14px;padding:12px 16px;font-size:14px;margin:0 0 14px;line-height:1.45}.akx-wz-hint b{color:#fff}
+.akx-wz-done{text-align:center}.akx-wz-done .chk{width:64px;height:64px;margin:4px auto 10px;display:block}
+.akx-wz-done .big{font:700 24px -apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif;letter-spacing:-.02em;margin-bottom:6px}.akx-wz-done>p{color:#98989d;font-size:14.5px;margin:0}
+.akx-wz-done .akx-grp{text-align:left;margin:16px 0 4px;background:#2c2c2e}.akx-wz-done .akx-row{justify-content:center}
+@media (max-width:720px){.akx-wz-ch{grid-template-columns:1fr}.akx-wz-ask{flex-direction:column-reverse;align-items:stretch}.akx-wz-ask .pad{width:170px;margin:auto}}
+:where(.akx-pop) button{all:unset;cursor:pointer;box-sizing:border-box}
+.akx-pop{position:fixed;inset:0;z-index:990;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;letter-spacing:-.01em;color:#f5f5f7;-webkit-font-smoothing:antialiased}
+.akx-pop .bg{position:absolute;inset:0;background:rgba(0,0,0,0);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0);transition:background .5s ${EZ},backdrop-filter .5s ${EZ},-webkit-backdrop-filter .5s ${EZ}}
+.akx-pop.in .bg{background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.akx-pop .cd{position:absolute;left:50%;bottom:22px;width:min(380px,calc(100vw - 28px));box-sizing:border-box;background:#1c1c1e;border-radius:28px;padding:20px 20px 18px;text-align:center;border:.5px solid rgba(255,255,255,.1);transform:translate(-50%,calc(100% + 40px));transition:transform .65s ${EZ}}
+.akx-pop.in .cd{transform:translate(-50%,0)}
+.akx-pop .x{position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:50%;background:rgba(120,120,128,.24);display:grid;place-items:center;font-size:12px;color:#98989d}
+.akx-pop .nm{font-weight:600;font-size:17px;line-height:1.3;margin:4px 36px 0}
+.akx-pop .art{position:relative;width:220px;margin:14px auto 8px}
+.akx-pop .art .akx-pad{opacity:0;transform:scale(.9) translateY(10px);transition:opacity .6s ${EZ} .15s,transform .75s ${EZ} .15s}
+.akx-pop.in .art .akx-pad{opacity:1;transform:none}
+.akx-pop .art .chk{position:absolute;right:-8px;bottom:-6px;width:40px;height:40px;background:#1c1c1e;border-radius:50%}
+.akx-pop .chk circle{animation-delay:.55s}.akx-pop .chk path{animation-delay:1.05s}
+.akx-pop .st{color:#30d158;font-weight:600;font-size:15px;margin-top:6px}
+.akx-pop p{color:#98989d;font-size:14px;line-height:1.45;margin:6px 8px 16px}
+.akx-pop .bt{display:flex;flex-direction:column;gap:8px}
+.akx-pop .bt button{display:block;text-align:center;border-radius:14px;padding:13px 16px;font-weight:600;font-size:15px;background:#0a84ff;color:#fff;transition:background .2s ${EZ},transform .12s ${EZ}}
+.akx-pop .bt button:hover{background:#2491ff}.akx-pop .bt button.s{background:rgba(120,120,128,.24);color:#f5f5f7}.akx-pop .bt button.s:hover{background:rgba(120,120,128,.36)}
+.akx-pop .bt button:active{transform:scale(.97)}.akx-pop .bt small{color:#8e8e93;font-size:12.5px;margin-top:2px}
+@media (prefers-reduced-motion:reduce){.akx-pop *,.akx-wz-o .lst i,.akx-opt.wz-t,.akx-wz-ask{transition:none!important;animation:none!important}.chk circle,.chk path{stroke-dashoffset:0}}
 `;
 let ov=null,wrap=null,leg=null,view='list',tab='mc',S=null,pad={on:false,id:'',err:'',last:''};
 function ensureCss(){if(!document.getElementById('akx-css')){const s=E('style');s.id='akx-css';s.textContent=css;document.head.append(s)}}
 function openOv(){ensureCss();if(!ov){document.documentElement.style.overflow='hidden';ov=E('div','akx-ov',null,document.body);wrap=E('div','akx-w',null,ov);leg=E('div','akx-leg',null,ov);requestAnimationFrame(()=>ov.classList.add('in'));
-  addEventListener('keydown',onKey,true);padLoop()}flush()}
+  addEventListener('keydown',onKey,true);startLoop()}flush()}
 function closeOv(){if(!ov)return;saveProg();document.documentElement.style.overflow='';const o=ov;ov=null;o.classList.remove('in');setTimeout(()=>o.remove(),500);removeEventListener('keydown',onKey,true);flush();card()}
 function bar(back,extra){const h=E('div','akx-hd');const b=E('button','akx-ib',back?esc(back.label):'✕  Schließen',h);b.onclick=back?back.fn:closeOv;E('span','sp',null,h);
-  if(extra)h.append(extra);const st=E('span','akx-st','<i></i><span>Anki …</span>',h);st.id='akx-st';const pd=E('span','akx-st off','<i></i><span>Controller</span>',h);pd.id='akx-pd';
-  if(view!=='set'){const g=E('button','akx-ib round','⚙︎',h);g.title='Einstellungen';g.onclick=()=>settings()}return h}
+  if(extra)h.append(extra);const st=E('span','akx-st','<i></i><span>Anki …</span>',h);st.id='akx-st';const pd=E('span','akx-st off','<i></i><span>Controller</span>',h);pd.id='akx-pd';pd.title='Controller einrichten';pd.onclick=()=>setup();
+  if(view!=='set'&&view!=='setup'){const g=E('button','akx-ib round','⚙︎',h);g.title='Einstellungen';g.onclick=()=>settings()}return h}
 let ankiUp=null;
 function drawStatus(){if(!ov)return;const st=ov.querySelector('#akx-st');if(st){st.className='akx-st'+(ankiUp===false?' off':Q.length?' warn':'');
   st.lastChild.textContent=ankiUp===false?(Q.length?`Anki zu · ${Q.length} warten`:'Anki ist zu'):Q.length?`${Q.length} gehen an Anki`:'Anki'}
@@ -668,23 +803,25 @@ function start(o){o.key=o.key+KS();const p=o.resume&&DB.prog[o.key];
   if(p&&p.ids&&p.ids.length===o.items.length){S.i=Math.min(p.i,o.items.length-1);S.a=p.a||[];S.acc=p.acc||0}
   if(!S.items.length){isl('err','Keine Fragen gefunden');return}
   delete DB.prog[o.key];saveDB();ask()}
-function saveProg(){if(!S||S.round!=='main'||S.done)return;if(!S.a.some(Boolean))return;
+function saveProg(){if(!S||S.demo||S.round!=='main'||S.done)return;if(!S.a.some(Boolean))return;
   DB.prog[S.key]={i:S.i,a:S.a,mode:S.mode,ids:S.items.map(x=>x.nid),acc:S.acc+(Date.now()-S.start)};saveDB()}
 const elapsed=()=>S.acc+(Date.now()-S.start);
 const clock=ms=>{const s=Math.floor(ms/1000),h=Math.floor(s/3600);return `${h?h+':':''}${String(Math.floor(s/60)%60).padStart(h?2:1,'0')}:${String(s%60).padStart(2,'0')}`};
 let tick=null,opt=-1,phase='q',t0=0;
+const okG=()=>{if(!pad.on)return 0;const o=(SET.pad.ok||[])[0];if(!o)return 0;for(let j=1;j<5;j++)if((SET.pad['g'+j]||[]).includes(o))return j;return 0};
+const GN=['','Nochmal','Schwer','Gut','Leicht'];
 const optPad=k=>SET.showPad&&(SET.pad[LET[k]]||[])[0];
 function ask(back){view='q';phase='q';opt=-1;clearInterval(tick);const it=S.items[S.i];prefetch(S.items[S.i+1]);
   const sc=E('span','akx-score','');sc.id='akx-sc';
-  const top=bar({label:'‹  Übersicht',fn:()=>{saveProg();list(true)}},sc);
-  const tt=E('div','akx-top');E('div','t',`<b>${esc(S.round==='fehler'?'Fehler-Runde · '+S.title:S.title)}</b><small>Frage ${S.i+1} von ${S.items.length} · ${S.mode==='pruef'?'Prüfungsmodus':'Lernmodus'}</small>`,tt);
+  const top=bar(S.demo?{label:'‹  Einrichtung',fn:wzMode}:{label:'‹  Übersicht',fn:()=>{saveProg();list(true)}},sc);
+  const tt=E('div','akx-top');E('div','t',`<b>${esc(S.round==='fehler'?'Fehler-Runde · '+S.title:S.title)}</b><small>${S.demo?'Schritt 3 von 3 · zählt nicht, geht nicht an Anki':`Frage ${S.i+1} von ${S.items.length} · ${S.mode==='pruef'?'Prüfungsmodus':'Lernmodus'}`}</small>`,tt);
   const mini=E('div','akx-mini');const N=S.items.length;if(N<=200)for(let k=0;k<N;k++){const i=E('i',null,null,mini);const a=S.a[k];if(a)i.className=S.mode==='pruef'?'x':a.ok?'ok':'no';else if(k===S.i)i.className='cur'}
   const c=E('div','akx-card');const m=E('div','akx-meta',null,c);
   if(it.sem.length>1)E('span','akx-chip n',`kam in ${it.sem.length} Klausuren`,m);if(it.ver)E('span','akx-chip',esc(it.ver),m);
   const qp=E('div','akx-q',null,c);qp.append(html(it.q));const os=E('div','akx-opts',null,c);
   it.opts.forEach((t,k)=>{const b=E('button','akx-opt',null,os);const lt=E('span','lt',null,b);E('b',null,LET[k],lt);const pk=optPad(k);if(pk)E('kbd',null,esc(padShort(pk)),lt);
     const sp=E('span','tx',null,b);sp.append(html(t));if(it.exp&&it.exp[k]){const xp=E('span','xp',null,sp);xp.append(html(it.exp[k]))}b.onclick=()=>{pick(k);lock()}});
-  E('div','akx-after',null,c);show([top,tt,mini,c],back);t0=Date.now();score();
+  E('div','akx-after',null,c);const hint=S.demo?E('div','akx-wz-hint',SET.padMode==='kreuz'?`<b>Probier's aus:</b> Mit <b>${esc(bindLabel('up'))}</b> und <b>${esc(bindLabel('down'))}</b> wählen, mit <b>${esc(bindLabel('ok'))}</b> einloggen. Danach eine Bewertung${okG()?` (<b>${esc(bindLabel('ok'))}</b> ist dann „${GN[okG()]}“)`:` oder ${esc(bindLabel('ok'))} für weiter`}.`:`<b>Probier's aus:</b> Drück den Knopf deiner Antwort. Danach eine Bewertung${okG()?` (<b>${esc(bindLabel('ok'))}</b> ist dann „${GN[okG()]}“)`:` oder <b>${esc(bindLabel('ok'))}</b> für weiter`}.`):null;show([top,tt,mini,hint,c],back);t0=Date.now();score();
   tick=setInterval(score,1000);legend([['A','A–E'],['up','wählen'],['ok','einloggen'],['undo','zurück'],['back','Übersicht']])}
 function score(){const sc=ov&&ov.querySelector('#akx-sc');if(!sc||!S)return;
   if(S.mode==='pruef'){sc.textContent='⏱ '+clock(elapsed());sc.style.color='#f5f5f7';return}
@@ -701,13 +838,13 @@ function lock(){if(phase!=='q'||opt<0)return;const it=S.items[S.i],ok=opt===it.a
   const a=ov.querySelector('.akx-after');E('p','akx-verd',ok?'Richtig':'Falsch · richtig ist '+LET[it.ans],a).style.color=ok?'#30d158':'#ff453a';
   if(!it.exp&&it.exp1){const x=E('div','akx-xp1',null,a);x.append(html(it.exp1))}
   if(ok){const gr=E('div','akx-gr',null,a);[['○','Nochmal'],['△','Schwer'],['□','Gut'],['✕','Leicht']].forEach(([k,l],j)=>{const b=E('button','akx-g c'+(j+1)+(j+1===g?' sug':''),`<span class="k">${pad.on?esc(padShort((SET.pad['g'+(j+1)]||[])[0]||'')||k):esc(keyName((SET.keys['g'+(j+1)]||[''])[0]||''))}</span><span class="l">${l}</span><span class="i">${j+1===g?'Vorschlag · ':''}${['Katastrophe','falsch','gut','sicher'][j]}</span>`,gr);b.onclick=()=>grade(j+1)});
-    E('p','akx-why',['',`Richtig, aber ${Math.round(sec)} s gebraucht (über ${SET.hard} s), deshalb Schwer.`,'Richtig in normalem Tempo, deshalb Gut.',`Richtig in ${Math.round(sec)} s und schon früher gewusst, deshalb Leicht.`][g-1]+` ${bindLabel('ok')} nimmt den Vorschlag.`,a);
-    legend([['g1','Nochmal'],['g2','Schwer'],['g3','Gut'],['g4','Leicht'],['ok','Vorschlag']])}
+    E('p','akx-why',['',`Richtig, aber ${Math.round(sec)} s gebraucht (über ${SET.hard} s), deshalb Schwer.`,'Richtig in normalem Tempo, deshalb Gut.',`Richtig in ${Math.round(sec)} s und schon früher gewusst, deshalb Leicht.`][g-1]+(okG()?'':` ${bindLabel('ok')} nimmt den Vorschlag.`),a);
+    legend([['g1','Nochmal'],['g2','Schwer'],['g3','Gut'],['g4','Leicht']].concat(okG()?[]:[['ok','Vorschlag']]))}
   else{E('p','akx-why',`Zählt als falsch und geht als „Nochmal“ an Anki. Am Ende siehst du alle Fehler noch einmal. ${bindLabel('ok')} = weiter.`,a);legend([['ok','weiter'],['back','Übersicht']])}
   requestAnimationFrame(()=>a.classList.add('show'));setTimeout(()=>a.scrollIntoView({block:'nearest',behavior:'smooth'}),220)}
 function grade(g){if(phase!=='a')return;const r=S.a[S.i];r.grade=r.ok?g:1;commit(S.items[S.i],r);phase='x';setTimeout(next,220)}
-function commit(it,r){send(it.cid,r.grade);if(r.ok)DB.hist[it.nid]=(DB.hist[it.nid]||0)+1;r.sent=1}
-function next(){if(S.i<S.items.length-1){S.i++;saveProg();ask()}else finish()}
+function commit(it,r){send(it.cid,r.grade);if(r.ok&&it.nid)DB.hist[it.nid]=(DB.hist[it.nid]||0)+1;r.sent=1}
+function next(){if(S.demo){wzDone();return}if(S.i<S.items.length-1){S.i++;saveProg();ask()}else finish()}
 function undo(){if(S.i===0||phase!=='q')return;S.i--;const r=S.a[S.i];
   if(r&&r.sent){const it=S.items[S.i];if(!unsend(it.cid))isl('warn','War schon an Anki geschickt, zählt dort trotzdem');if(r.ok&&DB.hist[it.nid])DB.hist[it.nid]--}
   S.a[S.i]=undefined;saveProg();ask(true)}
@@ -738,6 +875,7 @@ function settings(){if(view!=='set')setBack=view;view='set';const prev=setBack;
   const body=E('div');const gh=t=>E('div','akx-gh',t,body);const grp=()=>E('div','akx-grp',null,body);
   const row=(g,t,sm)=>{const r=E('div','akx-r',null,g);const l=E('div',null,esc(t),r);if(sm)E('small',null,esc(sm),l);return r};
   gh('Controller');const g1=grp();const tb=E('div','akx-test',null,g1);tb.id='akx-padtest';padTest(tb);
+  const rS=row(g1,'Controller einrichten',`Assistent mit zwei Probefragen · jetzt: ${SET.padMode==='kreuz'?'Steuerkreuz':'ein Knopf pro Antwort'}`);const bS=E('button','akx-btn','Einrichten',rS);bS.onclick=()=>setup();
   const r0=row(g1,'Controller-Knopf neben A–E zeigen','Zeigt den Knopf, den du unten bei „Antwort A–E“ zugeordnet hast');const sw0=E('input','akx-sw',null,r0);sw0.type='checkbox';sw0.checked=SET.showPad;sw0.onchange=()=>{SET.showPad=sw0.checked;saveSet()};
   E('p','akx-foot','Belegung wie in deinem Contanki-Profil. Tipp: In Contanki die Belegung „Focus Main Window“ leeren, sonst springt Anki beim Drücken nach vorne.',body);
   gh('Tasten und Knöpfe');const g2=grp();
@@ -774,24 +912,131 @@ function act(a){if(!ov||!a)return;const ph=curPh();if(ph==='x')return;
   if(a==='back'){ov.querySelector('.akx-hd .akx-ib').click();return}
   if(ph==='q'){if(LET.includes(a)){const k=LET.indexOf(a);if(k<S.items[S.i].opts.length){pick(k);if(SET.instant)lock()}}else if(a==='up')moveOpt(-1);else if(a==='down')moveOpt(1);else if(a==='ok')lock();else if(a==='undo')undo();return}
   if(ph==='a'){const r=S.a[S.i];if(!r.ok){if(a==='ok'||/^g/.test(a))grade(1);return}if(/^g/.test(a))grade(+a[1]);else if(a==='ok')grade(r.sug)}}
-function onKey(e){if(!ov)return;const tg=(document.activeElement||{}).tagName||'';
+function onKey(e){if(!ov||popEl)return;if(wzKey(e))return;const tg=(document.activeElement||{}).tagName||'';
   if(cap&&cap.t==='k'){e.preventDefault();e.stopPropagation();const a=cap.a,kk=e.key.length===1?e.key.toLowerCase():e.key;Object.keys(SET.keys).forEach(x=>{if(x!==a)SET.keys[x]=(SET.keys[x]||[]).filter(k=>k!==kk)});SET.keys[a]=(SET.keys[a]||[]).filter(k=>k!==kk).concat(kk);saveSet();cap=null;settings();return}
   if(tg==='INPUT'&&/Arrow/.test(e.key))return;if(e.metaKey||e.ctrlKey||e.altKey)return;
   const k=e.key.length===1?e.key.toLowerCase():e.key;const a=actFor(k,curPh(),true);
   e.stopPropagation();if(a){e.preventDefault();act(a)}}
 let prevB=[],prevA=[];
-function padLoop(){if(!ov)return;let pads=[];try{pads=[...(navigator.getGamepads?navigator.getGamepads():[])].filter(Boolean);pad.err=''}catch(e){pad.err=e.message||'gesperrt'}
-  const was=pad.on;pad.on=pads.length>0;if(pad.on)pad.id=pads[0].id;if(was!==pad.on){drawStatus();padTest()}
-  if(pad.on){const p=pads[0];const hit=c=>{pad.last=c;padTest();if(cap&&cap.t==='p'){const a=cap.a;SET.pad[a]=(SET.pad[a]||[]).filter(x=>x!==c).concat(c);saveSet();cap=null;settings();return}act(actFor(c,curPh(),false))};
+let loopOn=false,padQuiet=0;
+function startLoop(){if(!loopOn){loopOn=true;requestAnimationFrame(padLoop)}}
+function padLoop(){if(!ov&&!popEl){loopOn=false;return}let pads=[];try{pads=[...(navigator.getGamepads?navigator.getGamepads():[])].filter(Boolean);pad.err=''}catch(e){pad.err=e.message||'gesperrt'}
+  const was=pad.on;pad.on=pads.length>0;if(pad.on)pad.id=pads[0].id;if(was!==pad.on){drawStatus();padTest();wzLive()}
+  drawPads(pads[0]);
+  if(pad.on){const p=pads[0];const hit=c=>{if(Date.now()<padQuiet)return;pad.last=c;padTest();if(popEl&&popHit(c))return;if(!ov)return;
+      if(cap&&cap.t==='p'){const a=cap.a;SET.pad[a]=(SET.pad[a]||[]).filter(x=>x!==c).concat(c);saveSet();cap=null;settings();return}
+      if(wzHit(c))return;act(actFor(c,curPh(),false))};
     p.buttons.forEach((b,k)=>{const on=b.pressed||b.value>.5;if(on&&!prevB[k])hit('b'+k);prevB[k]=on});
     p.axes.forEach((v,k)=>{const s=v<-.6?'-':v>.6?'+':'';if(s&&s!==prevA[k])hit('a'+k+s);prevA[k]=s})}
   requestAnimationFrame(padLoop)}
-/* Controller verbunden: Hinweis in der Notch, wie bei AirPods */
-let lastPadNote=0;
-addEventListener('gamepadconnected',e=>{pad.on=true;drawStatus();padTest();if(Date.now()-lastPadNote<20000)return;lastPadNote=Date.now();
-  const n=String(e.gamepad&&e.gamepad.id||'').replace(/\(.*?\)/g,'').replace(/Wireless Controller/i,'').trim();
-  if(window.ckIsland)window.ckIsland('big',{kind:'ok',title:'🎮 Controller verbunden',lines:[(n||'Controller')+' · bereit zum Kreuzen'],ms:3200})});
-addEventListener('gamepaddisconnected',()=>{pad.on=false;drawStatus();padTest();if(window.ckIsland)window.ckIsland('mini',{kind:'warn',text:'🎮 Controller getrennt',ms:2200})});
+
+/* ---------- Controller-Zeichnung (leuchtet beim Drücken) ---------- */
+const cleanId=id=>String(id||'').replace(/\(.*?\)/g,'').replace(/Wireless Controller/i,'Controller').replace(/\s+/g,' ').trim()||'Controller';
+const FB=(b,x,y,t)=>`<g data-b="${b}"><circle class="k" cx="${x}" cy="${y}" r="8"/><text x="${x}" y="${y+3}">${t}</text></g>`;
+const PAD_SVG=()=>`<svg class="akx-pad" viewBox="0 0 220 134" aria-hidden="true">
+<rect class="k" data-b="6" x="46" y="3" width="36" height="10" rx="5"/><rect class="k" data-b="7" x="138" y="3" width="36" height="10" rx="5"/>
+<rect class="k" data-b="4" x="42" y="14" width="44" height="8" rx="4"/><rect class="k" data-b="5" x="134" y="14" width="44" height="8" rx="4"/>
+<path class="bd" d="M62 24H158C186 24 200 46 207 80C214 114 203 132 184 129C170 127 162 112 150 100H70C58 112 50 127 36 129C17 132 6 114 13 80C20 46 34 24 62 24Z"/>
+<rect class="k" data-b="12" x="55" y="38" width="12" height="14" rx="3"/><rect class="k" data-b="13" x="55" y="64" width="12" height="14" rx="3"/>
+<rect class="k" data-b="14" x="40" y="52" width="14" height="12" rx="3"/><rect class="k" data-b="15" x="68" y="52" width="14" height="12" rx="3"/>
+${FB(3,160,40,'△')}${FB(0,160,76,'✕')}${FB(2,142,58,'□')}${FB(1,178,58,'○')}
+<rect class="k" data-b="8" x="89" y="38" width="7" height="12" rx="3.5"/><rect class="k" data-b="9" x="124" y="38" width="7" height="12" rx="3.5"/>
+<circle class="k" data-b="16" cx="110" cy="62" r="5"/>
+<g data-s="0"><circle class="ring" cx="86" cy="86" r="13"/><circle class="k" data-b="10" cx="86" cy="86" r="8.5"/></g>
+<g data-s="2"><circle class="ring" cx="134" cy="86" r="13"/><circle class="k" data-b="11" cx="134" cy="86" r="8.5"/></g></svg>`;
+function drawPads(p){const svgs=document.querySelectorAll('svg.akx-pad');if(!svgs.length)return;
+  svgs.forEach(s=>{s.querySelectorAll('[data-b]').forEach(el=>{const b=p&&p.buttons[+el.dataset.b];el.classList.toggle('on',!!b&&(b.pressed||b.value>.5))});
+    s.querySelectorAll('[data-s]').forEach(g=>{const k=+g.dataset.s,x=p?p.axes[k]||0:0,y=p?p.axes[k+1]||0:0,m=Math.hypot(x,y)>.25,kn=g.querySelector('[data-b]');
+      if(m)kn.setAttribute('transform',`translate(${(x*5).toFixed(1)} ${(y*5).toFixed(1)})`);else kn.removeAttribute('transform');if(m)kn.classList.add('on')})})}
+
+/* ---------- Controller verbunden: Karte wie bei AirPods ---------- */
+let popEl=null,popTo=null,lastPadNote=0;
+const markSeen=()=>{const id=pad.id?cleanId(pad.id):'';if(id){SET.padSeen=[...new Set([...(SET.padSeen||[]),id])];saveSet()}};
+function pop(gp){if(popEl||document.hidden)return;ensureCss();const nm=cleanId(gp&&gp.id),neu=!(SET.padSeen||[]).includes(nm);
+  popEl=E('div','akx-pop',null,document.body);popEl.dataset.neu=neu?'1':'';const bg=E('div','bg',null,popEl);bg.onclick=()=>closePop(true);
+  const c=E('div','cd',null,popEl);c.setAttribute('role','dialog');
+  c.innerHTML=`<button class="x" type="button" aria-label="Schließen">✕</button><div class="nm">${esc(nm)}</div><div class="art">${PAD_SVG()}<svg class="chk" viewBox="0 0 44 44"><circle cx="22" cy="22" r="19"/><path d="M13.5 22.5l6 6L31 16.5"/></svg></div><div class="st">Verbunden</div><p>${neu?'Neuer Controller. In einer Minute eingerichtet: Du drückst einfach die Knöpfe, die du haben willst.':'Bereit zum Kreuzen. Drück einen Knopf, er leuchtet hier auf.'}</p><div class="bt"></div>`;
+  c.querySelector('.x').onclick=()=>closePop(true);const bt=c.querySelector('.bt');
+  const b1=E('button',null,neu?'Jetzt einrichten':'Fertig',bt);b1.type='button';b1.onclick=neu?()=>{closePop();setup()}:()=>closePop();
+  const b2=E('button','s',neu?'Später':'Belegung ändern',bt);b2.type='button';b2.onclick=neu?()=>closePop(true):()=>{closePop();setup()};
+  if(neu)E('small',null,'Oder einen der vier Knöpfe rechts drücken.',bt);
+  c.onpointerenter=()=>clearTimeout(popTo);if(!neu)popTo=setTimeout(()=>closePop(),6500);
+  padQuiet=Date.now()+600;addEventListener('keydown',popKey,true);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>popEl&&popEl.classList.add('in')));startLoop()}
+function popKey(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closePop(true)}}
+function closePop(later){if(!popEl)return;if(later&&popEl.dataset.neu)markSeen();clearTimeout(popTo);removeEventListener('keydown',popKey,true);const p=popEl;popEl=null;p.classList.remove('in');setTimeout(()=>p.remove(),650)}
+function popHit(c){if(!popEl)return false;const neu=popEl.dataset.neu;
+  if(neu){if(/^b[0-3]$|^b9$/.test(c)){closePop();setup()}else if(actFor(c,'nav')==='back')closePop(true);return true}
+  const a=actFor(c,'nav');if(a==='ok'||a==='back'){closePop();return true}clearTimeout(popTo);popTo=setTimeout(()=>closePop(),4000);return true}
+addEventListener('gamepadconnected',e=>{pad.on=true;drawStatus();padTest();wzLive();if(Date.now()-lastPadNote<20000)return;lastPadNote=Date.now();pop(e.gamepad)});
+addEventListener('gamepaddisconnected',()=>{pad.on=false;drawStatus();padTest();wzLive();if(window.ckIsland)window.ckIsland('mini',{kind:'warn',text:'🎮 Controller getrennt',ms:2200})});
+
+/* ---------- Einrichtung: Modus wählen → Probefrage 1 (Knöpfe festlegen) → Probefrage 2 (ausprobieren) ---------- */
+const DEMO=[{q:'Welches Organ bildet Insulin?',opts:['Leber','Bauchspeicheldrüse','Milz','Niere','Schilddrüse'],ans:1},
+  {q:'Welcher Erreger ist gramnegativ?',opts:['Staphylococcus aureus','Streptococcus pyogenes','Escherichia coli','Enterococcus faecalis','Clostridioides difficile'],ans:2,exp1:'E. coli ist ein gramnegatives Stäbchen, die anderen vier sind grampositiv.',sem:[],ver:'',nid:null,cid:null}];
+const DIR='Je nachdem, wie du den Controller hältst: Steuerkreuz oder Stick, senkrecht oder waagerecht. Gilt auch fürs Blättern in Listen.';
+const WZA={knopf:[['A','Antwort A'],['B','Antwort B'],['C','Antwort C'],['D','Antwort D'],['E','Antwort E'],['up','Nach oben',DIR],['down','Nach unten',DIR],['ok','Weiter','Nach dem Einloggen: Vorschlag nehmen und zur nächsten Frage. Auch: auswählen in Listen.'],['g1','Nochmal'],['g2','Schwer'],['g3','Gut'],['g4','Leicht']],
+  kreuz:[['up','Nach oben','Damit wanderst du eine Antwort nach oben. '+DIR],['down','Nach unten','Damit wanderst du eine Antwort nach unten. '+DIR],['ok','Bestätigen','Loggt die gewählte Antwort ein, danach: Vorschlag nehmen und weiter.'],['g1','Nochmal'],['g2','Schwer'],['g3','Gut'],['g4','Leicht']]};
+let WZ={},wzT=0;
+const $w=q=>ov&&ov.querySelector(q);
+function setup(){if(ov&&view==='setup')return;const was=!!ov;const keep=S&&S.demo?WZ.S:(was&&view==='q'&&S&&!S.done?S:null);
+  if(was&&view==='q'&&S&&!S.demo)saveProg();const prev=was?(S&&S.demo?(WZ.prev||'list'):view):'list';
+  openOv();WZ={close:!was,prev,S:keep,mode:SET.padMode||'knopf',step:'mode',set:{},i:0};wzMode()}
+function wzExit(){cap=null;const back=WZ.S;S=back||null;WZ.step='';if(WZ.close&&!back){closeOv();return}if(back){view='q';ask(true);return}
+  if(WZ.prev==='set'){view='set';settings()}else list(true)}
+const wzHead=(n,t)=>[bar({label:WZ.close&&!WZ.S?'✕  Schließen':'‹  Zurück',fn:wzExit}),E('h1','akx-h1','Controller einrichten'),E('p','akx-sub',`Schritt ${n} von 3 · ${t}`)];
+function wzMode(){view='setup';WZ.step='mode';if(S&&S.demo)S=WZ.S||null;const ch=E('div','akx-wz-ch');
+  [['knopf','Ein Knopf pro Antwort','A, B, C, D und E bekommen je einen Knopf. Drücken heißt einloggen. Am schnellsten.','<span class="dots"><i>A</i><i>B</i><i>C</i><i>D</i><i>E</i></span>'],
+   ['kreuz','Mit dem Steuerkreuz','Hoch und runter durch die Antworten, mit einem Knopf bestätigen. Braucht nur drei Knöpfe.','<span class="lst"><i></i><i></i><i></i><i class="on"></i></span>']]
+  .forEach(([k,t,sm,ill])=>{const b=E('button','akx-wz-o'+(WZ.mode===k?' sel':''),`<span class="ill">${ill}</span><b>${t}</b><small>${sm}</small>`,ch);b.dataset.k=k;b.onclick=()=>{WZ.mode=k;wzMap(0)}});
+  const live=E('div','akx-wz-live',`${PAD_SVG()}<p id="akx-wz-lp"></p>`);
+  show([...wzHead(1,'Wie willst du antworten?'),ch,live]);wzLive();legend([])}
+function wzLive(){const p=$w('#akx-wz-lp');if(p)p.innerHTML=pad.on?`<b style="color:#f5f5f7">${esc(cleanId(pad.id))}</b><br>Erkannt. Drück einen Knopf, er leuchtet auf. Mit dem Steuerkreuz wechselst du die Auswahl, mit einem der vier Knöpfe rechts geht es weiter.`:'Noch kein Controller. Einschalten und einen Knopf drücken, während dieses Fenster vorne ist. Mit der Maus geht es auch.'}
+function wzSel(){WZ.mode=WZ.mode==='knopf'?'kreuz':'knopf';ov.querySelectorAll('.akx-wz-o').forEach(b=>b.classList.toggle('sel',b.dataset.k===WZ.mode))}
+function wzKey(e){if(view!=='setup'||WZ.step==='done')return false;e.stopPropagation();
+  if(e.key==='Escape'){e.preventDefault();wzExit()}else if(WZ.step==='mode'){if(/^Arrow/.test(e.key)){e.preventDefault();wzSel()}else if(e.key==='Enter'||e.key===' '){e.preventDefault();wzMap(0)}}return true}
+function wzHit(c){if(view!=='setup')return false;
+  if(WZ.step==='mode'){if(/^b1[2-5]$|^a[0-3][+-]$/.test(c))wzSel();else if(/^b[0-3]$|^b9$/.test(c))wzMap(0);else if(actFor(c,'nav')==='back')wzExit();return true}
+  if(WZ.step==='map'){wzCap(c);return true}return false}
+const wzName=a=>{const x=(WZA.knopf.concat(WZA.kreuz)).find(y=>y[0]===a);return x?x[1]:(ACTS.find(y=>y[0]===a)||[a,a])[1]};
+function wzMap(i){view='setup';WZ.step='map';WZ.i=i||0;if(!i)WZ.set={};const L=WZA[WZ.mode];
+  const ak=E('div','akx-wz-ask');ak.innerHTML=`<div class="tx"><small id="akx-wz-n"></small><div class="big" id="akx-wz-t"></div><p id="akx-wz-s"></p><div class="akx-wz-pr" id="akx-wz-pr">${L.map(()=>'<i></i>').join('')}</div><div class="akx-row" id="akx-wz-b"></div></div><div class="pad">${PAD_SVG()}</div>`;
+  const d=DEMO[0],c=E('div','akx-card');E('div','akx-q',esc(d.q),c);const os=E('div','akx-opts',null,c);
+  d.opts.forEach((t,k)=>{const b=E('div','akx-opt wz',`<span class="lt"><b>${LET[k]}</b><kbd></kbd></span><span class="tx">${esc(t)}</span>`,os);b.dataset.k=k});
+  const nx=E('div','akx-wz-nx','Weiter <kbd></kbd>');const gw=E('div','akx-wz-gr',null,c);gw.append(nx);const gr=E('div','akx-gr',null,gw);
+  [['Nochmal','Katastrophe'],['Schwer','falsch'],['Gut','gut'],['Leicht','sicher']].forEach(([l,i2],j)=>E('div','akx-g c'+(j+1),`<span class="k"></span><span class="l">${l}</span><span class="i">${i2}</span>`,gr));
+  WZ.sel=2;show([...wzHead(2,'Probefrage 1 · Knöpfe festlegen'),ak,c]);
+  const bb=$w('#akx-wz-b');const sk=E('button','akx-btn s','Überspringen',bb);sk.onclick=()=>{WZ.i++;wzDraw()};
+  const bk=E('button','akx-btn s','Einen Schritt zurück',bb);bk.onclick=()=>{if(WZ.i>0){WZ.i--;wzDraw()}else wzMode()};wzDraw();legend([])}
+function wzDraw(){const L=WZA[WZ.mode],st=L[WZ.i];if(!st){wzTry();return}const [a,t,sm]=st,cur=(SET.pad[a]||[])[0],ak=$w('.akx-wz-ask');if(!ak)return;ak.classList.remove('okf');
+  $w('#akx-wz-n').textContent=`${WZ.i+1} von ${L.length}`;$w('#akx-wz-t').innerHTML=`Drück den Knopf für <b>${esc(t)}</b>`;
+  const p=$w('#akx-wz-s');p.style.color='';p.textContent=(sm||(LET.includes(a)?`Mit diesem Knopf kreuzt du künftig Antwort ${a} an.`:'Bewertung nach einer richtigen Antwort, geht so an Anki. Derselbe Knopf wie „'+(WZ.mode==='kreuz'?'Bestätigen':'Weiter')+'“ ist erlaubt.'))+(cur?` Bisher: ${padShort(cur)}.`:'');
+  [...$w('#akx-wz-pr').children].forEach((x,j)=>x.className=j<WZ.i?'d':j===WZ.i?'c':'');
+  const kreuz=WZ.mode==='kreuz';
+  ov.querySelectorAll('.akx-opt.wz').forEach((o,k)=>{const L2=LET[k],sv=WZ.set[L2];o.querySelector('kbd').textContent=sv?padShort(sv):'';o.querySelector('kbd').style.display=sv?'':'none';
+    o.classList.toggle('wz-t',!kreuz&&a===L2);o.classList.toggle('wz-ok',!!sv);o.classList.toggle('sel',kreuz&&k===WZ.sel&&!WZ.set.ok);o.classList.toggle('picked',kreuz&&k===WZ.sel&&!!WZ.set.ok)});
+  const gw=$w('.akx-wz-gr');gw.classList.toggle('show',a==='ok'||/^g/.test(a));
+  const nx=gw.querySelector('.akx-wz-nx');nx.classList.toggle('sug',a==='ok');nx.querySelector('kbd').textContent=WZ.set.ok?padShort(WZ.set.ok):'';
+  gw.querySelectorAll('.akx-g').forEach((g,j)=>{const sv=WZ.set['g'+(j+1)];g.querySelector('.k').textContent=sv?padShort(sv):'';g.classList.toggle('sug',a==='g'+(j+1))})}
+function wzCap(c){if(Date.now()<wzT)return;const L=WZA[WZ.mode],st=L[WZ.i];if(!st)return;const a=st[0];
+  const G=[WZ.mode==='knopf'?['A','B','C','D','E','up','down']:['up','down','ok'],['g1','g2','g3','g4']],grp=[...new Set(G.filter(g=>g.includes(a)).flat())];
+  const clash=Object.keys(WZ.set).find(x=>x!==a&&WZ.set[x]===c&&grp.includes(x));
+  if(clash){const p=$w('#akx-wz-s'),ak=$w('.akx-wz-ask');p.textContent=`${padShort(c)} ist schon „${wzName(clash)}“. Nimm einen anderen Knopf.`;p.style.color='#ff9f0a';ak.classList.remove('shake');void ak.offsetWidth;ak.classList.add('shake');return}
+  Object.keys(SET.pad).forEach(x=>{if(x!==a&&!WZ.set[x]&&Object.values(PH).some(L=>L.includes(a)&&L.includes(x)))SET.pad[x]=SET.pad[x].filter(y=>y!==c)});
+  SET.pad[a]=[c];WZ.set[a]=c;saveSet();wzT=Date.now()+420;
+  if(WZ.mode==='kreuz'){if(a==='up')WZ.sel=1;else if(a==='down')WZ.sel=2}
+  wzDraw();const ak=$w('.akx-wz-ask');ak.classList.add('okf');$w('#akx-wz-s').textContent=`Gespeichert: ${padName(c)}`;$w('#akx-wz-s').style.color='#30d158';
+  setTimeout(()=>{if(view==='setup'&&WZ.step==='map'){WZ.i++;wzDraw()}},420)}
+function wzTry(){WZ.step='try';SET.padMode=WZ.mode;SET.showPad=WZ.mode==='knopf';markSeen();saveSet();
+  S={key:'demo',title:'Probefrage 2',kind:'demo',demo:true,mode:'lern',items:[Object.assign({},DEMO[1])],i:0,a:[],round:'main',start:Date.now(),acc:0};ask()}
+function wzDone(){const r=S&&S.demo?S.a[0]:null;S=WZ.S||null;view='setup';WZ.step='done';
+  const c=E('div','akx-card akx-wz-done');c.innerHTML=`<svg class="chk" viewBox="0 0 44 44"><circle cx="22" cy="22" r="19"/><path d="M13.5 22.5l6 6L31 16.5"/></svg><div class="big">Fertig eingerichtet</div><p>${r?(r.ok?'Probefrage richtig gelöst. ':'Probefrage falsch, aber die Knöpfe funktionieren. '):''}So ist dein Controller jetzt belegt:</p>`;
+  const g=E('div','akx-grp',null,c);WZA[WZ.mode].concat([['undo','Rückgängig'],['back','Zurück']]).forEach(([a,l])=>{const x=(SET.pad[a]||[])[0];E('div','akx-r',`<div>${esc(l)}</div><div class="bd"><span class="akx-key pad">${x?esc(padShort(x)):'–'}</span></div>`,g)});
+  if(okG())E('p','akx-foot',`${esc(bindLabel('ok'))} hat zwei Aufgaben: vor der Auflösung ${WZ.mode==='kreuz'?'bestätigen':'weiter'}, danach „${GN[okG()]}“. Das stört sich nicht, weil beides nie gleichzeitig gilt.`,c);
+  const row=E('div','akx-row',null,c);const b1=E('button','akx-btn','Fertig',row);b1.dataset.nav=1;b1.onclick=wzExit;
+  const b2=E('button','akx-btn s','Nochmal ausprobieren',row);b2.dataset.nav=1;b2.onclick=wzTry;const b3=E('button','akx-btn s','Neu einrichten',row);b3.dataset.nav=1;b3.onclick=wzMode;
+  E('p','akx-foot','Jederzeit wieder erreichbar: oben auf „Controller“ tippen oder Einstellungen (⚙︎) → Controller einrichten.',c);
+  show([...wzHead(3,'Fertig'),c]);focusNav(0);legend([['up','wählen'],['ok','auswählen'],['back','zurück']])}
 
 /* ---------- Einstiege ---------- */
 window.ckAltklausuren=t=>{tab=t||tab;openOv();list()};
