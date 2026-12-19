@@ -1,14 +1,10 @@
 {
- "version": "202612181944",
- "win": "202612181944",
- "web": "202612181944",
- "name": "1.78",
+ "version": "202612191355",
+ "win": "202612191355",
+ "web": "202612191355",
+ "name": "1.79",
  "notes": [
-  "Insulin: alle Formen erklärt (Normal, schnelle Analoga, NPH, lange Analoga, Mischinsulin, Schemata)",
-  "Poster vergrößert: volle Seitenbreite, näher dran, zum Scrollen",
-  "Chefarztvisite: erst auf „Visite starten“ drücken, dann Frage und Timer; auch „Chef“ in der Suche ruft sie",
-  "Erreger: Bakterien-Stammbaum, Antibiotika-Matrix, Viren-Poster, Steckbriefe in der Suche, verknüpft mit Erkrankungen, Medikamenten und Veranstaltungen",
-  "Erreger: Zahlen in den Zeichnungen zeigen beim Drüberfahren die wirksamen Mittel; nach der Chefarzt-Strafe wird es automatisch wieder dunkel"
+  "Weihnachtsgruß nennt jetzt Jacob"
  ],
  "news": false
 }
