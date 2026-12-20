@@ -1,10 +1,16 @@
 {
- "version": "202612191355",
- "win": "202612191355",
- "web": "202612191355",
- "name": "1.79",
+ "version": "202612201549",
+ "win": "202612201549",
+ "web": "202612201549",
+ "name": "1.89",
  "notes": [
-  "Weihnachtsgruß nennt jetzt Jacob"
+  "3D: Influenza- und HIV-Virus zum Drehen, drehender 3D-Weihnachtsbaum, 3D-Feuerwerk, „Silvester“/„Weihnachten“ in der Suche schaltet ein und aus",
+  "Erkrankungen: kurze Pathophysiologie und typische Symptome im Steckbrief",
+  "Auskultation: nach der Diagnose eine Herleitung (warum diese Form, warum dort am lautesten) mit Druckkurve und drehbarem 3D-Modell von Herz und Lunge (nur Mac-App)",
+  "Auskultation-Auswertung mit Ton zum Mithören, kranke Klappe als Nahansicht in 3D (nur Mac-App); „aufgehobenes“ Atemgeräusch ist jetzt wirklich still",
+  "Was ist neu: wer Updates überspringt, sieht jetzt alle verpassten Neuigkeiten gesammelt",
+  "Dynamic-Island: beim Runterscrollen fliegen Pharma/Erkrankungen/Suche ganz in die Leiste, nicht mehr halb hängen",
+  "Los geht’s: Tour und Einrichtung in einem Ablauf (Stundenplan, Verknüpfungs-Check, erste Aktualisierung, Controller koppeln, Fertig-Karte mit Ampel)"
  ],
- "news": false
+ "news": true
 }
