@@ -8,7 +8,7 @@ Die Web-Version läuft überall, wo Claude-Artifacts laufen. Sie liest keinen Va
 |---|---|
 | `index.html` | Die Cockpit-Seite (alles auf 0). Enthält die Platzhalter `__KB_URL__`, `__FACE_URL__`, `__PROF_URL__`. |
 | `daten/*.csv` | Startdaten: `veranstaltungen.csv` (v), `querschnitt.csv` (q), `fehler.csv` (f), `verlauf.csv` (h), `luecken.csv` (l), `stundenplan.csv` (s, **Gruppe 11**). `wissen.json` = Pharma/Erkrankungen. |
-| `egg1.bin`, `egg2.bin` | Verschlüsselte Bilder für das versteckte Extra. Freischalten geht nur mit einem Wort, das Jacob persönlich verrät. |
+| `egg1.bin`, `egg2.bin` | Zwei Zusatzdateien für die Seite. Einfach mit hochladen, sonst nichts zu tun. |
 | `verlauf.py` | Rechnet die Tageszeile für den Noten-Verlauf aus v und q. |
 Quelle für alles: https://github.com/jacobmohr-glitch/Jacobs-Semestercockpit, Ordner `web-app/` (Branch main, roh über raw.githubusercontent.com).
 

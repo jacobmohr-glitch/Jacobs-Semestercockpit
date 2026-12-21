@@ -1,16 +1,17 @@
 {
- "version": "202612201549",
- "win": "202612201549",
- "web": "202612201549",
- "name": "1.89",
+ "version": "202612210311",
+ "win": "202612210311",
+ "web": "202612210311",
+ "name": "1.97",
  "notes": [
-  "3D: Influenza- und HIV-Virus zum Drehen, drehender 3D-Weihnachtsbaum, 3D-Feuerwerk, „Silvester“/„Weihnachten“ in der Suche schaltet ein und aus",
-  "Erkrankungen: kurze Pathophysiologie und typische Symptome im Steckbrief",
-  "Auskultation: nach der Diagnose eine Herleitung (warum diese Form, warum dort am lautesten) mit Druckkurve und drehbarem 3D-Modell von Herz und Lunge (nur Mac-App)",
-  "Auskultation-Auswertung mit Ton zum Mithören, kranke Klappe als Nahansicht in 3D (nur Mac-App); „aufgehobenes“ Atemgeräusch ist jetzt wirklich still",
-  "Was ist neu: wer Updates überspringt, sieht jetzt alle verpassten Neuigkeiten gesammelt",
-  "Dynamic-Island: beim Runterscrollen fliegen Pharma/Erkrankungen/Suche ganz in die Leiste, nicht mehr halb hängen",
-  "Los geht’s: Tour und Einrichtung in einem Ablauf (Stundenplan, Verknüpfungs-Check, erste Aktualisierung, Controller koppeln, Fertig-Karte mit Ampel)"
+  "Unter der Haube: Semester-Angaben (Datum, Module, Klausur, Gruppe) kommen aus einem Steckbrief – Vorbereitung fürs nächste Semester, sichtbar nichts anders",
+  "Suche trifft auch bei Tippfehlern (Medikamente, Erkrankungen, Erreger)",
+  "Pilze, Parasiten und neue Symptome aus deinem Vault erscheinen in Suche und Steckbriefen",
+  "Datenschutz: Schrift wird nicht mehr von Google geladen; Altfragen-Texte sprechen von deinen eigenen Anki-Decks",
+  "Therapieverfahren (Beatmung, Dialyse, Reanimation …) aus deinem Vault in Suche und Steckbriefen",
+  "Bibliothek und Suche lesen deinen Vault bei jedem Aktualisieren neu (Erkrankungen, Medikamente, Erreger, Therapien)",
+  "Steckbrief-Fenster für Erreger und Therapieverfahren neu: wächst aus der Suche heraus, ohne Zieh-Griff, Kopf mit Typ-Etikett wie in der Bibliothek, Chips führen zum Steckbrief",
+  "Erkrankungs-Übersicht: statt großem Poster eine kleine Zeile „Übersicht“, öffnet erst beim Klick; fehlt das Bild, bleibt sie still weg"
  ],
  "news": true
 }

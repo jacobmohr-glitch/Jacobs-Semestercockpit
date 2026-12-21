@@ -14,7 +14,7 @@ Wer das Cockpit vor dem 15.12.2026 23:50 Uhr eingerichtet hat, schickt seinem Cl
 Danach zeigt die App künftige Updates selbst an.
 
 ## Web-Version (iPad, iPhone, Android, Windows)
-Ordner `web-app/`: Cockpit als Artifact ohne Mac-App. Der eigene Claude richtet es ein und trägt den Lernstand ein, Anleitung in `web-app/ANLEITUNG-WEB.md`. Die Bilder für das versteckte Extra liegen nur im Starterpaket.
+Ordner `web-app/`: Cockpit als Artifact ohne Mac-App. Der eigene Claude richtet es ein und trägt den Lernstand ein, Anleitung in `web-app/ANLEITUNG-WEB.md`. Zwei Zusatzdateien dafür liegen nur im Starterpaket.
 
 ## Windows
 Der Ordner `windows-app/` enthält die Windows-Fassung der App (Schlüssel `win` in version.json). Anleitung im Starterpaket: ANLEITUNG-WINDOWS.md.

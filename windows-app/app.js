@@ -624,7 +624,7 @@ function toast(kind,title,lines,steps){island('big',{kind,title,lines:lines||[],
 const LS=r=>window.ckLs?window.ckLs(r):0;
 const CKB=()=>{let b='Cockpit';try{b=(JSON.parse(localStorage.getItem('ck-settings')||'{}')||{}).ordner||'Cockpit'}catch(e){}b=String(b).replace(/\\/g,'/').split('/').filter(x=>x&&x!=='.'&&x!=='..').join('/');return b||'Cockpit'};
 function gradeOf(rows,qr){const nb=x=>{const n=parseFloat(x);return isNaN(n)?0:n};const Lm=rows.length?d3.mean(rows,LS):0;let tot=0;
-  ['M17','M18','M19','M20'].forEach(m=>{const a=rows.filter(r=>r.modul===m);const w=a.map(r=>(nb(r.schnitt_gesamt)+nb(r.schnitt_s23))/2);const S=d3.sum(w)||1;a.forEach((r,i)=>tot+=20*w[i]/S*LS(r))});
+  CK_SEM.module.forEach(m=>{const a=rows.filter(r=>r.modul===m);const w=a.map(r=>(nb(r.schnitt_gesamt)+nb(r.schnitt_s23))/2);const S=d3.sum(w)||1;a.forEach((r,i)=>tot+=20*w[i]/S*LS(r))});
   const Lq=window.ckQs?window.ckQs(qr,Lm):Lm;const Lw=(tot+40*Lq)/120,pz=(.35+.6*Math.min(100,Lw)/100)*100;return {Lm,Lq,Lw,pz,note:pz>=90?1:pz>=80?2:pz>=70?3:pz>=60?4:5}}
 function changes(v,f,k,q){const out=[];if(!prevV){return out}
   const g0=gradeOf(prevV,prevQ),g1=gradeOf(v,q);const old={};prevV.forEach(r=>old[r.id]=r);
@@ -646,7 +646,7 @@ function changes(v,f,k,q){const out=[];if(!prevV){return out}
 async function withMirror(run){const T=CACHE+'/home',M=T+'/mnt/Charite';await fs.mkdir(T+'/mnt',{recursive:true});
   await sh(`(if exist ${qp(M)} rmdir ${qp(M)}) & (if exist ${qp(T+'/mnt/AnkiExport')} rmdir ${qp(T+'/mnt/AnkiExport')}) & mklink /J ${qp(M)} ${qp(ABS_VAULT)} >nul & mklink /J ${qp(T+'/mnt/AnkiExport')} ${qp(HOME+'/AnkiExport')} >nul`);
   const res=await run(T,M);res.written='die';return res}
-async function loadKB(){try{if(ABS_VAULT&&await findPy())await sh(`cd /d ${qp(ABS_VAULT)} && set PYTHONUTF8=1&& ${PY} .obsidian\\claude_wissen_export.py`,30000);const t=await fs.readFile(VAULT+'/Cockpit/wissen.json','utf8');if(window.ckSetKB)window.ckSetKB(JSON.parse(t))}catch(e){}}
+async function loadKB(){try{if(ABS_VAULT&&await findPy())await sh(`cd /d ${qp(ABS_VAULT)} && set PYTHONUTF8=1&& ${PY} .obsidian\\claude_wissen_export.py`,30000)}catch(e){}try{const t=await fs.readFile(VAULT+'/Cockpit/wissen.json','utf8');if(window.ckSetKB)window.ckSetKB(JSON.parse(t))}catch(e){}}
 async function readAll(){await ensureHome();const d=await exportVault();await loadKB();let k=null,kerr='';try{k=await ankiHeute()}catch(e){kerr=e.message}
   const sets={v:d.v,f:d.f,h:d.h,q:d.q,l:parse(SNAP.l),s:parse(SNAP.s)};if(k)sets.k=k;const diff=changes(d.v,d.f,k,d.q);ckSetData(sets);prevV=d.v;prevF=d.f;prevQ=d.q;if(k)prevK=k;geteiltSync();return {d,k,kerr,diff}}
 /* --- Geteilt (1.50): Ordner „Geteilt“ aus dem Update-Repo in den Vault legen. Nur Dateien aus geteilt/index.json, eigene Notizen bleiben unberührt --- */
@@ -680,8 +680,8 @@ async function refreshAll(){if(busy)return;setBusy(true,btnAll);runLbl(btnAll);c
     let live=false;say('1/4 · Anki suchen …');
     try{await ankiConnect('version',{},4000);live=true;steps.push([true,'Anki gefunden'])}catch(e){warn=true;steps.push([false,'Anki war nicht geöffnet: kein Sync mit dem iPad. Abgleich nutzt die letzte Sicherung.'])}
     if(live){say('2/4 · Anki synchronisiert (holt deine iPad-Klicks) …');try{await ankiConnect('sync',{},120000);steps.push([true,'Anki mit AnkiWeb synchronisiert (iPad-Klicks geholt)'])}catch(e){warn=true;steps.push([false,'Sync ging nicht: '+e.message+'. Bist du in Anki angemeldet?'])}
-      say('2/4 · Live-Export tell.me und MC 5.FS …');let ex=0;
-      for(const [deck,file] of [['Tellme 05.Semester (M17-M20)','live_tellme.apkg'],['MC 5.FS (Stand WiSe25)','live_mc.apkg']]){try{await ankiConnect('exportPackage',{deck,path:HOME+'/AnkiExport/'+file,includeSched:true},180000);ex++}catch(e){warn=true;steps.push([false,deck+': Export ging nicht'])}}
+      say('2/4 · Live-Export tell.me und '+CK_SEM.anki.mcKurz+' …');let ex=0;
+      for(const [deck,file] of [[CK_SEM.anki.tellme,'live_tellme.apkg'],[CK_SEM.anki.mc,'live_mc.apkg']]){try{await ankiConnect('exportPackage',{deck,path:HOME+'/AnkiExport/'+file,includeSched:true},180000);ex++}catch(e){warn=true;steps.push([false,deck+': Export ging nicht'])}}
       if(ex===2)steps.push([true,'tell.me- und Altfragen-Deck exportiert'])}
     say('3/4 · Anki-Abgleich ins Vault …');
     const zchk=async()=>{if(!await findPy())return{stdout:''};const r=await sh(`${PY} -c "import zstandard;print('ZSTD')"`,30000).catch(()=>({stdout:''}));return{stdout:'PY '+(r.stdout||'')}};
@@ -700,7 +700,7 @@ async function refreshAll(){if(busy)return;setBusy(true,btnAll);runLbl(btnAll);c
   catch(e){say('Aktualisieren fehlgeschlagen');toast('err','Aktualisieren fehlgeschlagen',[errText(e)],steps);setBusy(false);flash(btnAll,'err')}
   finally{setBusy(false)}}
 window.ckOpenURL=u=>{if(!/^(obsidian:\/\/|https:\/\/claude\.ai\/|https:\/\/next\.amboss\.com\/de\/search\?|https:\/\/viamedici\.thieme\.de\/suche\?|https:\/\/github\.com\/[\w-]+\/[\w-]+\/issues\/new\?)/.test(u))return;sh(`start "" ${q(u)}`).then(r=>{if(r&&r.code)island&&island('mini',{kind:'warn',text:'Obsidian ließ sich nicht öffnen',ms:3000})}).catch(()=>{})};
-const APP_VER='202612201549',APP_NUM='1.89';
+const APP_VER='202612210311',APP_NUM='1.97';
 (()=>{const v=APP_VER;const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(v);const t=m?`${m[3]}.${m[2]}.${m[1]}, ${m[4]}:${m[5]} Uhr`:v;
   const root=document.getElementById('cockpit')||document.querySelector('.ck')||document.body;const f=document.createElement('div');f.className='ck-ver';f.textContent='Semester-Cockpit · Version '+APP_NUM+' vom '+t;
   f.style.cssText='text-align:center;color:#636366;font:12px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;padding:28px 0 36px;letter-spacing:.01em;line-height:1.9';
@@ -808,7 +808,7 @@ window.wizard=wizard;/* 1.89: Tour „Los geht’s“ öffnet einzelne Schritte 
 
 
 /* --- Update-Hinweis: fragt beim Start GitHub nach der neuesten Version --- */
-const CK_VERSION='202612201549';const UPD_URL='https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/version.json';
+const CK_VERSION='202612210311';const UPD_URL='https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/version.json';
 const UPD_PROMPT='Bitte aktualisiere mein Semester-Cockpit (Windows-App, Artifact „Semester-Cockpit“). Lade die Dateien index.html, app.js, d3.min.js und shim.js aus dem Ordner windows-app von https://github.com/jacobmohr-glitch/Jacobs-Semestercockpit (Branch main, z. B. über raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/windows-app/…) und veröffentliche sie mit publish_files als neue Version meines bestehenden Artifacts. Nur diese 4 Dateien ersetzen (Modus patch); alle anderen Dateien bleiben unbedingt liegen, vor allem egg1.bin, egg2.bin und ältere Foto-Dateien wie face.webp, prof.webp, face.jpg oder prof.jpg. Meine Daten liegen im Obsidian-Vault und bleiben unverändert. Danach: App mit Alt+F4 schließen und neu öffnen.';
 const updDate=v=>{const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(String(v||''));return m?`${m[3]}.${m[2]}.${m[1]}, ${m[4]}:${m[5]} Uhr`:String(v||'')};
 function updCss(){if(document.getElementById('ck-upd-css'))return;const st=document.createElement('style');st.id='ck-upd-css';st.textContent=`
@@ -923,7 +923,10 @@ window.ckPoster=(function(){
 .ck-pz.lk .ck-lkw{align-self:center;flex:none;background:transparent;margin:0;padding:0 14px;position:sticky;z-index:2}.ck-pz.lk .ck-lkw:not(.bot){top:0;padding:14px 14px 0}.ck-pz.lk .ck-lkw:not(.bot) .ck-lkb{background:rgba(44,44,46,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}.ck-pz.lk .ck-lkw.bot{bottom:0;width:min(96vw,780px);padding:0 14px}.ck-pz.lk .ck-lkc.in{background:#1c1c1e;max-height:190px;overflow:auto;margin-bottom:10px;box-shadow:0 8px 30px rgba(0,0,0,.45)}
 .ck-pt .lkl{display:block;margin-top:6px;padding-top:6px;border-top:.5px solid rgba(255,255,255,.1);font-weight:600}
 .ck-poster{position:relative}.ck-pb{position:absolute;top:10px;right:10px;width:34px;height:34px;border:0;border-radius:999px;background:rgba(120,120,128,.36);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#f5f5f7;font:600 17px/34px -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;padding:0;cursor:pointer;opacity:0;transition:opacity .35s ${EZ},transform .25s ${EZ},background .25s ${EZ}}.ck-poster:hover .ck-pb,.ck-pz:hover .ck-pb,.ck-pb:focus-visible{opacity:1}.ck-pb:hover{background:rgba(120,120,128,.5)}.ck-pb:active{transform:scale(.95)}.ck-pz>.ck-pb{z-index:2;position:fixed;top:18px;right:18px;width:38px;height:38px;line-height:38px}
-@media(prefers-reduced-motion:reduce){.ck-pb,.ck-poster,.ck-pt,.ck-pz,.ck-pz .bx,.ck-poster svg .z{transition:none}}`;
+.ck-prow{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 4px;padding:10px 14px 10px 10px;border:0;border-radius:14px;background:#2c2c2e;color:#f5f5f7;text-align:left;cursor:pointer;font:14px/1.25 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;letter-spacing:-.01em;opacity:0;transition:opacity .45s ${EZ},background .25s ${EZ},transform .25s ${EZ}}.ck-prow.in{opacity:1}.ck-prow:hover{background:#3a3a3c}.ck-prow:active{transform:scale(.98)}.ck-prow:focus-visible{outline:2px solid #0a84ff;outline-offset:2px}
+.ck-prow .ic{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:rgba(10,132,255,.16);color:#0a84ff}.ck-prow .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.ck-prow b{font-weight:600}.ck-prow small{font-size:12.5px;color:#98989d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ck-prow .cv{flex:none;color:#8e8e93;font-size:20px;line-height:1;transition:transform .25s ${EZ}}.ck-prow:hover .cv{transform:translateX(2px)}.ck-prow.ld .cv{opacity:.4}
+.ck-pz .bx>img{display:block;width:100%;max-width:1100px;height:auto;margin:0 auto;border-radius:16px}
+@media(prefers-reduced-motion:reduce){.ck-pb,.ck-poster,.ck-prow,.ck-pt,.ck-pz,.ck-pz .bx,.ck-poster svg .z{transition:none}}`;
   let tip=null;
   /* Leukämie-Schalter (1.55): Zuordnung über den Namen (1. Zeile des Titels) */
   const LKN='Hämatopoese.svg',LKF=['Gesund','AML','ALL','CML','CLL'];
@@ -1043,17 +1046,27 @@ window.ckPoster=(function(){
     const esc=e=>{if(e.key==='Escape'){e.stopPropagation();close()}};const close=()=>{document.removeEventListener('keydown',esc,true);if(tip)tip.classList.remove('in');o.classList.remove('in');setTimeout(()=>o.remove(),480)};
     o.addEventListener('click',close);document.addEventListener('keydown',esc,true)}
   const txt=v=>typeof v==='string'?v:(v&&v.byteLength!=null?new TextDecoder().decode(v):(v&&typeof v.text==='string'?v.text:(v&&typeof v.content==='string'?v.content:'')));
-  async function load(name){
-    if(SVGS.has(name))return SVGS.get(name);
-    const p=(async()=>{const V=window.__ckVault,F=window.__ckFs,paths=[V+'/Bilder/'+name,V+'/Geteilt/Bilder/'+name];let lastErr='';
+  /* 1.97: Bild auch neben der Notiz suchen (z. B. Erkrankungen/Übersichten/x.png), wie Obsidian */
+  const where=(name,dir)=>{const V=window.__ckVault;return [...new Set([dir?V+'/'+dir+'/'+name:'',V+'/Bilder/'+name,V+'/Geteilt/Bilder/'+name,V+'/'+name].filter(Boolean))]};
+  async function load(name,dir){
+    const K=(dir||'')+'|'+name;if(SVGS.has(K))return SVGS.get(K);
+    const p=(async()=>{const F=window.__ckFs,paths=where(name,dir);let lastErr='';
       for(const path of paths){try{
         if(/\.svg$/i.test(name)){const t=txt(await F.readFile(path,'utf8'));if(!t){lastErr='leer: '+path;continue}
           const d=new DOMParser().parseFromString(t,'image/svg+xml').documentElement;if(!d||d.tagName.toLowerCase()!=='svg'){lastErr='kein SVG: '+path;continue}
           d.querySelectorAll('script,foreignObject').forEach(x=>x.remove());const r=document.importNode(d,true);r.querySelectorAll('svg > title').forEach(x=>x.remove());return r}
         const b=await F.readFile(path,'base64');if(!b||typeof b!=='string'){lastErr='leer: '+path;continue}const i=document.createElement('img');i.src='data:image/'+(/\.png$/i.test(name)?'png':'jpeg')+';base64,'+b;return i
       }catch(e){lastErr=(e&&e.message||String(e))+' ('+path.split('/').slice(-2).join('/')+')'}}
-      window.__ckPosterErr=lastErr;return null})().then(r=>{if(!r)SVGS.delete(name);return r}).catch(e=>{SVGS.delete(name);window.__ckPosterErr=String(e&&e.message||e);return null});
-    SVGS.set(name,p);return p}
+      window.__ckPosterErr=lastErr;return null})().then(r=>{if(!r)SVGS.delete(K);return r}).catch(e=>{SVGS.delete(K);window.__ckPosterErr=String(e&&e.message||e);return null});
+    SVGS.set(K,p);return p}
+  /* 1.97: Bild-Übersichten (png/jpg) nicht mehr riesig in den Text, sondern eine kleine Zeile; groß erst beim Klick. Fehlt die Datei: nichts zeigen */
+  async function there(name,dir){const F=window.__ckFs;for(const q of where(name,dir)){try{const st=await F.stat(q);if(st&&(st.isFile===undefined||st.isFile===true||(typeof st.isFile==='function'&&st.isFile())))return true}catch(e){}}return false}
+  async function row(host,before,n,dir){if(!(await there(n,dir))||!host.isConnected)return;
+    const r=document.createElement('button');r.type='button';r.className='ck-prow';const t=n.split('/').pop().replace(/\.[^.]+$/,'');
+    r.innerHTML='<span class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span><span class="tx"><b>Übersicht</b><small></small></span><span class="cv">›</span>';
+    r.querySelector('small').textContent=t+' auf einer Seite';r.setAttribute('aria-label','Übersicht '+t+' öffnen');
+    r.onclick=async e=>{e.stopPropagation();r.classList.add('ld');const src=await load(n,dir);r.classList.remove('ld');if(src)full(src,n,null);else r.remove()};
+    if(before&&before.parentNode===host)host.insertBefore(r,before);else host.append(r);requestAnimationFrame(()=>r.classList.add('in'))}
   async function names(rel){
     if(NOTES.has(rel))return NOTES.get(rel);
     const fest=(FEST.has(rel)||KEY.test(rel))?['Hämatopoese.svg']:[];const p=window.__ckFs.readFile(window.__ckVault+'/'+rel,'utf8').catch(()=>'').then(t=>{const m=t.match(/^##\s*🧠[^\n]*\n([\s\S]*?)(?=^##\s|(?![\s\S]))/m);if(!m)return fest;const out=[...fest];const re=/!\[\[([^\]|]+\.(?:svg|png|jpe?g))(?:\|[^\]]*)?\]\]/gi;let x;while((x=re.exec(m[1])))if(!out.includes(x[1].trim()))out.push(x[1].trim());return out}).catch(()=>fest);
@@ -1061,7 +1074,8 @@ window.ckPoster=(function(){
   /* ckPoster(container, 'Medikamente/Imatinib.md', beforeEl?) */
   return async function(host,rel,before){
     try{const ns=await names(rel);if(!ns.length||!host.isConnected)return;css();
-      for(const n of ns){const src=await load(n);if(!src&&host.isConnected){const e=document.createElement('div');e.style.cssText='margin:10px 0;font:12.5px -apple-system,system-ui,sans-serif;color:#98989d';e.textContent='Poster „'+n+'“ konnte nicht geladen werden: '+(window.__ckPosterErr||'unbekannt');if(before&&before.parentNode===host)host.insertBefore(e,before);else host.append(e);continue}if(!src||!host.isConnected)continue;
+      const dir=rel.includes('/')?rel.slice(0,rel.lastIndexOf('/')):'';
+      for(const n of ns){if(!/\.svg$/i.test(n)){await row(host,before,n,dir);continue}const src=await load(n,dir);if(!src||!host.isConnected)continue;
         const w=document.createElement('div');w.className='ck-poster';const el=src.cloneNode(true);w.append(el.tagName.toLowerCase()==='svg'?bind(el):el);
         const forms=rel.startsWith('Medikamente/')&&DRG[rel.slice(12,-3)]?['Gesund',rel.slice(12,-3)]:null;if(n===LKN&&el.tagName.toLowerCase()==='svg')lkMount(w,el,false,forms);w.addEventListener('click',()=>full(src,n,forms));const fb=document.createElement('button');fb.type='button';fb.className='ck-pb';fb.textContent='⤢';fb.setAttribute('aria-label','Vollbild');fb.onclick=e=>{e.stopPropagation();full(src,n,forms)};w.append(fb);w.style.opacity='0';w.style.transition+=',opacity .45s '+EZ;
         if(before&&before.parentNode===host)host.insertBefore(w,before);else host.append(w);requestAnimationFrame(()=>w.style.opacity='1')}
@@ -1069,7 +1083,7 @@ window.ckPoster=(function(){
 })();
 /* CK-ALTKLAUSUREN-START: Altklausuren + tell.me kreuzen mit Anki und Controller (nur Mac-App, 18.12.2026) */
 (function(){
-const MC='MC 5.FS (Stand WiSe25)',TM='Tellme 05.Semester (M17-M20)',LET='ABCDEFGH',PASS=60;
+const MC=CK_SEM.anki.mc,TM=CK_SEM.anki.tellme,LET='ABCDEFGH',PASS=60;
 const LS='ck-ak',LSQ='ck-ak-queue',LSS='ck-ak-set';
 const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -1383,7 +1397,7 @@ function filterBox(){const w=E('div','akx-flt');w.append(seg(Object.keys(FL).map
 
 /* ---------- Übersicht: Altklausuren | tell.me ---------- */
 async function list(back,keepTab){view='list';S=null;const body=E('div');
-  const v=show([bar(null),E('h1','akx-h1','Altfragen'),E('p','akx-sub',tab==='mc'?'Alle Altklausuren aus „'+MC+'“. Ergebnisse gehen direkt an Anki.':'tell.me-Fragen je Veranstaltung. Ergebnisse gehen direkt an Anki.'),seg([['mc','Altklausuren'],['tm','tell.me']],tab,k=>{tab=k;list(false)}),filterBox(),body],back);
+  const v=show([bar(null),E('h1','akx-h1','Altfragen'),E('p','akx-sub',tab==='mc'?'Alle Fragen aus deinem Anki-Deck „'+MC+'“. Ergebnisse gehen direkt an Anki.':'tell.me-Fragen je Veranstaltung. Ergebnisse gehen direkt an Anki.'),seg([['mc','Altklausuren'],['tm','tell.me']],tab,k=>{tab=k;list(false)}),filterBox(),body],back);
   legend([['up','wählen'],['ok','öffnen'],['back','schließen']]);
   if(!await checkAnki()){body.append(E('div','akx-card','<h2>Anki ist nicht offen</h2><p class="akx-p">Öffne Anki, dann hier nochmal versuchen. Ergebnisse, die noch warten, gehen danach automatisch raus.</p>'));
     const c=body.lastChild;const r=E('div','akx-row',null,c);const b=E('button','akx-btn','Nochmal versuchen',r);b.dataset.nav=1;const info=E('p','akx-why','Startet dasselbe wie „Alles inkl. Anki aktualisieren“, damit die Verbindung zu Anki wieder steht.',c);
@@ -1689,7 +1703,7 @@ html.ck-light #altklausuren .akx-c-row .s{color:#1d1d1f}
 function card(){const host=document.getElementById('stundenplan');if(!host)return;if(!document.getElementById('akx-card-css')){const st=document.createElement('style');st.id='akx-card-css';st.textContent=cardCss;document.head.append(st)}
   let s=document.getElementById('altklausuren');if(!s){s=document.createElement('section');s.className='ck-glass ck-sec';s.id='altklausuren';host.after(s)}
   const r=Object.entries(DB.res).filter(([k])=>!k.startsWith('tm:')).sort((a,b)=>b[1].at-a[1].at)[0];
-  s.innerHTML=`<h2>Altfragen kreuzen</h2><p class="akx-c-sub">43 Altklausuren und alle tell.me-Fragen, mit Controller. Ergebnis geht direkt in Anki.${r?` Zuletzt: ${esc(r[0].startsWith('rep:')?'Wiederholer':nice(r[0].split('::').pop()))}, ${Math.round(r[1].ok/r[1].n*100)} %.`:''}</p><div class="akx-c-row"><button class="p" type="button">Altklausuren</button><button class="s" type="button">tell.me</button></div>`;
+  s.innerHTML=`<h2>Altfragen kreuzen</h2><p class="akx-c-sub">Fragen aus deinen eigenen Anki-Decks, mit Controller. Ergebnis geht direkt in Anki.${r?` Zuletzt: ${esc(r[0].startsWith('rep:')?'Wiederholer':nice(r[0].split('::').pop()))}, ${Math.round(r[1].ok/r[1].n*100)} %.`:''}</p><div class="akx-c-row"><button class="p" type="button">Altklausuren</button><button class="s" type="button">tell.me</button></div>`;
   const [b1,b2]=s.querySelectorAll('button');b1.onclick=()=>window.ckAltklausuren('mc');b2.onclick=()=>window.ckAltklausuren('tm')}
 let tries=0;const boot=()=>{if(window.ckAnki||window.CK_ANKI_PROXY)card();else if(++tries<40)setTimeout(boot,800)};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
@@ -2151,6 +2165,33 @@ html.ck-light .ck-er .col,html.ck-light .ck-er .abl,html.ck-light .ck-ers .sh,ht
 html.ck-light .ck-ers p,html.ck-light .ck-ers .rw>span,html.ck-light .ck-er h4,html.ck-light .ck-ert span{color:#48484a}
 html.ck-light .ck-er .mx th{background:#f2f2f7}html.ck-light .ck-er .mx td{background:#e5e5ea}html.ck-light .ck-er .mx td.v2{background:#30d158}html.ck-light .ck-er .mx td.v1{background:repeating-linear-gradient(45deg,#30d158 0 3px,#e5e5ea 3px 6px);color:#000}
 html.ck-light .ck-er .sg button.on{background:#fff;color:#1d1d1f}html.ck-light .ck-ersp button:not(.p){color:#1d1d1f}
+.ck-ers{align-items:flex-start;padding:clamp(40px,9svh,110px) 16px 24px;background:rgba(0,0,0,.45);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);transition:opacity .32s ${EZ},backdrop-filter .5s ${EZ},-webkit-backdrop-filter .5s ${EZ}}
+.ck-ers:not(.in){backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0)}
+.ck-ers.stk{background:rgba(0,0,0,.25);backdrop-filter:none;-webkit-backdrop-filter:none}
+.ck-ers .sh{width:min(680px,100%);max-height:calc(100svh - clamp(60px,12svh,140px));display:flex;flex-direction:column;overflow:hidden;padding:0;border-radius:26px;border:.5px solid rgba(255,255,255,.12);box-shadow:0 40px 100px rgba(0,0,0,.6);transform:scale(.55);opacity:0;transform-origin:var(--ck-o,50% 0);transition:transform .55s ${EZ},opacity .28s ${EZ}}
+.ck-ers.in .sh{transform:none;opacity:1}
+.ck-ers .hd{display:block;position:relative;flex:none;padding:20px 24px 16px;border-bottom:.5px solid rgba(255,255,255,.08)}
+.ck-ers .hd .x{position:absolute;top:16px;right:16px;width:30px;height:30px;color:#d1d1d6;font-size:15px}
+.ck-ers .hd .x:hover{background:rgba(120,120,128,.36)}
+.ck-ers .hd h2{margin:8px 44px 0 0;font-size:27px}
+.ck-ers .hd .bk{display:block;background:none;padding:0;border-radius:0;color:#0a84ff;font-weight:500;font-size:14px;margin:0 0 10px}
+.ck-ers .pill{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:600;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent);padding:4px 10px;border-radius:999px}
+.ck-ers .pill i{width:6px;height:6px;border-radius:50%;background:var(--c)}
+.ck-ers .mt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:6px;color:#98989d;font-size:13.5px}
+.ck-ers .rel{display:inline-flex;align-items:center;gap:7px}.ck-ers .dots{display:inline-flex;gap:3px}
+.ck-ers .dots i{width:7px;height:7px;border-radius:50%;background:rgba(120,120,128,.4)}.ck-ers .dots i.on{background:var(--c)}
+.ck-ers .bd{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:16px 24px 22px}
+.ck-ers .bd>:first-child{margin-top:0}
+.ck-ers .lead{font-size:15px;line-height:1.5;color:#f5f5f7;margin:0 0 6px}
+.ck-ers .al{display:block;color:#8e8e93;font-size:13px;margin:4px 0 2px}
+.ck-ers h3+.ch{margin-bottom:4px}
+.ck-ers .c.off{cursor:default;color:#8e8e93;background:rgba(120,120,128,.16)}.ck-ers .c.off i{opacity:.5}
+.ck-ers .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.ck-ers .ob{display:inline-flex;gap:7px;align-items:center;font-weight:600;font-size:14px;border-radius:12px;padding:10px 15px;background:rgba(120,120,128,.24);color:#f5f5f7;text-decoration:none;transition:background .25s ${EZ},transform .2s ${EZ}}
+.ck-ers .ob:hover{background:rgba(120,120,128,.36)}.ck-ers .ob:active{transform:scale(.95)}
+.ck-ers .note{margin-top:14px;color:#98989d;font-size:12.5px}
+html.ck-light .ck-ers .sh{border-color:rgba(0,0,0,.08);box-shadow:0 30px 80px rgba(0,0,0,.18)}html.ck-light .ck-ers .hd{border-color:rgba(0,0,0,.08)}
+html.ck-light .ck-ers .lead{color:#1d1d1f}html.ck-light .ck-ers .ob,html.ck-light .ck-ers .hd .x{background:#f2f2f7;color:#1d1d1f}html.ck-light .ck-ers.stk{background:rgba(0,0,0,.12)}
 @media(max-width:560px){.ck-ers .g2{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.ck-er,.ck-ers,.ck-er .win,.ck-ers .sh{transition:none}}`;
 document.head.append(css);
@@ -2182,14 +2223,29 @@ function why(x,site){if(x.f==='ohne'&&site===1)return' – keine Zellwand';if(x.
 function viren(body){const cols=h('div','cols',body);[['D','DNA-Viren'],['R','RNA-Viren']].forEach(([g,t])=>{const c=h('div','col',cols);h('h3',null,c,t);[[1,'Mit Hülle'],[0,'Ohne Hülle (stabil, Alkohol wirkt oft schlechter)']].forEach(([hu,l])=>{h('h4',null,c,l);const d=h('div','ch',c);VIR.filter(v=>v.g===g&&v.h===hu).forEach(v=>chip(d,v.id,g==='D'?'#64d2ff':'#ff9f0a'))})});
 const c=h('div','col',cols);h('h3',null,c,'Wo die Virusmittel angreifen');const z=h('div',null,c);z.innerHTML=zyklus({z:[1,2,3,4,5,6]});zhover(z,null);z.firstChild.style.cssText='display:block;width:100%;height:auto';for(let i=1;i<7;i++){h('h4',null,c,i+' · '+VZ[i]);h('div',null,c,VZM[i]).style.color='#98989d'}}
 /* ---------- Steckbrief ---------- */
+const LIVE=()=>window.ckKBLive?window.ckKBLive():kb();const PCOL=a=>a==='Pilz'?'#ffd60a':a==='Parasit'?'#5e5ce6':a==='Virus'?'#ff9f0a':'#8e8e93';const PL=()=>(LIVE().p||[]).filter(x=>!BAK.some(b=>b.n===x.n)&&!VIR.some(v=>v.n===x.n));const TL=()=>LIVE().th||[];const PV=id=>{id=String(id);return id.startsWith('p:')?PL().find(x=>'p:'+x.n===id)||null:id.startsWith('t:')?TL().find(x=>'t:'+x.n===id)||null:null};
+function pSheet(s,x,hd){const th=!('art' in x),L=LIVE(),hasL=(k,n)=>(L[k]||[]).some(y=>y.n===n);
+const mt=h('div','mt',hd);if(x.k)h('span',null,mt,x.k);if(x.r){const n=Math.min(3,x.r),r=h('span','rel',mt,'M2-Relevanz');r.title='M2-Relevanz '+n+' von 3';const d=h('span','dots',r);for(let i=0;i<3;i++)h('i',i<n?'on':null,d)}if(!mt.childElementCount)mt.remove();
+if(x.ku)h('p','lead',s,x.ku);if((x.al||[]).length)h('small','al',s,'Auch bekannt als: '+x.al.join(', '));
+const add=(t,list,k,col)=>{if(!list.length)return;h('h3',null,s,t);const d=h('div','ch',s);list.forEach(n=>{const ok=hasL(k,n),c=ok?btn('c',d,null,()=>goKB(k,n)):h('span','c off',d);c.style.setProperty('--d',col);h('i',null,c);c.append(n);if(!ok)c.title='Noch kein Steckbrief im Cockpit'})};
+add('Erkrankungen',x.e||[],'e','#ff375f');add('Medikamente',x.m||[],'m','#64d2ff');
+const o=window.ckUI&&window.ckUI.obsLink,dir=th?'Therapien':'Erreger';if(o){const a=h('a','ob',h('div','acts',s),'↗ In Obsidian öffnen');a.href=o(dir+'/'+x.n+'.md')}
+h('p','note',s,'Aus deinem Obsidian-Vault (Ordner '+dir+'). Prüfungsfakten und Erklärung stehen in der Notiz.')}
 function goKB(k,n){closeSheet();closeWin();window.ckOpenKB&&window.ckOpenKB(k,n)}
 function goV(id){closeSheet();closeWin();window.ckOpenV&&window.ckOpenV(id)}
 function linkChips(p,id,abx){const dis=Object.keys(ERKX).filter(n=>ERKX[n].split(' ').includes(id)&&has('e',n));const va=VA.filter(v=>v[2].split(' ').includes(id));const meds=(abx||[]).map(a=>a.med).concat(Object.keys(MEDX).filter(n=>VR[id]&&MEDX[n].split(' ').includes(id))).filter((n,i,l)=>n&&l.indexOf(n)===i&&has('m',n));
 const add=(t,list,fn,lab)=>{if(!list.length)return;h('h3',null,p,t);const d=h('div','ch',p);list.forEach(v=>btn('c',d,lab?lab(v):v,()=>fn(v)))};
 add('Erkrankungen',dis,n=>goKB('e',n));add('Medikamente',meds,n=>goKB('m',n));add('Veranstaltungen',va,v=>goV(v[0]),v=>v[0]+' · '+v[1])}
-function detail(id,back){hideTip();if(!sheet){sheet=h('div','ck-ers',root());sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet()});hist=[];requestAnimationFrame(()=>requestAnimationFrame(()=>sheet&&sheet.classList.add('in')))}else if(!back&&sheet.dataset.id)hist.push(sheet.dataset.id);
-sheet.dataset.id=id;sheet.replaceChildren();const s=h('div','sh',sheet);s.setAttribute('role','dialog');h('div','gr',s);const hd=h('div','hd',s);if(hist.length)btn('bk',hd,'‹ Zurück',()=>detail(hist.pop(),true));const x=B[id],v=VR[id],a=A[id];h('h2',null,hd,(x||v||a).n);btn('x',hd,'✕',closeSheet).setAttribute('aria-label','Schließen');
-(x?bakSheet:v?virSheet:abxSheet)(s,x||v||a);let y0=null;s.addEventListener('touchstart',e=>{y0=s.scrollTop<=0?e.touches[0].clientY:null},{passive:true});s.addEventListener('touchend',e=>{if(y0!=null&&e.changedTouches[0].clientY-y0>110)closeSheet()},{passive:true})}
+let LX=innerWidth/2,LY=0,LT=0;addEventListener('pointerdown',e=>{LX=e.clientX;LY=e.clientY;LT=Date.now()},true);
+const KIND=(x,v,a,pv)=>x?['Bakterium',gramC(x.g)]:v?['Virus','#ff9f0a']:a?['Antibiotikum','#30d158']:('art' in pv)?[pv.art||'Erreger',PCOL(pv.art)]:['Therapieverfahren','#0a84ff'];
+function detail(id,back){hideTip();const x=B[id],v=VR[id],a=A[id],pv=PV(id),o=x||v||a||pv;if(!o)return;let neu=false;if(!sheet){neu=true;sheet=h('div','ck-ers',root());if(document.querySelector('.ck-ov,.ck-er.in'))sheet.classList.add('stk');sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet()});hist=[]}else if(!back&&sheet.dataset.id)hist.push(sheet.dataset.id);
+sheet.dataset.id=id;sheet.replaceChildren();const s=h('div','sh',sheet);s.setAttribute('role','dialog');s.setAttribute('aria-modal','true');s.setAttribute('aria-label',o.n);
+const[kt,kc]=KIND(x,v,a,pv);const hd=h('div','hd',s);hd.style.setProperty('--c',kc);if(hist.length)btn('bk',hd,'‹ Zurück',()=>detail(hist.pop(),true));const pl=h('span','pill',hd);h('i',null,pl);pl.append(kt);h('h2',null,hd,o.n);btn('x',hd,'✕',closeSheet).setAttribute('aria-label','Schließen');
+const bd=h('div','bd',s);(x?bakSheet:v?virSheet:a?abxSheet:pSheet)(bd,o,hd);
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(neu){const r=s.getBoundingClientRect(),fr=Date.now()-LT<1500,sr=document.querySelector('.ck-srch,.ck-pill'),q=!fr&&sr&&sr.getBoundingClientRect();const ox=fr?LX:q&&q.width?q.left+q.width/2:innerWidth/2,oy=fr?LY:q&&q.width?q.top+q.height/2:0;s.style.setProperty('--ck-o',`${Math.round(ox-r.left)}px ${Math.round(oy-r.top)}px`);requestAnimationFrame(()=>requestAnimationFrame(()=>sheet&&sheet.classList.add('in')))}
+else if(!rm&&s.animate){[hd,bd].forEach(el=>el.animate([{opacity:0,transform:`translateX(${back?-14:14}px)`},{opacity:1,transform:'none'}],{duration:380,easing:'cubic-bezier(.32,.72,0,1)'}))}
+setTimeout(()=>{if(s.isConnected&&!s.contains(document.activeElement))s.querySelector('.x').focus({preventScroll:true})},neu?60:0)}
 const dot=(d,id)=>{const c=btn('c',d,null,()=>detail(id));c.style.setProperty('--d',gramC((B[id]||{}).g));if(B[id])h('i',null,c);c.append(nm(id))};
 function bakSheet(s,x){h('p','sub',s,(x.g==='+'?'Gram-positiv':x.g==='-'?'Gram-negativ':'Atypisch (Gram-Färbung ungeeignet)')+' · '+x.m);
 const g=h('div','g2',s);const f=h('div','bx',g);f.innerHTML=form(x);const hu=h('div','bx',g);hu.innerHTML=huelle(x);
@@ -2385,23 +2441,24 @@ requestAnimationFrame(tick);
 function virSheet(s,v){h('p','sub',s,(v.g==='D'?'DNA':'RNA')+'-Virus · '+(v.h?'behüllt':'unbehüllt')+' · '+v.m);if(v.id==='flu'||v.id==='hiv')ckVirus3D(h('div','bx v3d',s),v.id);const g=h('div','g2',s);h('div','bx',g).innerHTML=virion(v);const zy=h('div','bx',g);zy.innerHTML=zyklus(v);zhover(zy,v);
 [['Übertragung',v.u],['Macht',v.kr],['Therapie',v.t],['Impfung',v.imp]].forEach(([t,tx])=>{const r=h('div','rw',s);h('b',null,r,t);h('span',null,r,tx)});if(v.z.length){const r=h('div','rw',s);h('b',null,r,'Angriffspunkte');h('span',null,r,v.z.map(i=>i+' '+VZ[i]).join(' · '))}linkChips(s,v.id,[])}
 /* ---------- Verknüpfungen in Artikeln ---------- */
-function link(bd,path){if(!bd||!path||bd.querySelector(':scope>.ck-ersp'))return;const[dir,...rest]=path.split('/');const n=rest.join('/').replace(/\.md$/,'');let ids=[],abx=[],cap='Erreger',all=false;
+function link(bd,path){if(!bd||!path||bd.querySelector(':scope>.ck-ersp'))return;const[dir,...rest]=path.split('/');const n=rest.join('/').replace(/\.md$/,'');let ids=[],abx=[],cap='Erreger',all=false;const pv=dir==='Erkrankungen'?PL().filter(x=>(x.e||[]).includes(n)):[];
 if(dir==='Medikamente'){const l=W(MEDX[n]);abx=l.filter(i=>A[i]);ids=l.filter(i=>VR[i]);cap=abx.length?'Antibiotikum · Spektrum':'Wirkt gegen'}
 else if(dir==='Erkrankungen')ids=W(ERKX[n]);
 else{const v=VA.find(v=>n.startsWith(v[0]+' '));if(v)ids=W(v[2]);all=VAALL.test(path);cap='Erreger zu dieser Veranstaltung'}
-if(!ids.length&&!abx.length&&!all)return;const box=h('div','ck-ersp');h('div','cap',box,cap);const d=h('div','ch',box);
+if(!ids.length&&!abx.length&&!all&&!pv.length)return;const box=h('div','ck-ersp');h('div','cap',box,cap);const d=h('div','ch',box);
 const add=(id,t)=>{const c=btn('',d,null,()=>detail(id));c.style.setProperty('--d',B[id]?gramC(B[id].g):VR[id]?'#ff9f0a':'#30d158');h('i',null,c);c.append(t||nm(id))};
 abx.forEach(i=>add(i));if(abx.length){const cov=BAK.filter(x=>abx.some(i=>val(A[i],x.id)===2));h('div','cap',box,'Wirkt gegen').style.marginTop='10px';const e=h('div','ch',box);cov.forEach(x=>{const c=btn('',e,null,()=>detail(x.id));c.style.setProperty('--d',gramC(x.g));h('i',null,c);c.append(x.k)})}
-if(ids.length<=12)ids.forEach(i=>add(i));
-const f=h('div','ch',box);f.style.marginTop='8px';const vir=ids.length&&ids.every(i=>VR[i]);btn('p',f,vir?'Viren-Poster öffnen':'Stammbaum öffnen',()=>{open(vir?'viren':'baum');if(ids.length>1||(ids.length&&!vir))setTimeout(()=>{light((k,i)=>ids.includes(i)?2:0)},60)});if(abx.length||all)btn('',f,'Antibiotika-Matrix',()=>open('matrix'));bd.append(box)}
+if(ids.length<=12)ids.forEach(i=>add(i));pv.forEach(x=>{const c=btn('',d,null,()=>detail('p:'+x.n));c.style.setProperty('--d',PCOL(x.art));h('i',null,c);c.append(x.n)});
+if(!ids.length&&!abx.length&&!all){bd.append(box);return}const f=h('div','ch',box);f.style.marginTop='8px';const vir=ids.length&&ids.every(i=>VR[i]);btn('p',f,vir?'Viren-Poster öffnen':'Stammbaum öffnen',()=>{open(vir?'viren':'baum');if(ids.length>1||(ids.length&&!vir))setTimeout(()=>{light((k,i)=>ids.includes(i)?2:0)},60)});if(abx.length||all)btn('',f,'Antibiotika-Matrix',()=>open('matrix'));bd.append(box)}
+function linkTh(bd,path){if(!bd||!path||bd.querySelector(':scope>.ck-thsp'))return;const[dir,...rest]=path.split('/');const n=rest.join('/').replace(/\.md$/,'');const l=dir==='Erkrankungen'?TL().filter(x=>(x.e||[]).includes(n)):dir==='Medikamente'?TL().filter(x=>(x.m||[]).includes(n)):[];if(!l.length)return;const box=h('div','ck-ersp ck-thsp');h('div','cap',box,'Therapieverfahren');const d=h('div','ch',box);l.forEach(x=>{const c=btn('',d,null,()=>detail('t:'+x.n));c.style.setProperty('--d','#0a84ff');h('i',null,c);c.append(x.n)});bd.append(box)}
 /* ---------- Suche ---------- */
 function index(norm){const o=(t,sub,id,c,hay)=>({k:'g',key:id,t,sub,rt:'',c,rang:4,hay:norm(hay),idq:'',gr:'Erreger & Antibiotika',fn:()=>detail(id)});
-return[...BAK.map(x=>o(x.n,'Bakterium · '+x.m,x.id,gramC(x.g),x.n+' '+x.k+' '+x.kr+' bakterium bakterien erreger')),...VIR.map(v=>o(v.n,'Virus · '+v.kr,v.id,'#ff9f0a',v.n+' '+v.k+' '+v.kr+' virus viren erreger')),...ABX.map(a=>o(a.n,'Antibiotikum · Spektrum · '+a.kl,a.id,'#30d158',a.n+' '+a.kl+' antibiotikum spektrum'))]}
+return[...BAK.map(x=>o(x.n,'Bakterium · '+x.m,x.id,gramC(x.g),x.n+' '+x.k+' '+x.kr+' bakterium bakterien erreger')),...VIR.map(v=>o(v.n,'Virus · '+v.kr,v.id,'#ff9f0a',v.n+' '+v.k+' '+v.kr+' virus viren erreger')),...ABX.map(a=>o(a.n,'Antibiotikum · Spektrum · '+a.kl,a.id,'#30d158',a.n+' '+a.kl+' antibiotikum spektrum')),...PL().map(x=>o(x.n,(x.art||'Erreger')+(x.k?' · '+x.k:''),'p:'+x.n,PCOL(x.art),x.n+' '+(x.al||[]).join(' ')+' '+(x.art||'')+(x.art==='Pilz'?' pilze mykose':x.art==='Parasit'?' parasiten':'')+' erreger '+(x.e||[]).join(' '))),...TL().map(x=>({k:'g',key:'t:'+x.n,t:x.n,sub:'Therapieverfahren'+(x.k?' · '+x.k:''),rt:'',c:'#0a84ff',rang:4,hay:norm(x.n+' '+(x.al||[]).join(' ')+' '+(x.k||'')+' therapie therapieverfahren verfahren '+(x.e||[]).join(' ')),idq:'',gr:'Therapieverfahren',fn:()=>detail('t:'+x.n)}))]}
 window.ckErreger={open,detail,link,index,_d:{BAK,ABX,VIR,MEDX,ERKX,VA}};
 /* ---------- Einhängen: Suche, Artikel, Knopf im Kopf ---------- */
 let n=0;const hook=setInterval(()=>{n++;
 const ix=window.ckIndexExtra;if(ix&&!ix.ckEr){const f=nrm=>[...ix(nrm),...index(nrm)];f.ckEr=1;window.ckIndexExtra=f}
-const po=window.ckPoster;if(po&&!po.ckEr){const f=function(bd,path){const r=po.apply(this,arguments);try{link(bd,path)}catch(e){console.error(e)}return r};Object.assign(f,po);f.ckEr=1;window.ckPoster=f}
+const po=window.ckPoster;if(po&&!po.ckEr){const f=function(bd,path){const r=po.apply(this,arguments);try{link(bd,path);linkTh(bd,path)}catch(e){console.error(e)}return r};Object.assign(f,po);f.ckEr=1;window.ckPoster=f}
 const lb=document.querySelector('.ck-libbtn');if(lb&&!lb.querySelector('.ck-erbtn')){const s=lb.querySelector('button');if(s){const b=s.cloneNode(false);b.className=s.className.replace(/\bon\b/,'')+' ck-erbtn';b.removeAttribute('id');b.title='Erreger-Poster';b.setAttribute('aria-label','Erreger-Poster');b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="7" y="6" width="10" height="13" rx="5"/><path d="M9 3l1.500 3M15 3l-1.500 3M3 9l4 1M3 16l4-1M21 9l-4 1M21 16l-4-1M12 19v2.500"/></svg>';b.onclick=e=>{e.stopPropagation();open('baum')};lb.append(b)}}
 if(n>40)clearInterval(hook)},250);
 })();

@@ -1,6 +1,24 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Semester-Cockpit</title>
+<script data-ck-sem>window.CK_SEM={"nr":5,"name":"5. Semester","ort":"Charité","studiengang":"Modellstudiengang Charité","start":"2026-10-12","klausur":"2027-02-19","klausurName":"MC-Klausur","pause":{"name":"Weihnachtspause","von":"2026-12-19","bis":"2027-01-04","wochen":2},"pruefungszeitraum":"2027-02-01","wochen":19,"module":["M17","M18","M19","M20"],"namen":{"M17":"Systemische Störungen","M18":"Infektion","M19":"Neoplasie","M20":"Psyche und Schmerz"},"farben":{"M17":"#ff375f","M18":"#64d2ff","M19":"#bf5af2","M20":"#0a84ff"},"querschnitt":{"farbe":"#63e6be","fragen":40,"erkrankungen":41},"fragen":{"gesamt":120,"jeModul":20,"sekunden":90,"typ":"Typ-A"},"gruppe":"11","anki":{"mc":"MC 5.FS (Stand WiSe25)","mcKurz":"MC 5.FS","tellme":"Tellme 05.Semester (M17-M20)"}};
+/* Semester-Steckbrief (quelle/semester/<nr>/semester.json) → abgeleitete Werte. Wird von tour/inject.py vor allem anderen eingesetzt. */
+(function(S){if(!S)return;
+const D=s=>{const [a,b,c]=String(s).split('-').map(Number);return new Date(a,b-1,c)},p2=n=>String(n).padStart(2,'0');
+S.D=D;S.START=D(S.start);S.EXAM=D(S.klausur);S.P0=D(S.pause.von);S.P1=D(S.pause.bis);S.PZ=D(S.pruefungszeitraum);S.PW=S.pause.wochen;
+const E=S.EXAM;S.KT=p2(E.getDate())+'.'+p2(E.getMonth()+1)+'.';S.KTJ=S.KT+E.getFullYear();S.KTk=E.getDate()+'.'+(E.getMonth()+1)+'.';
+S.KWT=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'][E.getDay()];
+const MK=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'],st=S.START;
+S.MONATE=[[st.getFullYear(),st.getMonth(),st.getDate(),MK[st.getMonth()]]];
+for(let y=st.getFullYear(),m=st.getMonth()+1;;m++){if(m>11){m=0;y++}if(new Date(y,m,1)>E)break;S.MONATE.push([y,m,1,MK[m]])}
+const M=S.module,F=S.fragen;S.SEMORT=S.name+', '+S.ort;S.STUD='Medizinstudium, '+S.SEMORT;
+S.KLAUSURTEXT=S.klausurName+' am '+S.KTJ+', '+F.gesamt+' '+F.typ+'-Fragen (je '+F.jeModul+' aus '+M[0]+'–'+M[M.length-1]+' + '+S.querschnitt.fragen+' Grundlagenfragen), ~'+F.sekunden+' s pro Frage';
+S.MC=Object.fromEntries(M.map(m=>[m,'var(--'+m.toLowerCase()+')']));S.MCOL=Object.assign({},S.farben,{QS:S.querschnitt.farbe});
+const fill=()=>document.querySelectorAll('[data-sem-text]').forEach(e=>{const t=e.getAttribute('data-sem-text').replace(/\{(\w+)\}/g,(_,k)=>S[k]==null?'':S[k]);if(e.textContent!==t)e.textContent=t});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fill);else fill();
+})(window.CK_SEM);
+</script>
+
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
 <script src="d3.min.js"></script>
 <script src="shim.js"></script>
@@ -69,7 +87,7 @@ html,body{margin:0;background:#000}
 .ck-refs{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 2px}.ck-refs .ck-ref{display:inline-flex;align-items:center;padding:6px 12px;border-radius:14px;background:rgba(120,120,128,.24);color:#f5f5f7;font:500 13px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;text-decoration:none;transition:background .2s,transform .15s cubic-bezier(.32,.72,0,1)}.ck-refs .ck-ref:hover{background:rgba(120,120,128,.36)}.ck-refs .ck-ref:active{transform:scale(.95)}.ck-refs small{color:#8e8e93;font-size:12px}.ck-refs.top{margin:12px 0 14px;gap:6px}.ck-refs.top .ck-ref{padding:4px 11px;font-size:12px;border-radius:12px}.ck-refs.top small{font-size:11px}.ck-prepv{padding:24px clamp(26px,5vw,52px) 32px !important}.ck-prepv .ck-md{font-size:16px;line-height:1.6}.ck-sheet .ck-poster{margin:6px 0 16px}</style>
 </head><body>
 <div class="ck-bar" id="ck-bar"><b>Semester-Cockpit</b><span id="ck-msg">Lade …</span><button id="ck-refresh" type="button" hidden title="Liest deinen Obsidian-Vault neu (1–2 s). Cmd+R">↻ Vault</button><button id="ck-all" class="sec" type="button" hidden title="Anki synchronisieren (iPad), Anki-Abgleich ins Vault, dann Vault neu lesen">⟳ Alles inkl. Anki</button></div>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
 <style>
 #dash-root{--dash-gutter:0}
 .ck{--bg:#070b14;--ink:#e8eef7;--mut:#8b98ad;--line:rgba(255,255,255,.08);--glass:rgba(255,255,255,.045);--m17:#ff6b6b;--m18:#3ddc97;--m19:#b18cff;--m20:#4cb4ff;--off:rgba(255,255,255,.10);--erk:#5eead4;--geu:#22c3a6;--sitzt:#facc15;--hot:#ff6f59;
@@ -452,7 +470,7 @@ html,body{margin:0;background:#000}
 
   <section class="ck-hero ck-in" id="hero" data-embeddable>
     <div>
-      <p class="ck-kick">MC-Klausur · 5. Semester Charité · Freitag, 19.02.2027</p>
+      <p class="ck-kick" data-sem-text="{klausurName} · {name} {ort} · {KWT}, {KTJ}">MC-Klausur · 5. Semester Charité · Freitag, 19.02.2027</p>
       <h1>Noch <span data-draw="days1">—</span> Tage.</h1>
       <p><b data-draw="sitzt" data-source="totals" data-field="sitzt" data-row="0" class="dash-skeleton">—</b> von <b data-draw="gesamt" data-source="totals" data-field="gesamt" data-row="0" class="dash-skeleton">—</b> Veranstaltungen sitzen, <b data-draw="offen" data-source="totals" data-field="offen" data-row="0" class="dash-skeleton">—</b> sind noch offen. Dein mittlerer Lernstand liegt bei <b data-draw="avg" data-source="totals" data-field="lernstand" data-row="0" class="dash-skeleton">—</b> von 100.</p>
       <div class="ck-stand"><i></i><span data-draw="stand" data-source="h">Datenstand wird geladen</span></div>
@@ -528,7 +546,7 @@ window.ckPlanCol=el=>{const secs=[...el.children].filter(c=>c.classList.contains
   <section class="ck-glass ck-sec ck-in ck-fold" id="noten-predictor" data-embeddable>
     <button class="ck-foldbar" type="button" aria-expanded="false"><h2>Noten-Predictor</h2><small>Was wäre, wenn die MC-Klausur heute wäre?</small><i class="ck-chev">▾</i></button>
     <div class="ck-foldbody"><div>
-    <p class="ck-sub">Was wäre, wenn die MC-Klausur heute wäre? Und wohin führt dein Lerntempo bis zum 19.02.?</p>
+    <p class="ck-sub" data-sem-text="Was wäre, wenn die {klausurName} heute wäre? Und wohin führt dein Lerntempo bis zum {KT}?">Was wäre, wenn die MC-Klausur heute wäre? Und wohin führt dein Lerntempo bis zum 19.02.?</p>
     <div data-draw="pred" data-source="teile"></div>
     <p class="ck-fine">Schätzung, keine echte Vorhersage. Modell: Jede Veranstaltung bekommt so viele Fragen, wie es ihrem Ø pro Klausur entspricht (je Modul auf 20 Fragen hochgerechnet), dazu 40 Grundlagenfragen nach deinem Querschnitt-Lernstand (41 Katalog-Erkrankungen, gewichtet nach ihrer Altfragen-Häufigkeit). Gezählt wird nur, was laut deinem Stundenplan schon dran war (heute eingeschlossen); ein Modul, das noch nicht begonnen hat, geht mit deinem Ist-Stand ein und wächst mit deinem Tempo mit. Trefferquote je Frage = 35 % (Raten + Vorwissen) + 60 % × Lernstand/100. Notenschlüssel [Annahme, nicht aus Charité-Unterlagen]: ab 90 % = 1, ab 80 % = 2, ab 70 % = 3, ab 60 % = 4 (Bestehensgrenze laut Prüfungsordnung, ohne Gleitklausel). Tempo „wie bisher“ = Zuwachs der letzten 14 Tage aus dem Verlauf; solange es weniger als 7 Tage Verlauf gibt, der Schnitt seit Semesterbeginn.</p>
     </div></div>
@@ -581,7 +599,7 @@ window.ckToday=()=>{const x=new Date();return `${x.getFullYear()}-${String(x.get
 window.ckHad=(r,ref)=>{const t=String(r.termin||'').slice(0,10);return !/^\d{4}-\d\d-\d\d$/.test(t)||t<=(ref||window.ckToday())};
 window.ckIst=(v,q)=>{const L=window.ckLs,nb=x=>{const n=parseFloat(x);return isNaN(n)?0:n},wf=r=>(nb(r.schnitt_gesamt)+nb(r.schnitt_s23))/2;v=v||[];
   const had=v.filter(r=>window.ckHad(r));const Lm=had.length?d3.mean(had,L):0;
-  const mods=['M17','M18','M19','M20'].map(m=>{const all=v.filter(r=>r.modul===m),a=all.filter(r=>window.ckHad(r)),ws=a.map(wf),S=d3.sum(ws);
+  const mods=CK_SEM.module.map(m=>{const all=v.filter(r=>r.modul===m),a=all.filter(r=>window.ckHad(r)),ws=a.map(wf),S=d3.sum(ws);
     const Lh=a.length?(S?d3.sum(a,(r,i)=>ws[i]*L(r))/S:d3.mean(a,L)):null;const ab=all.filter(r=>!window.ckHad(r)).map(r=>String(r.termin).slice(0,10)).sort()[0]||'';
     const wa=all.map(wf),SA=d3.sum(wa);const La=all.length?(SA?d3.sum(all,(r,i)=>wa[i]*L(r))/SA:d3.mean(all,L)):0;
     return {modul:m,L:Lh,La,gehabt:a.length,anzahl:all.length,ab,S}});
@@ -589,17 +607,17 @@ window.ckIst=(v,q)=>{const L=window.ckLs,nb=x=>{const n=parseFloat(x);return isN
   const Lw=(d3.sum(hm,x=>20*x.L)+40*Lq)/(20*hm.length+40);mods.forEach(x=>x.Lp=x.L===null?Lw:x.L);return {Lw,Lm,Lq,mods}};
 
 dash.calc('totals',{title:'Gesamtzahlen',description:'Zählt Veranstaltungen je Status, mittelt den Lernstand und zählt offene Fehler und Lücken ab 3×.',inputs:['v','f','l'],fn:(v,f,l)=>{const L=window.ckLs||(()=>0);return [{gesamt:v.length,sitzt:v.filter(r=>r.status==='sitzt').length,offen:v.filter(r=>r.status==='offen').length,lernstand:v.length?Math.round(d3.mean(v,L)):0,fehler:f.filter(r=>!/sitzt|erledigt/.test(r.status||'')).length,luecken:d3.sum(l,r=>+r.ab3||0)}]}});
-dash.calc('modstats',{title:'Stand je Modul',description:'Je Modul: Anzahl je Status und mittlerer Lernstand.',inputs:['v'],fn:(v)=>{const L=window.ckLs||(()=>0);return ['M17','M18','M19','M20'].map(m=>{const a=v.filter(r=>r.modul===m);return {modul:m,gesamt:a.length,offen:a.filter(r=>r.status==='offen').length,erklaert:a.filter(r=>r.status==='erklärt').length,geuebt:a.filter(r=>r.status==='geübt').length,sitzt:a.filter(r=>r.status==='sitzt').length,lernstand:a.length?Math.round(d3.mean(a,L)):0}})}});
+dash.calc('modstats',{title:'Stand je Modul',description:'Je Modul: Anzahl je Status und mittlerer Lernstand.',inputs:['v'],fn:(v)=>{const L=window.ckLs||(()=>0);return CK_SEM.module.map(m=>{const a=v.filter(r=>r.modul===m);return {modul:m,gesamt:a.length,offen:a.filter(r=>r.status==='offen').length,erklaert:a.filter(r=>r.status==='erklärt').length,geuebt:a.filter(r=>r.status==='geübt').length,sitzt:a.filter(r=>r.status==='sitzt').length,lernstand:a.length?Math.round(d3.mean(a,L)):0}})}});
 dash.calc('next',{title:'Als Nächstes',description:'Priorität = (121 − Rang) × (100 − Lernstand) / 100, nur Veranstaltungen, die laut Stundenplan schon waren (heute eingeschlossen), ohne „sitzt“; die sechs höchsten.',inputs:['v'],fn:(v)=>{const L=window.ckLs||(()=>0);return v.filter(r=>r.status!=='sitzt'&&window.ckHad(r)).map(r=>({id:r.id,titel:r.titel,rang:+r.rang,relevanz:r.relevanz,status:r.status,lernstand:L(r),prioritaet:Math.round((121-(+r.rang))*(100-L(r))/100)})).sort((a,b)=>b.prioritaet-a.prioritaet).slice(0,6)}});
-dash.calc('lmod',{title:'Lücken je Modul',description:'Altfragen-Familien ab 3× ohne passende Anki-Karte je Modul.',inputs:['l'],fn:(l)=>['M17','M18','M19','M20'].map(m=>({modul:m,ab3:d3.sum(l.filter(r=>r.modul===m),r=>+r.ab3||0)}))});
+dash.calc('lmod',{title:'Lücken je Modul',description:'Altfragen-Familien ab 3× ohne passende Anki-Karte je Modul.',inputs:['l'],fn:(l)=>CK_SEM.module.map(m=>({modul:m,ab3:d3.sum(l.filter(r=>r.modul===m),r=>+r.ab3||0)}))});
 
-const MC={M17:'var(--m17)',M18:'var(--m18)',M19:'var(--m19)',M20:'var(--m20)'};
-const NAME={M17:'Systemische Störungen',M18:'Infektion',M19:'Neoplasie',M20:'Psyche und Schmerz'};
+const MC=CK_SEM.MC;
+const NAME=CK_SEM.namen;
 const SC={offen:'var(--off)','erklärt':'var(--erk)','geübt':'var(--geu)',sitzt:'var(--sitzt)'};
 const done=new Set();
 const count=(el,to,dur=1200)=>{el._ct=to;if(!M||done.has(el)){el.textContent=String(to);return}done.add(el);const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=String(Math.round(el._ct*e));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
-const daysLeft=()=>{const n=new Date();return Math.max(0,Math.round((new Date(2027,1,19)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5))};
-const START=new Date(2026,9,12),EXAM=new Date(2027,1,19);
+const daysLeft=()=>{const n=new Date();return Math.max(0,Math.round((new Date(CK_SEM.EXAM)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5))};
+const START=new Date(CK_SEM.START),EXAM=new Date(CK_SEM.EXAM);
 const SVG='http://www.w3.org/2000/svg';
 const sv=(tag,at)=>{const e=document.createElementNS(SVG,tag);for(const k in at)e.setAttribute(k,at[k]);return e};
 
@@ -628,13 +646,13 @@ const one=(name,field,dur)=>dash.draw(name,el=>{const t=dash.data('totals');if(t
 one('sitzt','sitzt');one('gesamt','gesamt');one('offen','offen');one('avg','lernstand');one('fehler','fehler',900);one('luecken','luecken',1600);
 
 dash.draw('tl_alt',el=>{const d=dash.data('v');el.replaceChildren();if(d.status!=='ok'){el.textContent='—';return}
-  const W=19,pos=w=>((w-1)/W*100);const right='46px';
-  ['M17','M18','M19','M20'].forEach((m,i)=>{const ws=d.data.filter(r=>r.modul===m).map(r=>+r.semesterwoche).filter(Boolean);if(!ws.length)return;const a=d3.min(ws),b=d3.max(ws);
+  const W=CK_SEM.wochen,pos=w=>((w-1)/W*100);const right='46px';
+  CK_SEM.module.forEach((m,i)=>{const ws=d.data.filter(r=>r.modul===m).map(r=>+r.semesterwoche).filter(Boolean);if(!ws.length)return;const a=d3.min(ws),b=d3.max(ws);
     const band=document.createElement('div');band.className='ck-band';band.style.left=`calc((100% - ${right}) * ${pos(a)/100})`;band.style.width=`calc((100% - ${right}) * ${(b-a+1)/W})`;band.style.background=MC[m];band.textContent=m+' · '+NAME[m];
     if(M&&!done.has('tl'+m)){done.add('tl'+m);band.animate([{transform:'scaleX(0)',opacity:0},{transform:'scaleX(1)',opacity:1}],{duration:800,delay:200+i*180,easing:'cubic-bezier(.2,.7,.2,1)',fill:'backwards'})}
     el.append(band)});
   const now=(new Date()-START)/864e5/7;const nw=Math.max(0,Math.min(W,now));const nl=document.createElement('div');nl.className='ck-now';nl.style.left=`calc((100% - ${right}) * ${nw/W})`;const lab=document.createElement('span');lab.textContent='heute · Woche '+Math.floor(now+1);nl.append(lab);el.append(nl);
-  const ex=document.createElement('div');ex.className='ck-exam';ex.textContent='MC';ex.title='Klausur 19.02.2027';el.append(ex);
+  const ex=document.createElement('div');ex.className='ck-exam';ex.textContent='MC';ex.title='Klausur '+CK_SEM.KTJ;el.append(ex);
   const tk=document.createElement('div');tk.className='ck-ticks';['Okt','Nov','Dez','Jan','Feb'].forEach(x=>{const s=document.createElement('span');s.textContent=x;tk.append(s)});el.append(tk)});
 
 dash.draw('mods_alt',el=>{const d=dash.data('modstats');el.replaceChildren();if(d.status!=='ok'||!d.data){el.textContent=d.status==='error'?'Daten konnten nicht geladen werden.':'';return}
@@ -652,7 +670,7 @@ dash.draw('mods_alt',el=>{const d=dash.data('modstats');el.replaceChildren();if(
 
 dash.draw('map',el=>{const d=dash.data('v');el.replaceChildren();if(d.status!=='ok'){el.textContent=d.status==='error'?'Daten konnten nicht geladen werden.':'';return}
   const tip=document.createElement('div');tip.className='ck-tip';tip.hidden=true;let k=0;const first=M&&!done.has('map');done.add('map');
-  ['M17','M18','M19','M20'].forEach(m=>{const col=document.createElement('div');col.className='ck-col';col.style.setProperty('--mc',MC[m]);const h=document.createElement('h3');h.textContent=m+' · '+NAME[m];col.append(h);
+  CK_SEM.module.forEach(m=>{const col=document.createElement('div');col.className='ck-col';col.style.setProperty('--mc',MC[m]);const h=document.createElement('h3');h.textContent=m+' · '+NAME[m];col.append(h);
    const wk=d3.groups(d.data.filter(r=>r.modul===m),r=>r.woche).sort((a,b)=>d3.min(a[1],r=>+r.semesterwoche||99)-d3.min(b[1],r=>+r.semesterwoche||99));
    wk.forEach(([w,rs])=>{const g=document.createElement('div');g.className='ck-wk';const e=document.createElement('em');e.textContent=w;g.append(e);
     rs.sort((a,b)=>+a.rang-+b.rang).forEach(r=>{const t=document.createElement('button');t.type='button';const big=r.relevanz==='🔴';t.className='ck-t '+(big?'r':r.relevanz==='🟡'?'y':'w')+(big&&r.status==='offen'?' hot':'');t.style.background=SC[r.status]||'var(--off)';if(r.status==='offen')t.style.borderColor=MC[m];t.setAttribute('aria-label',r.id+' '+r.titel+', '+r.status);
@@ -751,7 +769,7 @@ dash.draw('pred_alt',{mount(el){return {}},update(el){
   const s=sv('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':`Noten-Verlauf und Prognose: heute ${cur.prozent} Prozent, Note ${cur.note}`});
   [[90,100,1],[80,90,2],[70,80,3],[60,70,4],[30,60,5]].forEach(([a,b,n])=>{const r=sv('rect',{x:ml,y:Y(b),width:W-ml-mr,height:Y(a)-Y(b),fill:NCOL[n],'fill-opacity':n===5?.06:.07});s.append(r);const t=sv('text',{x:W-mr+8,y:(Y(a)+Y(b))/2+4,'font-size':11,fill:NCOL[n]});t.textContent='Note '+n;s.append(t);s.append(sv('line',{x1:ml,x2:W-mr,y1:Y(a),y2:Y(a),stroke:'rgba(255,255,255,.08)'}))});
   [40,60,80,100].forEach(p=>{const t=sv('text',{x:ml-6,y:Y(p)+4,'font-size':10.5,'text-anchor':'end',fill:'#98989d'});t.textContent=p+'%';s.append(t)});
-  [[2026,9,12,'Okt'],[2026,10,1,'Nov'],[2026,11,1,'Dez'],[2027,0,1,'Jan'],[2027,1,1,'Feb']].forEach(([y,m,d,l])=>{const t=sv('text',{x:X(new Date(y,m,d).getTime()),y:H-6,'font-size':10.5,fill:'#98989d'});t.textContent=l;s.append(t)});
+  CK_SEM.MONATE.forEach(([y,m,d,l])=>{const t=sv('text',{x:X(new Date(y,m,d).getTime()),y:H-6,'font-size':10.5,fill:'#98989d'});t.textContent=l;s.append(t)});
   const xt=X(today.getTime());s.append(sv('line',{x1:xt,x2:xt,y1:mt,y2:H-mb,stroke:'rgba(255,255,255,.35)','stroke-dasharray':'2 4'}));
     /* Verlauf */
   const histPath=hist.map((r,i)=>(i?'L':'M')+X(r.t.getTime())+','+Y(r.p)).join('');
@@ -780,7 +798,7 @@ dash.draw('pred_alt',{mount(el){return {}},update(el){
   const lg=document.createElement('div');lg.className='ck-lg';[['#fff','gemessen'],['#ffd60a','dein Tempo (Regler)'],...sc.map(q=>[q[2],q[1]])].forEach(([c,l])=>{const sp=document.createElement('span');sp.style.setProperty('--c',c);sp.textContent=l;lg.append(sp)});
   box.append(s,tip,lg);
   const upd=()=>{tempo=+inp.value;tv.textContent='× '+tempo.toLocaleString('de-DE');mine.setAttribute('d',curve(tempo));const ep=endP(tempo),n=noteOf(ep);mineDot.setAttribute('cx',X(x1));mineDot.setAttribute('cy',Y(ep));
-    res.replaceChildren();const rb=document.createElement('b');rb.style.color=NCOL[n];rb.textContent='Note '+n+' ('+NOTEN[n]+')';res.append('Am 19.02.: ',rb,' · '+Math.round(ep)+' %');
+    res.replaceChildren();const rb=document.createElement('b');rb.style.color=NCOL[n];rb.textContent='Note '+n+' ('+NOTEN[n]+')';res.append('Am '+CK_SEM.KT+': ',rb,' · '+Math.round(ep)+' %');
     const ziel=[4,3,2].map(k=>{const f=need(k);return f<=0?`Note ${k}: schon drin`:isFinite(f)?`Note ${k}: × ${(Math.ceil(f*4)/4).toLocaleString('de-DE')}`:''}).filter(Boolean).join(' · ');
     hint.textContent=`Tempo × 1 = ${src} (${(pace).toLocaleString('de-DE',{maximumFractionDigits:2})} Lernstand-Punkte/Tag). Nötig: ${ziel}`};
   inp.addEventListener('input',upd);upd();
@@ -800,14 +818,14 @@ dash.draw('kheute',el=>{let d=null;try{d=dash.data('k')}catch(e){}if(!d||d.statu
   const alt=d3.sum(rows.filter(r=>isAlt(r.deck)),r=>+r.karten),anki=d3.sum(rows.filter(r=>!isAlt(r.deck)),r=>+r.karten),rev=d3.sum(rows,r=>+r.wdh);
   const h=document.createElement('h2');h.textContent='Heute gelernt';const sub=document.createElement('p');sub.className='ck-sub';sub.textContent=(rows.stand?rows.stand+' · ':'')+'Karten, die du heute in Anki beantwortet hast (Tag beginnt wie in Anki um 4 Uhr). Am iPad Geklicktes zählt erst nach dem Sync, also nach „Alles aktualisieren“.';
   const k=document.createElement('div');k.className='ck-kh';
-  [[anki,'Anki-Karten','MSC, tell.me, Charité-Deck'],[alt,'Altfragen','Deck MC 5.FS'],[rev,'Antworten gesamt','inkl. Wiederholungen derselben Karte']].forEach(([v,l,s2],i)=>{const t=document.createElement('div');t.className='kt'+(i===1?' alt':'');const n=document.createElement('div');n.className='num';count(n,v,900);const a=document.createElement('b');a.textContent=l;const b=document.createElement('small');b.textContent=s2;t.append(n,a,b);k.append(t)});
+  [[anki,'Anki-Karten','MSC, tell.me, Charité-Deck'],[alt,'Altfragen','Deck '+CK_SEM.anki.mcKurz],[rev,'Antworten gesamt','inkl. Wiederholungen derselben Karte']].forEach(([v,l,s2],i)=>{const t=document.createElement('div');t.className='kt'+(i===1?' alt':'');const n=document.createElement('div');n.className='num';count(n,v,900);const a=document.createElement('b');a.textContent=l;const b=document.createElement('small');b.textContent=s2;t.append(n,a,b);k.append(t)});
   const ch=document.createElement('div');ch.className='ck-chips';const top=d3.rollups(rows,v=>d3.sum(v,r=>+r.karten),r=>r.deck.split('::')[0]).sort((a,b)=>b[1]-a[1]);
   top.forEach(([n,v])=>{const c=document.createElement('span');c.textContent=n+' · '+v;if(isAlt(n))c.className='alt';ch.append(c)});
   if(!top.length){const c=document.createElement('span');c.textContent='Heute noch nichts geklickt';ch.append(c)}
   el.append(h,sub,k,ch)});
 
 /* ===== Countdown-Uhr v2: Hover über den Ring ===== */
-const MILES_ALT=[[START,'Semesterstart','#8b98ad'],[new Date(2026,11,19),'Weihnachtspause','#facc15'],[new Date(2027,0,4),'Unterricht geht weiter','#5eead4'],[new Date(2027,1,1),'Prüfungszeitraum','#ffa94d'],[EXAM,'MC-Klausur','#ff6f59']];
+const MILES_ALT=[[START,'Semesterstart','#8b98ad'],[new Date(CK_SEM.P0),CK_SEM.pause.name,'#facc15'],[new Date(CK_SEM.P1),'Unterricht geht weiter','#5eead4'],[new Date(CK_SEM.PZ),'Prüfungszeitraum','#ffa94d'],[EXAM,'MC-Klausur','#ff6f59']];
 dash.draw('dial_alt2',{mount(el){
   const total=EXAM-START,left=daysLeft(),frac=Math.min(1,Math.max(0,1-left/(total/864e5)));
   const s=sv('svg',{viewBox:'0 0 200 200',role:'img','aria-label':`Semester zu ${Math.round(frac*100)} Prozent vorbei, ${left} Tage bis zur Klausur`});
@@ -839,10 +857,10 @@ dash.draw('dial_alt2',{mount(el){
   return setInterval(tick,1000)},update(){},unmount(el,id){clearInterval(id)}});
 
 /* ===== Countdown-Uhr v3 (Apple-Stil): Hover = Tagesblick ===== */
-const MILES=[[START,'Semesterstart','#98989d'],[new Date(2026,11,19),'Weihnachtspause','#ffd60a'],[new Date(2027,0,4),'Unterricht geht weiter','#64d2ff'],[new Date(2027,1,1),'Prüfungszeitraum','#ff9f0a'],[EXAM,'MC-Klausur','#ff453a']];
+const MILES=[[START,'Semesterstart','#98989d'],[new Date(CK_SEM.P0),CK_SEM.pause.name,'#ffd60a'],[new Date(CK_SEM.P1),'Unterricht geht weiter','#64d2ff'],[new Date(CK_SEM.PZ),'Prüfungszeitraum','#ff9f0a'],[EXAM,'MC-Klausur','#ff453a']];
 const WTAG=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
 const MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
-const wocheVon=day=>{const brk=day>=new Date(2026,11,19)&&day<new Date(2027,0,4);if(brk)return 'Weihnachtspause';if(day>=new Date(2027,1,1))return 'Prüfungszeitraum';const cw=Math.floor((day-START)/864e5/7)+1;return 'Semesterwoche '+(day>=new Date(2027,0,4)?cw-2:cw)};
+const wocheVon=day=>{const brk=day>=new Date(CK_SEM.P0)&&day<new Date(CK_SEM.P1);if(brk)return CK_SEM.pause.name;if(day>=new Date(CK_SEM.PZ))return 'Prüfungszeitraum';const cw=Math.floor((day-START)/864e5/7)+1;return 'Semesterwoche '+(day>=new Date(CK_SEM.P1)?cw-CK_SEM.PW:cw)};
 const de1=x=>x.toLocaleString('de-DE',{maximumFractionDigits:1});
 dash.draw('dial',{mount(el){
   const total=EXAM-START,left=daysLeft(),frac=Math.min(1,Math.max(0,1-left/(total/864e5)));
@@ -909,17 +927,17 @@ dash.draw('dial',{mount(el){
 
 /* ===== Zeitstrahl v2: Hover zeigt Datum, Woche, Termine ===== */
 dash.draw('tl_alt2',el=>{const d=dash.data('v');el.replaceChildren();if(d.status!=='ok'){el.textContent='—';return}
-  const W=19,right='46px';
-  ['M17','M18','M19','M20'].forEach((m,i)=>{const ws=d.data.filter(r=>r.modul===m).map(r=>+r.semesterwoche).filter(Boolean);if(!ws.length)return;const a=d3.min(ws),b=d3.max(ws);
+  const W=CK_SEM.wochen,right='46px';
+  CK_SEM.module.forEach((m,i)=>{const ws=d.data.filter(r=>r.modul===m).map(r=>+r.semesterwoche).filter(Boolean);if(!ws.length)return;const a=d3.min(ws),b=d3.max(ws);
     const band=document.createElement('div');band.className='ck-band';band.style.left=`calc((100% - ${right}) * ${(a-1)/W})`;band.style.width=`calc((100% - ${right}) * ${(b-a+1)/W})`;band.style.background=MC[m];band.textContent=m+' · '+NAME[m];
     if(M&&!done.has('tl'+m)){done.add('tl'+m);band.animate([{transform:'scaleX(0)',opacity:0},{transform:'scaleX(1)',opacity:1}],{duration:800,delay:200+i*180,easing:'cubic-bezier(.2,.7,.2,1)',fill:'backwards'})}
     el.append(band)});
-  const now=(new Date()-START)/864e5/7;const nl=document.createElement('div');nl.className='ck-now';nl.style.left=`calc((100% - ${right}) * ${Math.max(0,Math.min(W,now))/W})`;const lab=document.createElement('span');const cwk=Math.floor(now+1),tdy=new Date();lab.textContent='heute · '+(tdy>=new Date(2026,11,19)&&tdy<new Date(2027,0,4)?'Weihnachtspause':'Woche '+(tdy>=new Date(2027,0,4)?cwk-2:cwk));nl.append(lab);el.append(nl);
-  const ex=document.createElement('div');ex.className='ck-exam';ex.textContent='MC';ex.title='Klausur 19.02.2027';el.append(ex);
+  const now=(new Date()-START)/864e5/7;const nl=document.createElement('div');nl.className='ck-now';nl.style.left=`calc((100% - ${right}) * ${Math.max(0,Math.min(W,now))/W})`;const lab=document.createElement('span');const cwk=Math.floor(now+1),tdy=new Date();lab.textContent='heute · '+(tdy>=new Date(CK_SEM.P0)&&tdy<new Date(CK_SEM.P1)?CK_SEM.pause.name:'Woche '+(tdy>=new Date(CK_SEM.P1)?cwk-CK_SEM.PW:cwk));nl.append(lab);el.append(nl);
+  const ex=document.createElement('div');ex.className='ck-exam';ex.textContent='MC';ex.title='Klausur '+CK_SEM.KTJ;el.append(ex);
   const tk=document.createElement('div');tk.className='ck-ticks';['Okt','Nov','Dez','Jan','Feb'].forEach(x=>{const s=document.createElement('span');s.textContent=x;tk.append(s)});el.append(tk);
   const hl=document.createElement('div');hl.className='ck-hl';hl.hidden=true;const tip=document.createElement('div');tip.className='ck-tip';tip.hidden=true;el.append(hl,tip);
   el.onpointermove=e=>{const R=el.getBoundingClientRect(),w=R.width-46,x=e.clientX-R.left;if(x<0||x>w){el.onpointerleave();return}
-    const day=new Date(START.getTime()+Math.floor(x/w*W*7)*864e5);const cw=Math.floor((day-START)/864e5/7)+1;const brk=day>=new Date(2026,11,19)&&day<new Date(2027,0,4);const wk=brk?'Weihnachtspause':'Woche '+(day>=new Date(2027,0,4)?cw-2:cw);const sd=dash.data('s');const id=iso(day);
+    const day=new Date(START.getTime()+Math.floor(x/w*W*7)*864e5);const cw=Math.floor((day-START)/864e5/7)+1;const brk=day>=new Date(CK_SEM.P0)&&day<new Date(CK_SEM.P1);const wk=brk?CK_SEM.pause.name:'Woche '+(day>=new Date(CK_SEM.P1)?cw-CK_SEM.PW:cw);const sd=dash.data('s');const id=iso(day);
     const ev=sd.status==='ok'&&sd.data?sd.data.filter(r=>r.datum===id&&r.id):[];const dl=Math.round((EXAM-day)/864e5);
     hl.hidden=false;hl.style.left=x+'px';tip.replaceChildren();const b=document.createElement('b');b.textContent=fmtD(day)+' · '+wk;tip.append(b);
     const l1=document.createElement('div');l1.textContent=dl>0?`noch ${dl} Tage bis zur Klausur`:dl===0?'Klausurtag':'';tip.append(l1);
@@ -932,21 +950,21 @@ dash.draw('tl',el=>{const d=dash.data('v');el.replaceChildren();el.classList.add
   const t0=START.getTime(),t1=EXAM.getTime(),X=t=>((t-t0)/(t1-t0)*100);const today=new Date();today.setHours(0,0,0,0);const tn=today.getTime();
   const pdt=s=>{const m=String(s||'').match(/(\d{4})-(\d\d)-(\d\d)/);return m?new Date(+m[1],m[2]-1,+m[3]):null};
   const g=document.createElement('div');g.className='ck-tl3';const hd=document.createElement('div');hd.className='hd';g.append(document.createElement('div'),hd);
-  [[2026,9,12,'Okt'],[2026,10,1,'Nov'],[2026,11,1,'Dez'],[2027,0,1,'Jan'],[2027,1,1,'Feb']].forEach(([y,m,dd,l])=>{const s=document.createElement('span');s.className='mo';s.style.left=X(new Date(y,m,dd).getTime())+'%';s.textContent=l;hd.append(s)});
+  CK_SEM.MONATE.forEach(([y,m,dd,l])=>{const s=document.createElement('span');s.className='mo';s.style.left=X(new Date(y,m,dd).getTime())+'%';s.textContent=l;hd.append(s)});
   const area=document.createElement('div');area.className='area';
   [[2026,10,1],[2026,11,1],[2027,0,1],[2027,1,1]].forEach(([y,m,dd])=>{const l=document.createElement('div');l.className='gl';l.style.left=X(new Date(y,m,dd).getTime())+'%';area.append(l)});
-  const b0=new Date(2026,11,19).getTime(),b1=new Date(2027,0,4).getTime();const brk=document.createElement('div');brk.className='brk';brk.style.left=X(b0)+'%';brk.style.width=(X(b1)-X(b0))+'%';area.append(brk);
+  const b0=new Date(CK_SEM.P0).getTime(),b1=new Date(CK_SEM.P1).getTime();const brk=document.createElement('div');brk.className='brk';brk.style.left=X(b0)+'%';brk.style.width=(X(b1)-X(b0))+'%';area.append(brk);
   const bt=document.createElement('span');bt.className='tag brkt';bt.style.left=((X(b0)+X(b1))/2)+'%';bt.textContent='Pause';area.append(bt);
-  const p0=new Date(2027,1,1).getTime();const pz=document.createElement('div');pz.className='pz';pz.style.left=X(p0)+'%';pz.style.width=(100-X(p0))+'%';area.append(pz);
+  const p0=new Date(CK_SEM.PZ).getTime();const pz=document.createElement('div');pz.className='pz';pz.style.left=X(p0)+'%';pz.style.width=(100-X(p0))+'%';area.append(pz);
   const fmt=t=>new Date(t).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'});
-  ['M17','M18','M19','M20'].forEach((m,i)=>{const ds=d.data.filter(r=>r.modul===m).map(r=>pdt(r.termin)).filter(Boolean).map(x=>x.getTime());
+  CK_SEM.module.forEach((m,i)=>{const ds=d.data.filter(r=>r.modul===m).map(r=>pdt(r.termin)).filter(Boolean).map(x=>x.getTime());
     const ln=document.createElement('div');ln.className='ln';ln.style.gridRow=String(i+2);ln.style.gridColumn='1';ln.append(m);const sm=document.createElement('small');sm.textContent=NAME[m];ln.append(sm);g.append(ln);
     const lane=document.createElement('div');lane.className='lane';area.append(lane);if(!ds.length)return;
     const a=d3.min(ds),b=d3.max(ds)+864e5;const cap=document.createElement('div');cap.className='ck-cap';cap.style.setProperty('--mc',MC[m]);cap.style.left=X(a)+'%';cap.style.width=(X(b)-X(a))+'%';
     const fr=Math.max(0,Math.min(1,(tn-a)/(b-a)));const fi=document.createElement('i');fi.style.width=(fr*100)+'%';const lb=document.createElement('b');lb.textContent=fr>=1?'✓ vorbei':fr<=0?'ab '+fmt(a):Math.round(fr*100)+' %';if(fr>=1)cap.classList.add('done');cap.title=`${m} · ${NAME[m]}: ${fmt(a)} bis ${fmt(b-864e5)}`;cap.append(fi,lb);lane.append(cap)});
   const nl=document.createElement('div');nl.className='nowl';nl.style.left=X(Math.min(t1,Math.max(t0,tn)))+'%';area.append(nl);
   const nt=document.createElement('span');nt.className='tag now';nt.style.left=nl.style.left;nt.textContent='Heute';area.append(nt);
-  const xl=document.createElement('div');xl.className='exl';xl.style.left='100%';area.append(xl);const xt=document.createElement('span');xt.className='tag ex';xt.style.left='100%';xt.textContent='Klausur 19.02.';area.append(xt);
+  const xl=document.createElement('div');xl.className='exl';xl.style.left='100%';area.append(xl);const xt=document.createElement('span');xt.className='tag ex';xt.style.left='100%';xt.textContent='Klausur '+CK_SEM.KT;area.append(xt);
   const hl=document.createElement('div');hl.className='ck-hl';hl.hidden=true;const tip=document.createElement('div');tip.className='ck-tip';tip.hidden=true;area.append(hl,tip);
   g.append(area);el.append(g);
   area.onpointermove=e=>{const R=area.getBoundingClientRect(),x=e.clientX-R.left;if(x<0||x>R.width){area.onpointerleave();return}
@@ -964,7 +982,7 @@ const avgOf=(a,k)=>{const v=a.map(r=>nbr(r[k])).filter(x=>x!==null);return v.len
 const wOf=r=>((nbr(r.schnitt_gesamt)||0)+(nbr(r.schnitt_s23)||0))/2;
 const PTS=(n,L)=>n*(BASIS+SPANNE*Math.min(100,Math.max(0,L))/100);
 dash.calc('teile',{title:'Punkte je Klausurteil',description:'Je Modul 20 Fragen, Querschnitt 40 Fragen. Lernstand je Modul nach Ø Fragen pro Klausur gewichtet, Querschnitt = Lernstand der 41 Katalog-Erkrankungen, gewichtet nach Altfragen. Punkte = Fragen × (35 % + 60 % × Lernstand/100).',inputs:['v','q'],fn:(v,q)=>{const L=window.ckLs||(()=>0);
-  const IST=window.ckIst(v,q);const rows=['M17','M18','M19','M20'].map(m=>{const a=v.filter(r=>r.modul===m);const w=a.map(wOf);const im=IST.mods.find(x=>x.modul===m);const S=im.S||1;const Lp=im.Lp;
+  const IST=window.ckIst(v,q);const rows=CK_SEM.module.map(m=>{const a=v.filter(r=>r.modul===m);const w=a.map(wOf);const im=IST.mods.find(x=>x.modul===m);const S=im.S||1;const Lp=im.Lp;
     const hebel=a.filter(r=>r.status!=='sitzt'&&window.ckHad(r)).map((r,i)=>({id:r.id,titel:r.titel,rang:+r.rang,gewinn:20*wOf(r)/S*SPANNE*(100-L(r))/100})).sort((x,y)=>y.gewinn-x.gewinn).slice(0,3);
     return {teil:m,fragen:20,gehabt:im.gehabt,ab:im.ab,ring:Math.round((im.L===null?im.La:im.L)*10)/10,lernstand:Math.round(Lp*10)/10,punkte:Math.round(PTS(20,Lp)*10)/10,
       msc:avgOf(a,'anki_gelernt'),treffer:avgOf(a,'anki_trefferquote'),tellme:avgOf(a,'tellme_sicher'),altfragen:avgOf(a,'altfragen_sicher'),
@@ -1050,7 +1068,7 @@ dash.draw('mods',el=>{const d=dash.data('teile');el.replaceChildren();if(d.statu
     const q=document.createElement('p');q.textContent=`${Q.sitzt} sitzt · ${Q.geuebt} geübt · ${Q.offen} offen von ${Q.anzahl} Erkrankungen`;
     b.append(nm,h,p,q);const QHB=JSON.parse(Q.hebel||'[]');const QHE=new Map();if(QHB.length){const qhd=document.createElement('div');qhd.className='qh';const qt=document.createElement('small');qt.textContent='Am meisten bringt jetzt';qhd.append(qt);const LL=JSON.parse(Q.liste||'[]');QHB.forEach((x,i)=>{const r=document.createElement('button');r.type='button';const lx=LL.find(y=>y.n===x.id);if(lx&&MC[lx.m])r.style.setProperty('--mc',MC[lx.m]);r.style.setProperty('--l',(lx?lx.l:0)+'%');const n=document.createElement('i');n.textContent=i+1;const t=document.createElement('span');t.textContent=x.id;const u=document.createElement('u');const g=document.createElement('em');g.textContent='+'+x.gewinn.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1});r.title=`${x.id}: Lernstand ${lx?lx.l:0}/100 · bis +${g.textContent.slice(1)} Punkte, wenn sie sitzt`;r.append(n,t,u,g);const ce=()=>QHE.get(x.id);r.addEventListener('mouseenter',ev=>{ev.stopPropagation();const e=ce();if(e){e.classList.add('hot');e.dispatchEvent(new MouseEvent('mouseenter'))}});r.addEventListener('mouseleave',()=>{const e=ce();if(e){e.classList.remove('hot');e.dispatchEvent(new MouseEvent('mouseleave'))}});r.addEventListener('click',ev=>{ev.stopPropagation();const kb=window.CK_KB||{};if(window.ckOpenKB&&(kb.e||[]).some(y=>y.n===x.id))window.ckOpenKB('e',x.id);else{const e=ce();if(e)e.dispatchEvent(new MouseEvent('mouseenter'))}});qhd.append(r)});b.append(qhd)}
     const ch=document.createElement('div');ch.className='qes';const cht=document.createElement('small');cht.textContent='Katalog-Erkrankungen nach Altfragen-Gewicht · Füllung = dein Lernstand';ch.append(cht);
-    const L=JSON.parse(Q.liste||'[]');const showQ=()=>{pop.replaceChildren();pop.style.setProperty('--mc',QC);const t=document.createElement('div');t.className='pt';t.textContent='Querschnitt · 40 Grundlagenfragen';pop.append(t);
+    const L=JSON.parse(Q.liste||'[]');const showQ=()=>{pop.replaceChildren();pop.style.setProperty('--mc',QC);const t=document.createElement('div');t.className='pt';t.textContent='Querschnitt · '+CK_SEM.querschnitt.fragen+' Grundlagenfragen';pop.append(t);
       pop.append(bars([['MSC-Karten gelernt',Q.msc,50],['tell.me sicher',Q.tellme,40]]));
       const e=document.createElement('p');e.textContent=`${Q.erklaert} von ${Q.anzahl} erklärt · Lernstand ${Math.round(Q.lernstand)}/100, gewichtet nach Altfragen-Häufigkeit`;pop.append(e);
       const z=document.createElement('p');z.className='pz';const ziel80=PTS(40,Math.max(80,Q.lernstand));z.append('Jetzt ≈ ');const z1=document.createElement('b');z1.textContent=Q.punkte.toLocaleString('de-DE',{maximumFractionDigits:1});z.append(z1,' von 40 Punkten. Mit Lernstand 80: ≈ ');const z2=document.createElement('b');z2.textContent=ziel80.toLocaleString('de-DE',{maximumFractionDigits:1});z.append(z2,` (+${(ziel80-Q.punkte).toLocaleString('de-DE',{maximumFractionDigits:1})}).`);pop.append(z);
@@ -1085,7 +1103,7 @@ dash.draw('pred',{mount(el){return {}},update(el){
   /* Kopf: drei Noten */
   const head=document.createElement('div');head.className='ck-p2h';
   const tile=(lab,id)=>{const t=document.createElement('div');t.className='nt';const n=document.createElement('div');n.className='big';const l=document.createElement('div');l.className='lab';l.textContent=lab;const s=document.createElement('p');t.append(l,n,s);head.append(t);return {n,s,t}};
-  const tH=tile('Wenn heute Klausur wäre'),tE=tile('19.02. bei deinem Tempo'),tS=tile('19.02. mit deiner Auswahl');
+  const tH=tile('Wenn heute Klausur wäre'),tE=tile(CK_SEM.KT+' bei deinem Tempo'),tS=tile(CK_SEM.KT+' mit deiner Auswahl');
   const setTile=(o,pts)=>{const p=P(pts),n=noteOf(p);o.n.textContent=n;o.n.style.color=NCOL[n];o.s.replaceChildren();const b=document.createElement('b');b.textContent=Math.round(pts);o.s.append('≈ ',b,` / 120 · ${Math.round(p)} % · ${NOTEN[n]}`)};
   setTile(tH,total(0,0,false));
   if(M&&!done.has('gradeBig')){done.add('gradeBig');tH.n.animate([{opacity:0,transform:'scale(.96)'},{opacity:1,transform:'scale(1)'}],{duration:700,delay:300,easing:'cubic-bezier(.25,.1,.25,1)',fill:'backwards'})}
@@ -1095,7 +1113,7 @@ dash.draw('pred',{mount(el){return {}},update(el){
   const th=document.createElement('p');th.className='ck-sub';th.textContent='Tippe Module oder den Querschnitt an: Angeklickt heißt „diesen Teil bringe ich bis zur Klausur auf den Ziel-Lernstand“. Du siehst sofort, was das für die Note bedeutet.';
   const rowEls=[];
   parts.forEach(p=>{const bt=document.createElement('button');bt.type='button';bt.className='ck-part';bt.style.setProperty('--mc',p.teil==='QS'?'#e8eef7':MC[p.teil]);
-    const nm=document.createElement('span');nm.className='nm';nm.textContent=p.teil==='QS'?'Querschnitt':p.teil;const sub=document.createElement('small');sub.textContent=p.teil==='QS'?'40 Grundlagenfragen':NAME[p.teil]+(p.gehabt===0?' · noch nicht dran, zählt mit deinem Ist-Stand':p.gehabt<p.anzahl?` · ${p.gehabt} von ${p.anzahl} gehabt`:'');nm.append(sub);
+    const nm=document.createElement('span');nm.className='nm';nm.textContent=p.teil==='QS'?'Querschnitt':p.teil;const sub=document.createElement('small');sub.textContent=p.teil==='QS'?CK_SEM.querschnitt.fragen+' Grundlagenfragen':NAME[p.teil]+(p.gehabt===0?' · noch nicht dran, zählt mit deinem Ist-Stand':p.gehabt<p.anzahl?` · ${p.gehabt} von ${p.anzahl} gehabt`:'');nm.append(sub);
     const bar=document.createElement('span');bar.className='bar';const now=document.createElement('i');now.className='now';now.style.width=(p.punkte/p.fragen*100)+'%';const gh=document.createElement('i');gh.className='gh';bar.append(gh,now);
     const val=document.createElement('span');val.className='val';
     bt.append(nm,bar,val);tb.append(bt);rowEls.push({p,bt,gh,val});
@@ -1117,7 +1135,7 @@ dash.draw('pred',{mount(el){return {}},update(el){
   [[90,100,1],[80,90,2],[70,80,3],[60,70,4],[30,60,5]].forEach(([a,b,n])=>{s.append(sv('rect',{x:ml,y:Y(b),width:W-ml-mr,height:Y(a)-Y(b),fill:NCOL[n],'fill-opacity':0}));s.append(sv('line',{x1:ml,x2:W-mr,y1:Y(a),y2:Y(a),stroke:'rgba(255,255,255,.07)'}));
     const g=sv('g',{});const yy=(Y(a)+Y(b))/2;g.append(sv('rect',{x:W-mr+10,y:yy-10,width:60,height:20,rx:10,fill:NCOL[n],'fill-opacity':.16}));const t=sv('text',{x:W-mr+40,y:yy+4,'font-size':11,'font-weight':600,'text-anchor':'middle',fill:NCOL[n]});t.textContent='Note '+n;g.append(t);s.append(g)});
   [40,60,80,100].forEach(p=>{const t=sv('text',{x:ml-8,y:Y(p)+4,'font-size':10.5,'text-anchor':'end',fill:'#8e8e93'});t.textContent=p+'%';s.append(t)});
-  [[2026,9,12,'Okt'],[2026,10,1,'Nov'],[2026,11,1,'Dez'],[2027,0,1,'Jan'],[2027,1,1,'Feb']].forEach(([y,m,d,l])=>{const t=sv('text',{x:X(new Date(y,m,d).getTime()),y:H-8,'font-size':10.5,fill:'#8e8e93'});t.textContent=l;s.append(t)});
+  CK_SEM.MONATE.forEach(([y,m,d,l])=>{const t=sv('text',{x:X(new Date(y,m,d).getTime()),y:H-8,'font-size':10.5,fill:'#8e8e93'});t.textContent=l;s.append(t)});
   const xt=X(today.getTime());s.append(sv('line',{x1:xt,x2:xt,y1:mt,y2:H-mb,stroke:'rgba(255,255,255,.3)','stroke-dasharray':'2 4'}));
   const tHe=sv('text',{x:xt,y:mt+10,'font-size':10.5,'font-weight':600,'text-anchor':'middle',fill:'#f5f5f7'});tHe.textContent='heute';s.append(tHe);
   const xe=X(x1);s.append(sv('line',{x1:xe,x2:xe,y1:mt,y2:H-mb,stroke:'rgba(255,69,58,.45)'}));const tKe=sv('text',{x:xe-4,y:mt+10,'font-size':10.5,'font-weight':600,'text-anchor':'end',fill:'#ff453a'});tKe.textContent='Klausur';s.append(tKe);
@@ -1207,6 +1225,7 @@ const css=$('style');css.textContent=`
 .ck-spot input{flex:1;min-width:0;background:none;border:0;outline:0;color:#f5f5f7;font:500 22px/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif;letter-spacing:-.01em}
 .ck-spot input::placeholder{color:#636366}
 .ck-spot .rs{max-height:min(60svh,520px);overflow:auto;padding:6px}
+.ck-dym{font:400 12.5px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#8e8e93;padding:10px 12px 2px}
 .ck-spot .gh{font:600 11.5px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#98989d;text-transform:uppercase;letter-spacing:.06em;padding:10px 12px 4px}
 .ck-spot .it{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 12px;border-radius:12px;cursor:pointer;color:#f5f5f7}
 .ck-spot .it.sel{background:#0a84ff}.ck-spot .it.sel small,.ck-spot .it.sel .rt{color:rgba(255,255,255,.85)}
@@ -1287,7 +1306,7 @@ const css=$('style');css.textContent=`
 const root=document.getElementById('cockpit');if(!root)return;
 const dv=n=>{try{const d=dash.data(n);return d&&d.status==='ok'&&d.data?d.data:[]}catch(e){return []}};
 const nb=x=>{const n=parseFloat(x);return isNaN(n)?0:n};const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
-const MCOL={M17:'#ff375f',M18:'#64d2ff',M19:'#bf5af2',M20:'#0a84ff',QS:'#63e6be'};
+const MCOL=CK_SEM.MCOL;
 const mcol=m=>{const v=getComputedStyle(root).getPropertyValue('--'+String(m).toLowerCase()).trim();return v||MCOL[m]||'#98989d'};
 const SCOL={offen:'#8e8e93','erklärt':'#64d2ff','geübt':'#30d158',sitzt:'#ffd60a'};
 const LSf=r=>window.ckLs?window.ckLs(r):0;
@@ -1382,7 +1401,7 @@ function planFrom(R){const H=(R[0]||[]).map(x=>String(x||'').trim());const ci=n=
   const cnt={},WT=['So','Mo','Di','Mi','Do','Fr','Sa'];let hit=0;
   const rows=ev.map(x=>{const L=PLANMAP[x.n];let id='',un=0;if(L&&L.length){const k=cnt[x.n]||0;cnt[x.n]=k+1;id=L[Math.min(k,L.length-1)];un=L.length>1?1:0;hit++}
     return {datum:x.b.d,wtag:WT[new Date(x.b.d+'T12:00').getDay()],von:x.b.t,bis:x.e?x.e.t:'',id,titel:x.n,relevanz:'',rang:'',unsicher:String(un)}});
-  if(!hit)throw new Error('Keine Veranstaltung erkannt – ist das der Export des 5. Semesters?');return {rows,at:new Date().toISOString(),n:rows.length,ids:new Set(rows.filter(r=>r.id).map(r=>r.id)).size}}
+  if(!hit)throw new Error('Keine Veranstaltung erkannt – ist das der Export des '+CK_SEM.name+'s?');return {rows,at:new Date().toISOString(),n:rows.length,ids:new Set(rows.filter(r=>r.id).map(r=>r.id)).size}}
 function planApply(o){const P=planGet();if(!P||!o)return o;const V=o.v||((dash.data('v')||{}).data)||[];const by={};V.forEach(r=>by[r.id]=r);
   const rows=P.rows.map(r=>{const R=by[r.id];return R?{...r,titel:String(R.titel||r.titel).replace(/^[^:]*:\s*/,''),relevanz:R.relevanz||'',rang:R.rang||''}:{...r}});
   if('s' in o)o.s=rows;else o.s=rows;const first={};rows.forEach(r=>{if(r.id&&!first[r.id])first[r.id]=r.datum+' '+r.von});if(o.v)o.v.forEach(r=>{if(first[r.id])r.termin=first[r.id]});return o}
@@ -1476,9 +1495,9 @@ function openSettings(){const c=cks();const save=(q)=>{cksPut(c);if(!q&&window.c
   /* Stundenplan */
   gh('Stundenplan');{const g=$('div','grp',bd);const P=planGet();const st=$('div','st',g);
     if(P){st.append('Eigener Stundenplan, geladen am '+new Date(P.at).toLocaleDateString('de-DE')+': ');$('b',null,st,P.n+' Termine, '+(P.ids||'?')+' Veranstaltungen erkannt');st.append('. Gleichnamige Termine (z. B. „Vorlesung Prolog“) sind in zeitlicher Reihenfolge zugeordnet; der Titel kann deshalb vereinzelt abweichen.')}
-    else{st.append('Aktuell: Stundenplan von ');$('b',null,st,'Gruppe 11');st.append('. Für eine andere Gruppe lade deinen eigenen Export: Charité-Stundenplan öffnen → Exportieren → Excel (.xlsx) oder CSV.')}
+    else{st.append('Aktuell: Stundenplan von ');$('b',null,st,'Gruppe '+CK_SEM.gruppe);st.append('. Für eine andere Gruppe lade deinen eigenen Export: Charité-Stundenplan öffnen → Exportieren → Excel (.xlsx) oder CSV.')}
     const bt=$('div','bt',st);const fi=$('input',null,st);fi.type='file';fi.accept='.xlsx,.csv,.txt';fi.hidden=true;const ld=$('button','p',bt,P?'Neuen Export laden':'Export laden (.xlsx / .csv)');ld.type='button';ld.onclick=()=>fi.click();
-    if(P){const rs=$('button',null,bt,'Zurück zu Gruppe 11');rs.type='button';rs.onclick=()=>{try{localStorage.removeItem(PLAN_K);localStorage.setItem('ck-plan-wahl','g11')}catch(e){}location.reload()}}
+    if(P){const rs=$('button',null,bt,'Zurück zu Gruppe '+CK_SEM.gruppe);rs.type='button';rs.onclick=()=>{try{localStorage.removeItem(PLAN_K);localStorage.setItem('ck-plan-wahl','g11')}catch(e){}location.reload()}}
     const msg=$('div',null,st);fi.onchange=async()=>{const f=fi.files&&fi.files[0];if(!f)return;msg.textContent='Lese '+f.name+' …';try{const R=await readTable(f);const o=planFrom(R);const ids=o.ids;delete o.ids;o.ids=ids;localStorage.setItem(PLAN_K,JSON.stringify(o));try{localStorage.setItem('ck-plan-wahl','eigen')}catch(e){}msg.textContent=`✓ ${o.n} Termine, ${ids} Veranstaltungen erkannt. Lade neu …`;setTimeout(()=>location.reload(),900)}catch(e){msg.textContent='Ging nicht: '+(e&&e.message||e)}}}
   const ft=$('p','foot',bd);ft.append('Tokens sind die Text-Stückchen, in denen Claude rechnet (etwa 3 Zeichen deutscher Text). Die Zahlen sind ehrliche Schätzungen (≈); „Zuletzt gemessen“ rechnet aus der Länge deines letzten Durchgangs. ');
   const ra=$('button',null,ft,'Alles zurücksetzen');ra.type='button';ra.onclick=()=>{try{localStorage.removeItem(CKS_K)}catch(e){}closeOv(true);openSettings();if(window.ckIsland)window.ckIsland('mini',{kind:'ok',text:'Einstellungen zurückgesetzt',ms:3000})};
@@ -1490,16 +1509,27 @@ function index(){const out=[];
   dv('v').forEach(r=>out.push({k:'v',key:r.id,t:r.titel.replace(/^[^:]*:\s*/,''),sub:`${r.id} · ${r.relevanz} Rang ${r.rang} · ${r.status}`,rt:'Lernstand '+LSf(r),c:mcol(r.modul),rang:+r.rang||999,hay:squash(r.id)+' '+norm(r.titel+' '+r.notiz+' '+r.modul+' '+r.woche+' '+r.relevanz),idq:squash(r.id)}));
   dv('q').forEach(r=>out.push({k:'q',key:r.notiz||('Q '+r.erkrankung),t:r.erkrankung,sub:`Querschnitt · ${r.modul||''} · ${r.summe||0}× als Grundlagen-Altfrage`,rt:r.status||'',c:'#63e6be',rang:(+r.rang||99)+200,hay:norm(r.erkrankung+' querschnitt '+(r.faecher||'')+' '+(r.modul||'')),idq:''}));
   SECS.forEach(([n,id])=>out.push({k:'s',key:id,t:n,sub:'Abschnitt im Cockpit',rt:'',c:'#8e8e93',rang:500,hay:norm(n),idq:''}));if(window.ckIndexExtra)try{out.push(...window.ckIndexExtra(norm))}catch(e){}return out}
+/* Tippfehler-Suche (Damerau-Levenshtein) */
+const fzf=s=>norm(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ph/g,'f').replace(/[cz]/g,'k').replace(/k+/g,'k').replace(/[^a-z0-9]+/g,' ').trim();
+const atStart=(q,hay)=>{const h=' '+String(hay).replace(/[^a-z0-9]+/g,' ');return norm(q).split(/[^a-z0-9]+/).filter(Boolean).every(t=>h.includes(' '+t))};
+function dist(a,b,pre){let p2=null,p=[],c;for(let j=0;j<=b.length;j++)p[j]=j;for(let i=1;i<=a.length;i++){c=[i];let low=i;for(let j=1;j<=b.length;j++){let v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(p2&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,p2[j-2]+1);c[j]=v;if(v<low)low=v}if(low>2)return 9;p2=p;p=c}return pre?Math.min(...p):p[b.length]}
+function fuzzy(q,list,names){const n=norm(q).trim().length,max=n<=4?0:n<=7?1:2,a=fzf(q),one=!a.includes(' ');if(n<3||!a)return [];
+  const hits=[];list.forEach(x=>{let r=9;names(x).forEach(nm=>{const f=fzf(nm);[f,...(one?f.split(' ').filter(w=>w.length>3):[])].forEach(c=>{if(c.length<a.length-max)return;
+      if(c.length<=a.length+max)r=Math.min(r,dist(a,c));if(n>4&&c.length>a.length)r=Math.min(r,dist(a,c.slice(0,a.length+max),true)+.5)})});
+    if(r<=max+.5)hits.push({x,r})});
+  hits.sort((u,v)=>u.r-v.r);return hits.filter(h=>h.r<=hits[0].r+1).slice(0,8).map(h=>h.x)}
 function find(q){const all=index();const qs=norm(q).trim();if(!qs)return all.filter(x=>x.k==='v').sort((a,b)=>a.rang-b.rang).slice(0,8);
   const toks=qs.split(/\s+/).filter(Boolean),qsq=squash(q);
-  return all.map(x=>{let s=0;if(x.idq&&qsq&&x.idq.startsWith(qsq))s+=100;else if(x.idq&&qsq.length>1&&x.idq.includes(qsq))s+=60;
+  const res=all.map(x=>{let s=0;if(x.idq&&qsq&&x.idq.startsWith(qsq))s+=100;else if(x.idq&&qsq.length>1&&x.idq.includes(qsq))s+=60;
     if(toks.every(t=>x.hay.includes(t)||x.hay.includes(squash(t))))s+=40;else if(s<60)return null;
-    if(x.ex&&x.ex.includes(qs))s+=200;if(norm(x.t).startsWith(toks[0]))s+=15;return {x,s:s-x.rang/1000}}).filter(Boolean).sort((a,b)=>b.s-a.s).slice(0,40).map(o=>o.x)}
+    if(x.ex&&x.ex.includes(qs))s+=200;if(norm(x.t).startsWith(toks[0]))s+=15;return {x,s:s-x.rang/1000}}).filter(Boolean).sort((a,b)=>b.s-a.s).slice(0,40).map(o=>o.x);
+  if(res.filter(x=>atStart(q,x.hay)||(x.idq&&qsq&&x.idq.startsWith(qsq))).length>2)return res;
+  return res.concat(fuzzy(q,all.filter(x=>'meqg'.includes(x.k)&&!res.some(y=>y.t===x.t)),x=>x.ex||[x.t]).map((x,i)=>({...x,dym:i===0})))}
 function openSearch(){const box=$('div','ck-spot');const iw=$('div','in',box);const ic=$('span',null,iw);ic.innerHTML=lupe;const inp=$('input',null,iw);inp.placeholder='Veranstaltung, ID, Erkrankung, Symptom oder Medikament';inp.setAttribute('aria-label','Suchen');
   const rs=$('div','rs',box);const ft=$('div','ft',box);['↑↓ auswählen','↩ öffnen','esc schließen'].forEach(t=>$('span',null,ft,t));
   let items=[],sel=0;
   const render=()=>{rs.replaceChildren();items=find(inp.value);sel=Math.min(sel,Math.max(0,items.length-1));if(!items.length){$('div','em',rs,'Nichts gefunden.');return}
-    let last='';items.forEach((x,i)=>{const g=x.gr||(x.k==='v'?'Veranstaltungen':x.k==='q'?'Querschnitt-Erkrankungen':x.k==='y'?'Symptome':x.k==='e'?'Erkrankungen':x.k==='m'?'Medikamente':'Abschnitte');if(g!==last){$('div','gh',rs,inp.value?g:'Höchster Rang');last=g}
+    let last='';items.forEach((x,i)=>{if(x.dym){$('div','ck-dym',rs,'Meintest du '+x.t+'?');last=''}const g=x.gr||(x.k==='v'?'Veranstaltungen':x.k==='q'?'Querschnitt-Erkrankungen':x.k==='y'?'Symptome':x.k==='e'?'Erkrankungen':x.k==='m'?'Medikamente':'Abschnitte');if(g!==last){$('div','gh',rs,inp.value?g:'Höchster Rang');last=g}
       const it=$('div','it'+(i===sel?' sel':''),rs);it.style.setProperty('--c',x.c);$('i',null,it);const m=$('div',null,it);$('b',null,m,x.t);$('small',null,m,x.sub);$('span','rt',it,x.rt);
       it.addEventListener('mousemove',()=>{if(sel!==i){sel=i;render()}});it.addEventListener('click',()=>go(x))})};
   const go=x=>{closeOv(true);if(x.fn){x.fn();return}if('mey'.includes(x.k)&&window.ckOpenKB){window.ckOpenKB(x.k,x.key);return}if(x.k==='v')openSheet('v',x.key);else if(x.k==='q')openSheet('q',x.key);else{const t=document.getElementById(x.key);if(t){t.scrollIntoView({behavior:'smooth',block:'start'});t.classList.add('ck-hl');setTimeout(()=>t.classList.remove('ck-hl'),3400)}}};
@@ -1555,7 +1585,7 @@ function openSheet(kind,key,opt){let R=null;opt=opt||{};
     if(kind==='v'){const b3=$('button','s',acts,'⌖ In der Landkarte zeigen');b3.type='button';b3.onclick=()=>{closeOv(true);const t=document.querySelector(`.ck-map button[aria-label^="${R.id} "]`);if(t){t.scrollIntoView({behavior:'smooth',block:'center'});t.classList.add('ck-hl');setTimeout(()=>t.classList.remove('ck-hl'),3400)}}}
     $('p','note',bd,backend?'Vorbereitung und Abfrage erstellt Claude direkt hier aus deiner Obsidian-Notiz und der Kurzkarte. Ergebnisse landen im Vault unter Cockpit/.':'Vorbereitung und Abfrage laufen direkt in der Mac-App. Hier im Browser kopiert der Knopf den passenden Auftrag, den du im Projekt-Chat einfügst.')};
   home();openOv(sh,opt.back||null);if(opt.view==='prep')openPrep(kind,R,bd,home);else if(opt.view==='kurz')kurz(kind,R,bd,home);else if(opt.view==='quiz')quiz(kind,R,bd,home)}
-window.ckOpenSheet=openSheet;window.ckUI={ring,bar,openOv,closeOv,obsLink,mcol,dv,nb,norm,squash,SCOL,md,regeln,cks,get backend(){return backend}};
+window.ckOpenSheet=openSheet;window.ckUI={fuzzy,atStart,ring,bar,openOv,closeOv,obsLink,mcol,dv,nb,norm,squash,SCOL,md,regeln,cks,get backend(){return backend}};
 
 /* ---------- Markdown → DOM (sicher, nur Text-Knoten) ---------- */
 function inline(p,t){const re=/(\*\*[^*]+\*\*|`[^`]+`|\*[^*\s][^*]*\*|_[^_\s][^_]*_)/g;let i=0,m;while((m=re.exec(t))){if(m.index>i)p.append(t.slice(i,m.index));const s=m[0];if(s.startsWith('**'))$('strong',null,p,s.slice(2,-2));else if(s.startsWith('`'))$('code',null,p,s.slice(1,-1));else $('em',null,p,s.slice(1,-1));i=m.index+s.length}if(i<t.length)p.append(t.slice(i))}
@@ -1579,7 +1609,7 @@ const NAME_DEF='die Studentin';const CKS_K='ck-settings';
 function cks(){let o={};try{o=JSON.parse(localStorage.getItem(CKS_K)||'{}')||{}}catch(e){}const r={};for(const k in CKS_DEF){const d=CKS_DEF[k],v=o[k];r[k]=d&&typeof d==='object'?{...d,...(v&&typeof v==='object'?v:{})}:(v===undefined||v===null?d:v)}if(typeof r.name!=='string')r.name=NAME_DEF;return r}
 function cksPut(o){try{localStorage.setItem(CKS_K,JSON.stringify(o))}catch(e){}}
 const who=()=>(cks().name||'').trim().slice(0,40);const whoS=()=>who()||'die lernende Person';
-function regeln(){const n=who();return `Du bist der Lerncoach ${n?'von '+n+' (Medizinstudium, 5. Semester, Charité)':'einer lernenden Person im Medizinstudium (5. Semester, Charité)'}. Klausur: MC-Klausur am 19.02.2027, 120 Typ-A-Fragen (je 20 aus M17–M20 + 40 Grundlagenfragen), ~90 s pro Frage. Antworte auf Deutsch. Fachlich korrekt ist oberstes Gebot. Zahlen zu Altfragen (n×, Rang, Semester) nur aus dem Material übernehmen, nie schätzen. Prüfungsantwort = ✔ aus dem Material; wirkt sie veraltet oder strittig, nenne sie trotzdem und markiere den Konflikt mit ⚖️. Prüfungsrelevante Aussagen, die nicht aus dem Material stammen, mit [Ergänzung] kennzeichnen. Jede Abkürzung beim ersten Auftreten ausschreiben.`}
+function regeln(){const n=who();return `Du bist der Lerncoach ${n?'von '+n+' ('+CK_SEM.STUD+')':'einer lernenden Person im Medizinstudium ('+CK_SEM.SEMORT+')'}. Klausur: ${CK_SEM.KLAUSURTEXT}. Antworte auf Deutsch. Fachlich korrekt ist oberstes Gebot. Zahlen zu Altfragen (n×, Rang, Semester) nur aus dem Material übernehmen, nie schätzen. Prüfungsantwort = ✔ aus dem Material; wirkt sie veraltet oder strittig, nenne sie trotzdem und markiere den Konflikt mit ⚖️. Prüfungsrelevante Aussagen, die nicht aus dem Material stammen, mit [Ergänzung] kennzeichnen. Jede Abkürzung beim ersten Auftreten ausschreiben.`}
 const fillT=(t,v)=>t.replace(/\{([A-ZÄÖÜ]+)\}/g,(m,k)=>k in v?v[k]:m);
 const TIEFE={prep:{kurz:'DETAILTIEFE: kurz. Insgesamt höchstens etwa 700 Wörter. Abschnitt 2 und 3 nur das Prüfungsrelevante, Abschnitt 5 höchstens 8 Zeilen.',normal:'DETAILTIEFE: normal (wie oben beschrieben).',ausführlich:'DETAILTIEFE: ausführlich. Abschnitt 3 gründlich: jedes Lernziel mit Mechanismus, einem kurzen klinischen Beispiel und der Abgrenzung zu typischen Verwechslungen; mehr Vergleichstabellen. Abschnitt 5 darf bis 20 Zeilen haben.'},
   kurz:{kurz:{w:120,p:'3–4'},normal:{w:220,p:'4–6'},ausführlich:{w:400,p:'6–9'}}};
@@ -1676,7 +1706,7 @@ const KURZ='Briefings';const kurzK=(kind,R)=>'kurz:'+jkey(kind,R);const kurzName
 const kurzDoc=(kind,R,text)=>`---\nquelle: Semester-Cockpit (2-Minuten-Briefing)\nnotiz: "[[${R.notiz}]]"\ndatum: ${new Date().toISOString().slice(0,10)}\n---\n# Briefing ${kind==='v'?R.id+' '+R.titel:R.erkrankung}\n\n→ [[${R.notiz}]]\n\n`+text;
 async function savedKurz(kind,R){let sv=null;if(backend&&backend.loadPrep){try{sv=await backend.loadPrep(kurzName(kind,R),KURZ)}catch(e){}}
   if(!sv){try{const o=JSON.parse(localStorage.getItem('ck-prep:'+kurzK(kind,R))||'null');if(o&&o.text)sv={text:o.text,at:o.at?new Date(o.at):null,local:true}}catch(e){}}return sv}
-const KURZ_TPL="Du erklärst in einfachen, klaren Sätzen, für {NAME} (Medizinstudium, 5. Semester, Charité). Antworte auf Deutsch.\n\nAUFGABE: 2-Minuten-Briefing zu {THEMA}. Gelesen wird es auf dem Weg zur Veranstaltung. Kein Altfragen-Abgleich, keine Zahlen zu Altfragen oder Rängen, keine Einleitung. Höchstens {WOERTER} Wörter. Format (Markdown):\n## Worum geht's?\n2–3 Sätze: das Thema von den Basics her, für jemanden ohne Vorwissen. Jeder Satz mit klarem Subjekt (wer macht was).\n## Das Wichtigste\n{PUNKTE} Stichpunkte mit den Kernaussagen bzw. dem Kernmechanismus. Fachbegriffe beim ersten Auftreten kurz erklären, die wichtigsten Begriffe **fett**.\n## Merksatz\n1 Satz.";
+const KURZ_TPL="Du erklärst in einfachen, klaren Sätzen, für {NAME} ("+CK_SEM.STUD+"). Antworte auf Deutsch.\n\nAUFGABE: 2-Minuten-Briefing zu {THEMA}. Gelesen wird es auf dem Weg zur Veranstaltung. Kein Altfragen-Abgleich, keine Zahlen zu Altfragen oder Rängen, keine Einleitung. Höchstens {WOERTER} Wörter. Format (Markdown):\n## Worum geht's?\n2–3 Sätze: das Thema von den Basics her, für jemanden ohne Vorwissen. Jeder Satz mit klarem Subjekt (wer macht was).\n## Das Wichtigste\n{PUNKTE} Stichpunkte mit den Kernaussagen bzw. dem Kernmechanismus. Fachbegriffe beim ersten Auftreten kurz erklären, die wichtigsten Begriffe **fett**.\n## Merksatz\n1 Satz.";
 function kurzPrompt(kind,R){const c=cks(),d=TIEFE.kurz[c.tiefe.kurz]||TIEFE.kurz.normal;let t=(c.prompt.kurz||'').trim()||KURZ_TPL;if(!t.includes('{THEMA}'))t='THEMA: {THEMA}\n\n'+t;return fillT(t,{THEMA:head(kind,R),NAME:who()||'eine Person im Medizinstudium',WOERTER:String(d.w),PUNKTE:d.p,REGELN:regeln()})}
 function kurzView(kind,R,bd,home,saved){pinDel(kurzK(kind,R));bd.replaceChildren();
   const bk=$('button','back',bd,'‹ Zurück');bk.onclick=()=>{sCtl&&sCtl.abort();home()};
@@ -1704,7 +1734,7 @@ function askBox(kind,R,bd,o){bd.querySelectorAll('.ck-ask').forEach(e=>e.remove(
   lk.onclick=async()=>{const txt=`Nachfrage zu meiner Vorbereitung ${kind==='v'?R.id+' '+R.titel:R.erkrankung} (im Vault unter Cockpit/${o.folder}/${o.name}.md): `;try{await navigator.clipboard.writeText(txt)}catch(e){}copied('Kopiert: Bezug zur Vorbereitung. In Claude einfügen und deine Frage dahinter schreiben.');if(window.ckOpenURL)window.ckOpenURL('https://claude.ai/');else window.open('https://claude.ai/','_blank')};
   const ask=async()=>{const q=ta.value.trim();if(!q)return;const s=await needSample(kind,R,'prep');if(!s)return;go.disabled=true;ta.disabled=true;md(an,'_Claude denkt nach …_');
     sCtl=new AbortController();let a='';
-    try{const r=await s(`Du bist der Lerncoach eines Medizinstudenten im 5. Semester (Charité). Antworte auf Deutsch, präzise und verständlich, ohne Einleitung. Erst die direkte Antwort, dann kurz das Warum (gern als Kette A → B → C plus 1–2 Sätze). Höchstens 200 Wörter.\n\nTHEMA: ${head(kind,R)}\n\nBISHERIGE ERKLÄRUNG:\n${prepBody(o.text()).slice(0,14000)}\n\nFRAGE: ${q}`,{modelTier:'default',signal:sCtl.signal,onText:({text:x})=>{a=x;md(an,x)}});a=r.text||a}
+    try{const r=await s(`Du bist der Lerncoach eines Medizinstudenten im ${CK_SEM.name} (${CK_SEM.ort}). Antworte auf Deutsch, präzise und verständlich, ohne Einleitung. Erst die direkte Antwort, dann kurz das Warum (gern als Kette A → B → C plus 1–2 Sätze). Höchstens 200 Wörter.\n\nTHEMA: ${head(kind,R)}\n\nBISHERIGE ERKLÄRUNG:\n${prepBody(o.text()).slice(0,14000)}\n\nFRAGE: ${q}`,{modelTier:'default',signal:sCtl.signal,onText:({text:x})=>{a=x;md(an,x)}});a=r.text||a}
     catch(e){go.disabled=false;ta.disabled=false;if(e&&e.name==='AbortError')return;md(an,'Ging nicht: '+(e&&e.message||e));return}
     go.disabled=false;ta.disabled=false;ta.value='';const nt=o.text().replace(/\s+$/,'')+`\n\n## ❓ Nachfrage: ${q.replace(/\n/g,' ')}\n\n${a}\n`;o.set(nt);
     try{const c=JSON.parse(localStorage.getItem('ck-prep:'+o.k)||'null')||{};c.text=prepBody(nt);c.at=c.at||new Date().toISOString();localStorage.setItem('ck-prep:'+o.k,JSON.stringify(c))}catch(e){}
@@ -1849,7 +1879,7 @@ if(hero){document.querySelectorAll('.ck-pulse').forEach(e=>e.remove());
  let fo=null;const calc=()=>{const k=dv('k');const now=new Date();if(fo&&fo.h!=null)now.setHours(fo.h,0,0,0);const karten=fo?fo.k:k?d3.sum(k,r=>+r.karten||0):null;
   const h=dv('h')||[];let dL=0;if(h.length>=2){const a=h[h.length-2],b=h[h.length-1];if(b.datum===iso(now)&&a.basis===b.basis)dL=Math.max(0,nb(b.lernstand_gewichtet)-nb(a.lernstand_gewichtet))}
   const soll=sollJetzt(now),hr=now.getHours();let s,bpm;
-  const EXd=Math.max(0,Math.ceil((new Date(2027,1,19)-now)/864e5)),boost=Math.round(Math.max(0,120-EXd)/4);
+  const EXd=Math.max(0,Math.ceil((new Date(CK_SEM.EXAM)-now)/864e5)),boost=Math.round(Math.max(0,120-EXd)/4);
   if(karten==null){s='ruhe';bpm=60}
   else{const r=soll>=20?karten/soll:1;bpm=Math.round(Math.min(160,62+karten/4+dL*20));
    if(soll<20||r>=.8){s=r>=1.3&&karten>=120?'tachy':'sinus';if(s==='tachy')bpm=Math.max(105,Math.min(135,bpm));else bpm=Math.min(98,bpm)}
@@ -1866,7 +1896,7 @@ if(hero){document.querySelectorAll('.ck-pulse').forEach(e=>e.remove());
   if(!pop.hidden)fillPop()};
  const fillPop=()=>{const c=cur,d=ST[c.s];pop.replaceChildren();pop.style.setProperty('--c',d.c);const h4=$('h4',null,pop);$('i',null,h4);h4.append(d.n+(c.s==='vhf'?' · ~110/min, unregelmäßig':c.bpm?` · ${c.bpm}/min`:''));
   $('p',null,pop,d.k);
-  if(c.boost){const kp=$('p','kn',pop);kp.append('⏳ Klausurnähe: ');$('b',null,kp,'+'+c.boost+' bpm');kp.append(` · noch ${c.EXd} Tage bis 19.2. Je näher die Klausur, desto schneller schlägt das Herz.`)}
+  if(c.boost){const kp=$('p','kn',pop);kp.append('⏳ Klausurnähe: ');$('b',null,kp,'+'+c.boost+' bpm');kp.append(` · noch ${c.EXd} Tage bis ${CK_SEM.KTk} Je näher die Klausur, desto schneller schlägt das Herz.`)}
   if(c.karten!=null){const p=$('p',null,pop);p.append(`Heute ${c.karten} Anki-Karten, Soll bis jetzt ${c.soll} (Tagesziel ${ZIEL}, verteilt auf 8–20 Uhr).`);const br=$('div','bar',pop);const u=$('u',null,br);u.style.width=Math.min(100,c.soll?c.karten/c.soll*100:100)+'%'}
   if(d.t){const th=$('div','th',pop);th.append('🩺 Therapie: ');$('b',null,th,d.t[0]);th.append(' = noch ');$('b',null,th,c.need+' Anki-Karten');th.append(', dann bist du wieder im Sinusrhythmus.');$('small',null,pop,'Echte Leitlinie: '+d.t[1])}
   else if(c.s!=='ruhe'){const th=$('div','th',pop);th.textContent=c.s==='tachy'?'💪 Weiter so. Puls über 100 heißt hier: du bist heute über deinem Soll.':'✓ Alles im grünen Bereich. Bleib dran, dann hält der Sinusrhythmus.'}
@@ -1905,15 +1935,15 @@ if(hero){document.querySelectorAll('.ck-pulse').forEach(e=>e.remove());
  window.ckEcgState=()=>cur;window.ckEcgForce=(karten,h)=>{fo=karten===undefined?null:{k:karten,h};calc();return cur}}
 
 /* ================= Uhr dockt an → Bögen fliegen in die Modul-Ringe ================= */
-const M=!RMo;const COL={M17:'#ff375f',M18:'#64d2ff',M19:'#bf5af2',M20:'#0a84ff'};
+const M=!RMo;const COL=CK_SEM.farben;
 const mc=m=>getComputedStyle(root).getPropertyValue('--'+m.toLowerCase()).trim()||COL[m];
-const days=()=>{const n=new Date();return Math.max(0,Math.round((new Date(2027,1,19)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5))};
+const days=()=>{const n=new Date();return Math.max(0,Math.round((new Date(CK_SEM.EXAM)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5))};
 const dock=$('button','ck-dock',document.body);dock.type='button';dock.setAttribute('aria-label','Nach oben: Countdown');
 const dsv=S('svg',{viewBox:'0 0 66 66'},dock);const R0=27,C0=2*Math.PI*R0,Q=C0/4,GAP=3.2;
-const arcs={};['M17','M18','M19','M20'].forEach((m,i)=>{S('circle',{cx:33,cy:33,r:R0,fill:'none',stroke:'rgba(255,255,255,.1)','stroke-width':4.5,'stroke-dasharray':`${Q-GAP} ${C0}`,transform:`rotate(${-90+i*90+GAP/C0*180} 33 33)`,'stroke-linecap':'round'},dsv);
+const arcs={};CK_SEM.module.forEach((m,i)=>{S('circle',{cx:33,cy:33,r:R0,fill:'none',stroke:'rgba(255,255,255,.1)','stroke-width':4.5,'stroke-dasharray':`${Q-GAP} ${C0}`,transform:`rotate(${-90+i*90+GAP/C0*180} 33 33)`,'stroke-linecap':'round'},dsv);
   const a=S('circle',{cx:33,cy:33,r:R0,fill:'none','stroke-width':4.5,'stroke-dasharray':`0 ${C0}`,transform:`rotate(${-90+i*90+GAP/C0*180} 33 33)`,'stroke-linecap':'round'},dsv);a.style.stroke=mc(m);arcs[m]=a});
 const db=$('b',null,dock,String(days()));$('small',null,dock,'Tage');
-let docked=false,flown=false;const setArcs=()=>{const t=dv('teile')||[];['M17','M18','M19','M20'].forEach(m=>{const r=t.find(x=>x.teil===m);const L=r?Math.max(.04,Math.min(1,r.lernstand/100)):.04;arcs[m].setAttribute('stroke-dasharray',`${((Q-GAP)*L).toFixed(2)} ${C0}`);arcs[m].dataset.l=L})};
+let docked=false,flown=false;const setArcs=()=>{const t=dv('teile')||[];CK_SEM.module.forEach(m=>{const r=t.find(x=>x.teil===m);const L=r?Math.max(.04,Math.min(1,r.lernstand/100)):.04;arcs[m].setAttribute('stroke-dasharray',`${((Q-GAP)*L).toFixed(2)} ${C0}`);arcs[m].dataset.l=L})};
 dash.onData(()=>setTimeout(setArcs,100));setTimeout(setArcs,400);
 dock.addEventListener('click',()=>{const sc=document.scrollingElement||document.documentElement;window.scrollTo({top:0,behavior:'smooth'});sc.scrollTo&&sc.scrollTo({top:0,behavior:'smooth'})});
 const dial=()=>hero&&hero.querySelector('.ck-dial');
@@ -1929,7 +1959,7 @@ const FLY={},landed=new Map();let fov=null;
 window.ckRingGate=()=>Promise.resolve();
 function scrub(){return;const vh=innerHeight;const D=dock.getBoundingClientRect(),dcx=D.left+D.width/2,dcy=D.top+D.height/2;
   if(!fov){fov=S('svg',{class:'ck-fly'});document.body.append(fov)}
-  ['M17','M18','M19','M20'].forEach((m,i)=>{const card=document.getElementById('modul-'+m.toLowerCase());const svg=card&&card.querySelector('svg');let f=FLY[m];
+  CK_SEM.module.forEach((m,i)=>{const card=document.getElementById('modul-'+m.toLowerCase());const svg=card&&card.querySelector('svg');let f=FLY[m];
     if(!svg){if(f)f.c.style.display='none';return}
     const arc=[...svg.querySelectorAll('circle')].find(c=>c.getAttribute('r')==='31');if(!arc)return;
     if(!f){f=FLY[m]={c:S('circle',{fill:'none','stroke-linecap':'round'},fov)};}
@@ -1954,11 +1984,11 @@ let tq=0;document.addEventListener('scroll',()=>{if(!tq)tq=requestAnimationFrame
 <script>
 /* ===== Runde 13: Pharma & Erkrankungen (Bibliothek) + Symptom-/Medikamenten-Suche ===== */
 (()=>{
-const U=window.ckUI;if(!U)return;const {ring,bar,openOv,closeOv,obsLink,mcol,dv,nb,norm,SCOL}=U;
+const U=window.ckUI;if(!U)return;const {ring,bar,openOv,closeOv,obsLink,mcol,dv,nb,norm,SCOL,fuzzy,atStart}=U;
 const RMo=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $=(t,c,p,tx)=>{const e=document.createElement(t);if(c)e.className=c;if(tx!=null)e.textContent=tx;if(p)p.append(e);return e};
 let KB=window.CK_KB||{m:[],e:[],wm:{},sy:{}};
-window.ckSetKB=d=>{if(d&&d.m&&d.e){KB={...KB,...d};built=null}};
+window.ckSetKB=d=>{if(d&&d.m&&d.e){KB={...KB,...d};built=null}};window.ckKBLive=()=>KB;
 const css=$('style');css.textContent=`
 .ck-libbtn{position:absolute;top:clamp(14px,2.4vw,26px);right:calc(clamp(14px,2.4vw,26px) + 48px);z-index:6;display:flex;gap:2px;padding:3px;border-radius:20px;background:rgba(120,120,128,.24)}
 .ck-libbtn button{border:0;background:transparent;color:#f5f5f7;font:500 13px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;padding:7px 13px;border-radius:16px;cursor:pointer;transition:background .2s,transform .15s}
@@ -2009,14 +2039,14 @@ document.head.append(css);
 /* ---- Daten ---- */
 const lern=x=>Math.min(100,Math.round(.5*(x.ag||0)+.4*(x.ts||0)+(x.er?10:0)));
 const ALIAS={"Anpassungsstörung":["Adjustment-Störung"],"MODY":["Maturity-onset diabetes of the young"],"Postoperatives Stresssyndrom":["Stresssyndrom nach OP"],"Metamizol": ["Novalgin","Novaminsulfon","Dipyron","Metamizol-Natrium","Baralgin"],"Paracetamol": ["Ben-u-ron","Dolormin","Acetaminophen","APAP"],"Acetylsalicylsäure": ["ASS","Aspirin","Aspirin Protect","Thromboass"],"Ibuprofen": ["Nurofen","Ibuflam","Brufen"],"Diclofenac": ["Voltaren","Diclo-Puren"],"Coxibe": ["COX-2-Hemmer","Celecoxib","Celebrex","Etoricoxib","Arcoxia"],"Morphin": ["MST","MST Continus","Sevredol","Morphinsulfat","Morphium"],"Oxycodon": ["OxyContin","Oxynorm","Oxygesic","Oxycodonhydrochlorid"],"Fentanyl": ["Durogesic","Instanyl","Fentanyl-Pflaster"],"Piritramid": ["Dipidolor"],"Buprenorphin": ["Temgesic","Transtec","Subutex"],"Tramadol": ["Tramal","Tramundin","Tramadol-Tropfen"],"Gabapentin und Pregabalin": ["Neurontin","Lyrica","Gabapentin","Pregabalin"],"Ketamin und Esketamin": ["Ketanest","Ketamin","Esketamin","Spravato"],"Lokalanästhetika": ["Lidocain","Xylocain","Bupivacain","Carbostesin","Ropivacain","Naropin","EMLA","Prilocain"],"Amitriptylin": ["Saroten","Trimipramin"],"Agomelatin": ["Valdoxan"],"Bupropion": ["Wellbutrin","Zyban"],"Mirtazapin": ["Remergil","Mirtazapin-ratiopharm"],"SSRI": ["Citalopram","Cipramil","Escitalopram","Cipralex","Sertralin","Zoloft","Fluoxetin","Fluctin","Paroxetin","Seroxat","Fluvoxamin","Fevarin"],"SNRI": ["Venlafaxin","Trevilor","Duloxetin","Cymbalta","Milnacipran","Ixel"],"MAO-Hemmer": ["MAO-B-Hemmer","Moclobemid","Aurorix","Selegilin","Tranylcypromin","Parnate"],"Andere trizyklische Antidepressiva": ["TZA","Trizyklika","Imipramin","Tofranil","Clomipramin","Anafranil","Doxepin","Aponal"],"Melatonin": ["Circadin","Slenyto"],"Lithium": ["Quilonum","Lithiumcarbonat"],"Antiemetika": ["Ondansetron","Zofran","Metoclopramid","MCP","Paspertin","Dimenhydrinat","Vomex","Aprepitant","Emend","Domperidon","Motilium"],"Malariamittel": ["Chloroquin","Resochin","Atovaquon-Proguanil","Malarone","Mefloquin","Lariam","Artemether-Lumefantrin","Riamet","Primaquin"],"Desmopressin": ["Minirin","DDAVP"],"Glukagon": ["GlucaGen","Glucagon"],"Insulin": ["Lantus","Toujeo","Levemir","Tresiba","Humalog","NovoRapid","Novorapid","Actrapid","Humulin","Basalinsulin","Bolusinsulin"],"Metformin": ["Glucophage","Siofor","Metfogamma"],"Acarbose": ["Glucobay"],"Pioglitazon": ["Actos"],"DPP-4-Hemmer": ["DPP4-Hemmer","Sitagliptin","Januvia","Vildagliptin","Galvus","Linagliptin","Trajenta","Saxagliptin","Onglyza"],"GLP-1-Rezeptor-Agonisten": ["GLP-1-Agonisten","GLP-1","Liraglutid","Victoza","Saxenda","Semaglutid","Ozempic","Wegovy","Rybelsus","Dulaglutid","Trulicity","Exenatid","Byetta"],"SGLT2-Hemmer": ["SGLT-2-Hemmer","SGLT2","Empagliflozin","Jardiance","Dapagliflozin","Forxiga","Canagliflozin","Invokana"],"Sulfonylharnstoffe und Glinide": ["Sulfonylharnstoffe","Glibenclamid","Euglucon","Glimepirid","Amaryl","Gliclazid","Diamicron","Repaglinid","NovoNorm","Nateglinid","Starlix"],"Statine": ["Statin","Atorvastatin","Sortis","Lipitor","Simvastatin","Zocor","Rosuvastatin","Crestor","Pravastatin","Pravasin"],"Heparine": ["Heparin","NMH","Enoxaparin","Clexane","Dalteparin","Fragmin","Fondaparinux","Arixtra"],"DOAK": ["DOAC","NOAK","NOAC","Apixaban","Eliquis","Rivaroxaban","Xarelto","Dabigatran","Pradaxa","Edoxaban","Lixiana"],"Vitamin-K-Antagonisten": ["VKA","Phenprocoumon","Marcumar","Falithrom","Warfarin","Coumadin","Acenocoumarol","Sintrom"],"Tranexamsäure": ["TXA","Cyklokapron","Transamin"],"Gerinnungsfaktorkonzentrate": ["Faktor VIII","Faktor IX","Advate","Octanate","NovoSeven","Feiba","Kcentra"],"Immunglobuline": ["IVIG","IVIg","SCIG","Privigen","Octagam"],"Impfstoffe": ["Impfung","Impfungen","Vakzine","Vaccine"],"Immun-Checkpoint-Inhibitoren": ["ICI","Checkpoint-Inhibitoren","Pembrolizumab","Keytruda","Nivolumab","Opdivo","Ipilimumab","Yervoy","Atezolizumab","Tecentriq","Durvalumab","Imfinzi","Cemiplimab"],"Antiretrovirale Therapie (HIV)": ["ART","HAART","Biktarvy","Truvada","Emtricitabin","Tenofovir","Dolutegravir","Tivicay","Efavirenz"],"Aciclovir": ["ACV","Zovirax"],"Oseltamivir": ["Tamiflu","Zanamivir","Relenza"],"Azole": ["Fluconazol","Diflucan","Voriconazol","Vfend","Posaconazol","Noxafil","Itraconazol","Sporanox","Isavuconazol","Cresemba"],"Echinocandine": ["Caspofungin","Cancidas","Micafungin","Mycamine","Anidulafungin","Ecalta"],"Amphotericin B": ["AmB","Ambisome","Fungizone"],"Vancomycin": ["Vancocin","Vanco"],"Linezolid": ["Zyvox"],"Clindamycin": ["Sobelin","Dalacin"],"Cotrimoxazol": ["SMX-TMP","Sulfamethoxazol-Trimethoprim","Bactrim","Eusaprim"],"Metronidazol": ["Clont","Flagyl"],"Doxycyclin": ["Doxy","Vibramycin","Doxycyclin-ratiopharm"],"Makrolide": ["Azithromycin","Zithromax","Clarithromycin","Klacid","Erythromycin","Roxithromycin"],"Ciprofloxacin": ["Ciprobay","Cipro"],"Levofloxacin": ["Tavanic","Levoxa"],"Moxifloxacin": ["Avalox","Moxi"],"Amoxicillin": ["Amoxi","Augmentin","Amoxicillin-Clavulansäure"],"Ampicillin": ["Ampicillin-Natrium","Binotal"],"Penicillin G und V": ["Penicillin","Benzylpenicillin","Phenoxymethylpenicillin","Pen G"],"Piperacillin-Tazobactam": ["Pip-Taz","Tazocin","Tazobac","Piperacillin"],"Flucloxacillin": ["Floxapen"],"Carbapeneme": ["Meropenem","Meronem","Imipenem","Zienam","Ertapenem","Invanz","Doripenem"],"Cephalosporine": ["Ceftriaxon","Rocephin","Cefazolin","Cefuroxim","Zinnat","Ceftazidim","Fortum","Cefepim","Maxipime","Cephalexin","Keflex"],"Aminoglykoside": ["Gentamicin","Tobramycin","Amikacin"],"Fosfomycin": ["Monuril"],"Nitrofurantoin": ["Furadantin","Macrobid"],"Isoniazid": ["INH"],"Rifampicin": ["Rifampin","RMP","Rimactan"],"Pyrazinamid": ["PZA"],"Ethambutol": ["EMB","Myambutol"],"Praziquantel": ["Biltricide","PZQ"],"Radiopharmaka (PET-Szintigraphie)": ["FDG","18F-FDG","PET","PSMA","Ga-68-DOTATATE","DOTATATE","Szintigraphie","Technetium"],"Rituximab": ["MabThera","Rixathon"],"Tocilizumab": ["RoActemra","IL-6-Blocker"],"Trastuzumab": ["Herceptin","Kadcyla"],"Bevacizumab und Ramucirumab": ["Avastin","Cyramza"],"EGFR-Antikörper": ["Cetuximab","Erbitux","Panitumumab","Vectibix"],"EGFR-Tyrosinkinase-Inhibitoren": ["EGFR-TKI","EGFR-Inhibitoren","Erlotinib","Tarceva","Gefitinib","Iressa","Osimertinib","Tagrisso","Afatinib","Gilotrif"],"Imatinib": ["Glivec","Gleevec","Tyrosinkinase-Inhibitor"],"JAK-Inhibitoren": ["JAK-Hemmer","Tofacitinib","Xeljanz","Baricitinib","Olumiant","Upadacitinib","Rinvoq","Ruxolitinib","Jakavi"],"TNF-α-Inhibitoren": ["TNF-Blocker","TNF-Inhibitoren","TNF","Adalimumab","Humira","Infliximab","Remicade","Etanercept","Enbrel","Golimumab","Simponi","Certolizumab","Cimzia"],"Methotrexat": ["MTX","Metex"],"Sulfasalazin": ["Salazopyrin"],"Glukokortikoide": ["Kortison","Cortison","Kortikoide","Steroide","Prednisolon","Decortin","Prednison","Dexamethason","Methylprednisolon","Urbason","Medrol","Hydrocortison","GC"],"Anthrazykline": ["Anthracycline","Doxorubicin","Adriamycin","Epirubicin","Farmorubicin","Daunorubicin","Idarubicin"],"Bleomycin": ["Bleo"],"Cyclophosphamid und Ifosfamid": ["Cyclophosphamid","Ifosfamid","Endoxan","Holoxan","CTX","Ifex"],"5-Fluorouracil und Capecitabin": ["5-FU","Fluorouracil","Capecitabin","Xeloda"],"Gemcitabin und Cytarabin": ["Gemcitabin","Gemzar","Cytarabin","Ara-C","Cytosar"],"Platinderivate": ["Platin","Cisplatin","Carboplatin","Oxaliplatin","Eloxatin","Platinol","Paraplatin"],"Taxane": ["Paclitaxel","Taxol","Docetaxel","Taxotere","Abraxane","nab-Paclitaxel"],"Vinca-Alkaloide": ["Vincristin","Vinblastin","Vinorelbin","Navelbine","VCR"],"Topoisomerase-Hemmer": ["Etoposid","Vepesid","Irinotecan","Camptosar","Topotecan","Hycamtin"],"Bisphosphonate und Denosumab": ["Bisphosphonate","Zoledronsäure","Zometa","Ibandronat","Bondronat","Alendronat","Fosamax","Pamidronat","Denosumab","Prolia","Xgeva"],"Tamoxifen": ["Nolvadex"],"CAR-T-Zellen": ["CAR-T","CAR-T-Zelltherapie","Tisagenlecleucel","Kymriah","Axicabtagen","Yescarta"],"Händedesinfektionsmittel und Antiseptika": ["Desinfektion","Octenidin","Octenisept","Chlorhexidin","Chlorhexamed","Povidon-Iod","Betaisodona","Sterillium","Antiseptika"],"Akute lymphatische Leukämie": ["ALL","akute lymphoblastische Leukämie","ALL-Leukämie"],"Akute myeloische Leukämie": ["AML","akute myeloische Leukämie","Akute myeloische Leukämie"],"Chronische lymphatische Leukämie": ["CLL"],"Chronische myeloische Leukämie": ["CML"],"Multiples Myelom": ["MM","Plasmozytom","Myelom"],"Myelodysplastisches Syndrom": ["MDS"],"Primäre Myelofibrose": ["PMF","Myelofibrose"],"Polycythaemia vera": ["PV","Polyzythämie","Polycythämie"],"Essenzielle Thrombozythämie": ["ET","Thrombozythämie"],"Systemische Mastozytose": ["Mastozytose"],"Non-Hodgkin-Lymphome": ["NHL","Non-Hodgkin","Non Hodgkin","B-Zell-Lymphom"],"Hodgkin-Lymphom": ["HL","Morbus Hodgkin","Hodgkin"],"Burkitt-Lymphom": ["BL"],"Ewing-Sarkom": ["Ewing"],"Lungenkarzinom": ["NSCLC","SCLC","Bronchialkarzinom","Lungenkrebs","Bronchialkrebs"],"Kolorektales Karzinom": ["CRC","Darmkrebs","Kolonkarzinom","Rektumkarzinom","Kolonkrebs"],"Mammakarzinom": ["Brustkrebs","Mammakarzinom","Mammaca","BC"],"Prostatakarzinom": ["Prostatakrebs","PCa","Prostata-Ca"],"Magenkarzinom": ["Magenkrebs","Magen-Ca","Gastric Cancer"],"Pankreaskarzinom": ["Pankreas-Ca","PDAC","Bauchspeicheldrüsenkrebs","Pankreaskrebs"],"Hepatozelluläres Karzinom": ["HCC","Leberkrebs","Leberzellkarzinom"],"Nierenzellkarzinom": ["RCC","Nierenkrebs"],"Malignes Melanom": ["Melanom","schwarzer Hautkrebs","Schwarzer Hautkrebs"],"Basalzellkarzinom": ["BCC","weißer Hautkrebs"],"Ovarialkarzinom": ["Ovarial-Ca","Eierstockkrebs","Ovarialkrebs"],"Zervixkarzinom": ["Gebärmutterhalskrebs","Zervix-Ca","Cervixkarzinom"],"Retinoblastom": ["RB"],"Osteosarkom": ["OS"],"Rhabdomyosarkom": ["RMS"],"Sarkome (Weichteil und Knochen)": ["Sarkom","Weichteilsarkom","Knochensarkom"],"Morbus Crohn": ["MC","Crohn"],"Colitis ulcerosa": ["CU","Colitis"],"Multiple Sklerose": ["MS"],"Myasthenia gravis": ["MG"],"Rheumatoide Arthritis": ["RA","Polyarthritis chronica"],"Systemischer Lupus erythematodes": ["SLE","Lupus"],"Systemische Sklerose": ["SSc","Sklerodermie"],"Spondylitis ankylosans": ["AS","Morbus Bechterew","Bechterew"],"Riesenzellarteriitis": ["RZA","Arteriitis temporalis","Horton"],"Takayasu-Arteriitis": ["Takayasu"],"Granulomatose mit Polyangiitis": ["GPA","Morbus Wegener","Wegener"],"Mikroskopische Polyangiitis": ["MPA"],"Eosinophile Granulomatose mit Polyangiitis": ["EGPA","Churg-Strauss"],"Panarteriitis nodosa": ["PAN"],"Morbus Behçet": ["Behçet","Behcet"],"Kawasaki-Syndrom": ["Kawasaki","KD"],"IgA-Vaskulitis": ["Purpura Schönlein-Henoch","Purpura Schoenlein-Henoch","HSP"],"Kutane leukozytoklastische Vaskulitis": ["LCV","Vaskulitis"],"Antiphospholipid-Syndrom": ["APS"],"Familiäre Hypercholesterinämie": ["FH"],"Diabetes mellitus Typ 1": ["DM1","Typ-1-Diabetes","T1D","Diabetes Typ 1"],"Diabetes mellitus Typ 2": ["DM2","Typ-2-Diabetes","T2D","Diabetes Typ 2"],"Diabetische Ketoazidose": ["DKA","Ketoazidose"],"Diabetische Folgeerkrankungen": ["Retinopathie","Nephropathie","Diabetisches Fußsyndrom","Neuropathie"],"Nicht-alkoholische Fettlebererkrankung": ["NAFLD","MASLD","NASH","Fettleber"],"Adipositas und metabolisches Syndrom": ["Adipositas","Übergewicht","MetS","metabolisches Syndrom"],"Gicht": ["Hyperurikämie"],"Hämochromatose": ["HH","Eisenspeicherkrankheit"],"Hereditäre Sphärozytose": ["HS","Kugelzellanämie"],"Sichelzellanämie": ["SCD","Sichelzell"],"Thalassämie": ["Thalasämie","Mittelmeeranämie"],"Eisenmangelanämie": ["IDA","Eisenmangel"],"Perniziöse Anämie und Vitamin-B12-Mangel": ["B12-Mangel","Perniziosa","Biermer"],"G6PD-Mangel": ["G6PD"],"Pyruvatkinase-Mangel": ["PK-Mangel"],"Paroxysmale nächtliche Hämoglobinurie": ["PNH"],"Immunthrombozytopenie": ["ITP"],"Hämophilie A und B": ["Hämophilie","Bluterkrankheit"],"Von-Willebrand-Syndrom": ["VWS","vWD","Willebrand"],"Faktor-V-Leiden und hereditäre Thrombophilie": ["FVL","Thrombophilie","Faktor V Leiden"],"Disseminierte intravasale Gerinnung": ["DIC","Verbrauchskoagulopathie"],"Venöse Thromboembolie (TVT und Lungenembolie)": ["VTE","TVT","Lungenembolie","LE","Thrombose"],"Agammaglobulinämie Bruton": ["XLA","Morbus Bruton","Bruton"],"Schwerer kombinierter Immundefekt": ["SCID"],"Variables Immundefektsyndrom": ["CVID"],"Hashimoto-Thyreoiditis": ["Hashimoto","HT"],"Morbus Basedow": ["Basedow","Graves","M. Basedow","Graves-Krankheit"],"Hepatitis B": ["HBV"],"Hepatitis C": ["HCV"],"Hepatitis A und E": ["HAV","HEV"],"HIV und AIDS": ["HIV","AIDS"],"HPV-Infektion": ["HPV","Humanes Papillomvirus"],"CMV-Infektion": ["CMV","Zytomegalie"],"EBV und Mononukleose": ["EBV","Pfeiffer","Mononukleose","Pfeiffersches Drüsenfieber"],"Herpes-simplex-Infektion": ["HSV","Herpes simplex"],"Varizellen und Herpes zoster": ["VZV","Windpocken","Gürtelrose","Zoster"],"Masern": ["Measles"],"Influenza": ["Grippe","Flu"],"COVID-19": ["SARS-CoV-2","Covid","Corona"],"Tuberkulose": ["TB","Tbc"],"Pneumocystis-Pneumonie": ["PCP","PJP"],"Pneumonie": ["CAP","Lungenentzündung","ambulant erworbene Pneumonie"],"Harnwegsinfektion": ["HWI","Zystitis","UTI","Blasenentzündung"],"Sepsis und septischer Schock": ["Sepsis","Septischer Schock"],"Akute Meningitis": ["Meningitis","Hirnhautentzündung"],"Enzephalitis": ["Gehirnentzündung"],"Endokarditis": ["IE","Herzinnenhautentzündung"],"Erysipel": ["Wundrose"],"Infektiöse Gastroenteritis": ["Gastroenteritis","Magen-Darm-Infekt"],"Clostridioides-difficile-Infektion": ["CDI","CDAD","Clostridien"],"EHEC und HUS": ["EHEC","HUS"],"Salmonellose und Typhus": ["Salmonellen","Typhus","Salmonellose"],"Cholera": ["Vibrio cholerae"],"Listeriose": ["Listerien"],"Legionellose": ["Legionellen","Legionärskrankheit"],"Borreliose": ["Lyme","Lyme-Borreliose","Zeckenbiss"],"Malaria": ["Plasmodium"],"Toxoplasmose": ["Toxo"],"Amöbiasis": ["Amöben","Entamoeba"],"Echinokokkose": ["Echinococcus"],"Zystizerkose und Taeniasis": ["Zystizerkose","Taenia","Bandwurm"],"Schistosomiasis": ["Bilharziose"],"Trypanosomiasis": ["Schlafkrankheit","Chagas"],"Aspergillose": ["Aspergillus"],"Candidose": ["Candida","Soor"],"Kryptokokkose": ["Cryptococcus"],"Streptokokken-Pharyngitis und Folgeerkrankungen": ["Halsentzündung","Strep-Angina","Angina","Pharyngitis","Scharlach"],"Tetanus und Diphtherie": ["Tetanus","Diphtherie","Wundstarrkrampf"],"MRSA": ["Methicillin-resistenter Staphylococcus aureus"],"VRE": ["Vancomycin-resistente Enterokokken","Enterokokken"],"Multiresistente gramnegative Erreger": ["MRGN","ESBL","3MRGN","4MRGN","multiresistente Erreger"],"Nosokomiale Infektionen": ["HAI","Krankenhausinfektion","Krankenhauskeime"],"Protheseninfektion": ["PJI","Implantatinfektion"],"Emerging Pathogens (Ebola, Dengue, Zika u. a.)": ["Ebola","Dengue","Zika"],"Demenz": ["Alzheimer","Alzheimer-Demenz"],"Depression": ["MDD","Major Depression","unipolare Depression"],"Bipolare Störung": ["BPS","Manie","bipolar"],"Schizophrenie und Psychosen": ["Schizophrenie","Psychose"],"Angststörungen": ["GAD","Panikstörung","Angst"],"Insomnie": ["Schlafstörung","Schlaflosigkeit"],"Posttraumatische Belastungsstörung": ["PTBS","PTSD","Trauma"],"Somatische Belastungsstörung und Somatisierung": ["Somatisierungsstörung","Somatisierung"],"Abhängigkeitserkrankungen": ["Sucht","Abhängigkeit","SUD"],"Chorea Huntington": ["Huntington","Chorea Huntington"],"Muskeldystrophie Duchenne": ["DMD","Duchenne"],"Kopfschmerz und Migräne": ["Migräne","Kopfschmerz","Spannungskopfschmerz"],"Phenylketonurie": ["PKU"],"Mukoviszidose": ["CF","Zystische Fibrose"],"Hyperhomocysteinämie": ["HHcy","Homocystein"],"Familiäre adenomatöse Polyposis": ["FAP","Polyposis"],"Lynch-Syndrom (HNPCC)": ["HNPCC","Lynch"],"Arthrose": ["Osteoarthrose","OA","Gonarthrose","Coxarthrose"],"Fibromyalgie": ["FM","FMS"],"Chronischer Rückenschmerz": ["CRS","Rückenschmerz","LWS-Schmerz","Kreuzschmerz"],"Neuropathischer Schmerz": ["Nervenschmerz","Neuropathie","neuropathische Schmerzen"],"Tumorkachexie": ["Kachexie"],"Tumorschmerz": ["Krebsschmerz"],"Amyloidose": ["AL","ATTR"],"Uveitis und entzündliche Augenerkrankungen": ["Uveitis","Augenentzündung"],"Hypoglykämie": ["Unterzucker","Hypo"]};
-let built=null;const B=()=>{if(built)return built;const sy=KB.sy||{},rev={};Object.entries(sy).forEach(([s,l])=>l.forEach(n=>(rev[n]=rev[n]||[]).push(s)));
+let built=null;const B=()=>{if(built)return built;const sy=Object.fromEntries(Object.entries(KB.sy||{}).map(([s,l])=>[s,[...l]])),sxn={},rev={};(KB.sx||[]).forEach(x=>{const s=[x.n,...(x.al||[])].find(k=>sy[k])||(x.al&&x.al[0])||x.n;sxn[s]=x.n;const l=sy[s]=sy[s]||[];(x.e||[]).forEach(n=>{if(!l.includes(n))l.push(n)})});Object.entries(sy).forEach(([s,l])=>l.forEach(n=>(rev[n]=rev[n]||[]).push(s)));
   const mk=[...KB.m].sort((a,b)=>b.kn-a.kn||b.fa-a.fa),ek=[...KB.e].sort((a,b)=>b.kn-a.kn||b.fa-a.fa);mk.forEach((x,i)=>x.rk=i+1);ek.forEach((x,i)=>x.rk=i+1);
-  built={m:mk,e:ek,rev,al:ALIAS,mx:Math.max(1,...mk.map(x=>x.kn)),ex:Math.max(1,...ek.map(x=>x.kn))};return built};
+  built={m:mk,e:ek,rev,sy,sxn,al:ALIAS,mx:Math.max(1,...mk.map(x=>x.kn)),ex:Math.max(1,...ek.map(x=>x.kn))};return built};
 const V=id=>dv('v').find(r=>r.id===id);
 const relC=r=>r==='🔴'?'#ff453a':r==='🟡'?'#ffd60a':'#8e8e93';
 /* ---- Suche ---- */
 window.ckIndexExtra=nrm=>{const b=B();const out=[];
-  Object.entries(KB.sy||{}).forEach(([s,l])=>out.push({k:'y',key:s,t:s,sub:`Symptom · ${l.length} Erkrankungen`,rt:'',c:'#ff9f0a',rang:3,hay:nrm(s+' symptom leitsymptom'),idq:''}));
+  Object.entries(b.sy).forEach(([s,l])=>out.push({k:'y',key:s,t:s,sub:`Symptom · ${l.length} Erkrankungen`,rt:'',c:'#ff9f0a',rang:3,hay:nrm(s+' symptom leitsymptom'),idq:''}));
   b.e.forEach(x=>out.push({k:'e',key:x.n,t:x.n,sub:`Erkrankung · ${x.k} · ${x.kn}× in Altfragen`,rt:'Lernstand '+lern(x),c:'#ff375f',rang:140-Math.min(x.kn,130)/2,hay:nrm(x.n+' '+x.k+' erkrankung '+(b.rev[x.n]||[]).join(' ')+' '+(b.al[x.n]||[]).join(' ')),ex:[x.n,...(b.al[x.n]||[])].map(norm),idq:''}));
   b.m.forEach(x=>out.push({k:'m',key:x.n,t:x.n,sub:`Medikament · ${x.k} · ${x.kn}× in Altfragen`,rt:'Lernstand '+lern(x),c:'#64d2ff',rang:140-Math.min(x.kn,130)/2,hay:nrm(x.n+' '+x.k+' '+x.g+' medikament pharma '+(KB.wm[x.n]||'')+' '+(b.al[x.n]||[]).join(' ')),ex:[x.n,...(b.al[x.n]||[])].map(norm),idq:''}));return out};
 /* ---- Bausteine ---- */
@@ -2055,7 +2085,8 @@ function openLib(tab,key){const b=B();const sh=$('div','ck-sheet ck-lib');sh.set
     const fold=(p,key,title,l,lvl,fill)=>{const opn=!!st.q||st.open.has(key);const w=$('div','fg'+(lvl?' sub':''),p);const h=$('button','fh',w);h.type='button';h.setAttribute('aria-expanded',opn);$('i','cv',h,'›');const t=$('span','ft',h);$('b',null,t,title);$('small',null,t,`${l.length} ${st.tab==='m'?(l.length===1?'Medikament':'Medikamente'):(l.length===1?'Erkrankung':'Erkrankungen')} · ${sumN(l)}× in Altfragen`);const v=Math.round(avgL(l));const mr=mini(v,lsCol(v));mr.title='Ø Lernstand '+v;h.append(mr);
       const c=$('div','fc',w);const ci=$('div','fci',c);if(opn){w.classList.add('op');fill(ci)}
       h.onclick=()=>{const o=!w.classList.contains('op');if(o){st.open.add(key);if(!ci.childElementCount){fill(ci);stagger([...ci.querySelectorAll(':scope>.row')])}}else st.open.delete(key);w.classList.toggle('op',o);h.setAttribute('aria-expanded',o)};rows.push(h);return w};
-    if(st.sort==='w'){$('div','gh',bd).append($('span',null,null,st.tab==='m'?`${L.length} Medikamente nach Altfragen-Häufigkeit`:`${L.length} Erkrankungen nach Altfragen-Häufigkeit`),$('span',null,null,'Lernstand'));L.forEach(x=>row(x,bd))}
+    const near=st.q&&L.filter(x=>atStart(st.q,norm(x.n+' '+x.k+' '+(x.g||'')+' '+subOf(x)+' '+(b.rev[x.n]||[]).join(' ')+' '+(b.al[x.n]||[]).join(' ')))).length<3?fuzzy(fl.value,(st.tab==='m'?b.m:b.e).filter(x=>!L.includes(x)),x=>[x.n,...(b.al[x.n]||[])]):[];
+    if(!L.length){}else if(st.sort==='w'){$('div','gh',bd).append($('span',null,null,st.tab==='m'?`${L.length} Medikamente nach Altfragen-Häufigkeit`:`${L.length} Erkrankungen nach Altfragen-Häufigkeit`),$('span',null,null,'Lernstand'));L.forEach(x=>row(x,bd))}
     else if(st.sort==='l'){const S=[...L].sort((a,c)=>st.asc?(lern(a)-lern(c))||(c.kn-a.kn):(lern(c)-lern(a))||(c.kn-a.kn));$('div','gh',bd).append($('span',null,null,`${L.length} ${st.tab==='m'?'Medikamente':'Erkrankungen'} · ${st.asc?'am schwächsten gelernt zuerst':'am besten gelernt zuerst'}`),$('span',null,null,'Lernstand'));S.forEach(x=>row(x,bd))}
     else{const G={};L.forEach(x=>{const g=st.tab==='m'?x.g:x.k.split('/')[0].replace(/^(Infektion|Tumor).*/,'$1');(G[g]=G[g]||[]).push(x)});
       $('div','gh',bd).append($('span',null,null,`${Object.keys(G).length} Gruppen · antippen zum Aufklappen`),$('span',null,null,'Ø Lernstand'));
@@ -2063,7 +2094,8 @@ function openLib(tab,key){const b=B();const sh=$('div','ck-sheet ck-lib');sh.set
         const U={},solo=[];l.forEach(x=>{const s=subOf(x);if(s)(U[s]=U[s]||[]).push(x);else solo.push(x)});
         const items=[...Object.entries(U).map(([s,ul])=>({s,ul,k:sumN(ul)})),...solo.map(x=>({x,k:x.kn}))].sort((a,c)=>c.k-a.k);
         items.forEach(it=>{if(it.x)row(it.x,ci);else if(it.ul.length===1)row(it.ul[0],ci);else fold(ci,'s:'+g+':'+it.s,it.s,it.ul,1,cj=>it.ul.forEach(x=>row(x,cj)))})}))}
-    if(!L.length)$('p','note',bd,'Nichts gefunden.');stagger(rows)}
+    if(near.length){$('div','ck-dym',bd,'Meintest du '+near[0].n+'?');near.forEach(x=>row(x,bd))}
+    else if(!L.length)$('p','note',bd,'Nichts gefunden.');stagger(rows)}
   function head(p,x,kind){const bk=$('button','back',p,'‹ Zurück');bk.type='button';bk.onclick=back;const g=$('div','grid',p);const v=lern(x);g.append(ring(v,kind==='m'?'#64d2ff':'#ff375f'));const bs=$('div','bars',g);
     const pct=a=>a&&a[1]?Math.round(a[0]/a[1]*100):0,txt=a=>a&&a[1]?`${a[0]}/${a[1]}`:'–';const A=x.a||{};
     bar(bs,'MSC-Karten gelernt',pct(A.msc),txt(A.msc),'#0a84ff');bar(bs,'Charité-Semesterdeck',pct(A.sem),txt(A.sem),'#bf5af2');bar(bs,'tell.me sicher',A.tms||0,A.tm&&A.tm[1]?(A.tms||0)+' % von '+A.tm[1]:'–','#30d158');bar(bs,'Altfragen-Karten geklickt',pct(A.af),txt(A.af),'#ffd60a')}
@@ -2078,11 +2110,11 @@ function openLib(tab,key){const b=B();const sh=$('div','ck-sheet ck-lib');sh.set
     $('h4',null,bd,'Wann es drankommt');evRows(bd,[...(x.v||[])].sort((a,c)=>c[3]-a[3]||(V(a[0])?.termin||'').localeCompare(V(c[0])?.termin||'')),()=>openLib(kind,x.n),'Zurück zu '+x.n);
     window.ckRefs(bd,x.n);const a=$('a','chip',$('div','chips',bd),'↗ In Obsidian öffnen');a.href=obsLink((kind==='m'?'Medikamente/':'Erkrankungen/')+x.n+'.md');a.style.textDecoration='none';
     $('p','note',bd,'n× und Familien aus deinen Altfragen, Anki-Stand aus dem letzten Abgleich. Wirkmechanismus und Symptome sind allgemeines Wissen [Ergänzung].')}
-  function symp(s){tb.style.display='none';h3.textContent=s;const bk=$('button','back',bd,'‹ Zurück');bk.type='button';bk.onclick=back;const es=(KB.sy[s]||[]).map(n=>b.e.find(y=>y.n===n)).filter(Boolean).sort((a,c)=>c.kn-a.kn);
+  function symp(s){tb.style.display='none';h3.textContent=s;const bk=$('button','back',bd,'‹ Zurück');bk.type='button';bk.onclick=back;const es=(b.sy[s]||[]).map(n=>b.e.find(y=>y.n===n)).filter(Boolean).sort((a,c)=>c.kn-a.kn);
     $('h4',null,bd,`${es.length} Erkrankungen mit diesem Symptom`);chips(bd,es.map(e=>[e.n,e.kn+'×']),'e',nav);
     const agg={};es.forEach(e=>(e.v||[]).forEach(([id,rel,fa,n])=>{const o=agg[id]=agg[id]||[id,rel,0,0];o[2]+=fa;o[3]+=n}));
     $('h4',null,bd,'Veranstaltungen, in denen diese Erkrankungen vorkommen');evRows(bd,Object.values(agg).sort((a,c)=>c[3]-a[3]||String(a[1]).localeCompare(String(c[1]))),()=>openLib('y',s),'Zurück zu '+s);
-    $('p','note',bd,'Zuordnung Symptom → Erkrankung: Leitsymptome als [Ergänzung]. Zahlen = Summe n× der Altfragen dieser Erkrankungen in der Veranstaltung.')}
+    if(b.sxn[s]){const a=$('a','chip',$('div','chips',bd),'↗ In Obsidian öffnen');a.href=obsLink('Symptome/'+b.sxn[s]+'.md');a.style.textDecoration='none'}$('p','note',bd,'Zuordnung Symptom → Erkrankung: Leitsymptome als [Ergänzung]. Zahlen = Summe n× der Altfragen dieser Erkrankungen in der Veranstaltung.')}
   openOv(sh);if(key){const k0=tab;if(k0==='y'){hist.push(()=>symp(key));symp(key)}else{hist.push(()=>detail(k0,key));detail(k0,key)}}else list()}
 window.ckOpenKB=(k,key)=>openLib(k==='y'?'y':k,key);
 /* ---- Knöpfe im Kopf ---- */
@@ -2341,7 +2373,7 @@ function fallText(c,full){const L=[`POL-FALL (Fall vom ${dDE(c.d1,1)}, Besprechu
   L.push('','FALLVIGNETTE:',c.vig||'(noch keine)','','BEFUNDE, die die Dozierenden bisher herausgegeben haben (in dieser Reihenfolge):');c.bef.forEach((b,i)=>L.push(`${i+1}. ${b.t}`));if(!c.bef.length)L.push('(noch keine)');
   if(c.notiz)L.push('','EIGENE NOTIZEN:',c.notiz);if(c.lz.length)L.push('','LERNZIELE DER GRUPPE:',...c.lz.map((l,i)=>`LZ${i+1}: ${l.t}`));
   if(c.auf&&c.diag)L.push('','AUFGELÖSTE DIAGNOSE: '+c.diag);if(full&&c.chat.length)L.push('','BISHERIGES GESPRÄCH:',...c.chat.slice(-12).map(m=>(m.r==='u'?'Ich: ':'Tutor: ')+m.t.slice(0,1500)));return L.join('\n').slice(0,24000)}
-const TUTOR=c=>`Du bist POL-Tutor für ${who()||'eine lernende Person'} (Medizinstudium, 5. Semester, Modellstudiengang Charité). POL läuft so: Die Gruppe (8–9 Studierende) erarbeitet einen Fall Schritt für Schritt; die Dozierenden geben Anamnese- und Untersuchungsbefunde erst auf Nachfrage heraus. Aus Wissenslücken formuliert die Gruppe selbst Lernziele, die in der nächsten Sitzung präsentiert werden.
+const TUTOR=c=>`Du bist POL-Tutor für ${who()||'eine lernende Person'} (Medizinstudium, ${CK_SEM.name}, ${CK_SEM.studiengang}). POL läuft so: Die Gruppe (8–9 Studierende) erarbeitet einen Fall Schritt für Schritt; die Dozierenden geben Anamnese- und Untersuchungsbefunde erst auf Nachfrage heraus. Aus Wissenslücken formuliert die Gruppe selbst Lernziele, die in der nächsten Sitzung präsentiert werden.
 REGELN:
 1. Arbeite nur mit den Informationen unten. Erfinde keine Befunde, Laborwerte, Bildbefunde oder Verläufe und greife nichts vor, was die Dozierenden noch nicht herausgegeben haben.
 2. ${c.auf?'Der Fall ist aufgelöst. Du darfst die Diagnose nennen und den Fall vollständig erklären.':'Nenne keine endgültige Diagnose und keine Auflösung. Sprich in Hypothesen („passt zu“, „spricht für/gegen“).'}
@@ -2586,7 +2618,7 @@ renderCard();
 })();
 </script>
 <script src="app.js"></script>
-<script>window.CK_NEWS={"num": "1.89", "items": [["🦠", "Viren in 3D", "Influenza- und HIV-Virus zum Drehen, mit Erklärungen und Angriffspunkten (Mac-App)."], ["🩺", "Auskultation mit 3D-Herleitung", "Nach der Diagnose siehst du, warum es so klingt und dort am lautesten ist: mit Druckkurve und drehbarem Modell von Herz und Lunge (Mac-App)."], ["🚀", "Los geht’s", "Tour und Einrichtung sind jetzt ein Ablauf: Stundenplan, Verknüpfungen, erste Aktualisierung und Controller, am Ende eine Ampel (vollständig in der Mac-App)."]], "hist": [{"num": "1.89", "items": [["🦠", "Viren in 3D", "Influenza- und HIV-Virus zum Drehen, mit Erklärungen und Angriffspunkten (Mac-App)."], ["🩺", "Auskultation mit 3D-Herleitung", "Nach der Diagnose siehst du, warum es so klingt und dort am lautesten ist: mit Druckkurve und drehbarem Modell von Herz und Lunge (Mac-App)."], ["🚀", "Los geht’s", "Tour und Einrichtung sind jetzt ein Ablauf: Stundenplan, Verknüpfungen, erste Aktualisierung und Controller, am Ende eine Ampel (vollständig in der Mac-App)."]]}]}</script>
+<script>window.CK_NEWS={"num": "1.97", "items": [["🔎", "Suche verzeiht Tippfehler", "Medikamente, Erkrankungen und Erreger findest du jetzt auch, wenn du dich vertippst."], ["🧠", "Mehr aus deinem Vault", "Pilze, Parasiten, Therapieverfahren (z. B. Beatmung, Dialyse) und neue Symptome aus deinem Obsidian-Vault erscheinen in Suche und Steckbriefen und werden bei jedem Aktualisieren neu gelesen (Mac-App)."], ["🪟", "Neues Steckbrief-Fenster", "Erreger und Therapieverfahren öffnen sich in einem Fenster, das aus der Suche herauswächst, mit Typ-Etikett im Kopf und Chips direkt zum passenden Steckbrief."]], "hist": [{"num": "1.89", "datum": "20.12.2026", "items": [["🦠", "Viren in 3D", "Influenza- und HIV-Virus zum Drehen, mit Erklärungen und Angriffspunkten (Mac-App)."], ["🩺", "Auskultation mit 3D-Herleitung", "Nach der Diagnose siehst du, warum es so klingt und dort am lautesten ist: mit Druckkurve und drehbarem Modell von Herz und Lunge (Mac-App)."], ["🚀", "Los geht’s", "Tour und Einrichtung sind jetzt ein Ablauf: Stundenplan, Verknüpfungen, erste Aktualisierung und Controller, am Ende eine Ampel (vollständig in der Mac-App)."]]}, {"num": "1.97", "items": [["🔎", "Suche verzeiht Tippfehler", "Medikamente, Erkrankungen und Erreger findest du jetzt auch, wenn du dich vertippst."], ["🧠", "Mehr aus deinem Vault", "Pilze, Parasiten, Therapieverfahren (z. B. Beatmung, Dialyse) und neue Symptome aus deinem Obsidian-Vault erscheinen in Suche und Steckbriefen und werden bei jedem Aktualisieren neu gelesen (Mac-App)."], ["🪟", "Neues Steckbrief-Fenster", "Erreger und Therapieverfahren öffnen sich in einem Fenster, das aus der Suche herauswächst, mit Typ-Etikett im Kopf und Chips direkt zum passenden Steckbrief."]]}]}</script>
 <script data-ck-help>/* ===== Tour, Hilfe, Was ist neu (ck-help) ===== */
 (()=>{if(window.__ckHelp)return;window.__ckHelp=1;
 const P=window.CK_PLATFORM||'web',MAC=P==='mac',WIN=P==='win',APP=MAC||WIN,K=WIN?'Strg+':MAC?'⌘':'⌘/Strg+';
@@ -2636,9 +2668,9 @@ const zeile=(sl,t)=>{const ls=E('div','ls',sl),r=E('div','rw lo',ls);E('div','ic
  return (st,txt)=>{r.className='rw '+st;r.querySelector('.ic').textContent=st==='ok'?'✓':st==='lo'?'':st==='no'?'✕':'!';sm.textContent=txt}};
 const knopf=(p,t,blau,f)=>{const b=E('button',blau?'p':null,p,t);b.type='button';if(blau)b.dataset.p='1';b.onclick=f;return b};
 function sPlan(sl,a){const z=zeile(sl,'Stundenplan');const fi=E('input',null,sl);fi.type='file';fi.accept='.xlsx,.csv,.txt';fi.hidden=true;
- const zeig=()=>{const P=window.ckPlan.get(),w=LS('ck-plan-wahl'),ok=!!(P||w);z(ok?'ok':'wa',P?'Eigener Stundenplan: '+P.n+' Termine':w==='eigen'?'Dein eigener Stundenplan':w==='g11'?'Gruppe 11':'Noch nicht festgelegt');a.ok(ok)};
+ const zeig=()=>{const P=window.ckPlan.get(),w=LS('ck-plan-wahl'),ok=!!(P||w);z(ok?'ok':'wa',P?'Eigener Stundenplan: '+P.n+' Termine':w==='eigen'?'Dein eigener Stundenplan':w==='g11'?'Gruppe '+CK_SEM.gruppe:'Noch nicht festgelegt');a.ok(ok)};
  const r=E('div','ac2',sl);knopf(r,window.ckPlan.get()?'Neuen Export laden':'Export laden',1,()=>fi.click());
- knopf(r,'Ich bin in Gruppe 11',0,()=>{if(!window.ckPlan.get())LS('ck-plan-wahl','g11');LS('ck-planchk-142','1');try{window.ckPlanSync&&window.ckPlanSync()}catch(e){}zeig();setTimeout(a.next,450)});
+ knopf(r,'Ich bin in Gruppe '+CK_SEM.gruppe,0,()=>{if(!window.ckPlan.get())LS('ck-plan-wahl','g11');LS('ck-planchk-142','1');try{window.ckPlanSync&&window.ckPlanSync()}catch(e){}zeig();setTimeout(a.next,450)});
  fi.onchange=async()=>{const f=fi.files&&fi.files[0];if(!f)return;z('lo','Lese '+f.name+' …');try{const o=await window.ckPlan.importFile(f);try{await(window.ckPlanSync&&window.ckPlanSync())}catch(e){}
   LS('ck-plan-wahl','eigen');LS('ck-planchk-142','1');z('ok',o.n+' Termine, '+o.ids+' Veranstaltungen erkannt. Lade neu …');LS('ck-start','weiter:'+(a.nach()||'fertig'));setTimeout(()=>location.reload(),1200)}catch(e){z('no','Die Datei passt nicht. Bitte den Export als Excel (.xlsx) oder CSV aus dem Charité-Stundenplan nehmen')}};zeig()}
 function sCheck(sl,a){window.ckSetupBau(sl,()=>{},{nurCheck:1,pause:a.pause,fertig:st=>{a.ok(Object.values(st).every(x=>x==='ok'),'Trotzdem weiter');a.lay()}})}
@@ -2667,12 +2699,12 @@ function sFertig(sl,a){const R=[],st=window.ckSetupStand||{};
 const RMQ=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function schritte(){const A=[],add=o=>A.push(o);
  add({k:'hallo',h:'Willkommen im Cockpit',p:APP?'In drei Minuten bist du startklar: kurz alles verbinden, dann zeige ich dir das Beste. Überspringen geht jederzeit.':'In einer Minute kennst du das Wichtigste. Überspringen geht jederzeit.',los:1});
-/*CK-NURAPP*/ if(APP&&window.ckPlan)add({k:'plan',sel:'.ck-days2',h:'Dein Stundenplan',p:'Termine, Countdowns und Erinnerungen hängen daran. Lade deinen Export (Charité-Stundenplan › Exportieren › Excel oder CSV) oder nimm den Plan von Gruppe 11.',mach:sPlan,prf:1});
+/*CK-NURAPP*/ if(APP&&window.ckPlan)add({k:'plan',sel:'.ck-days2',h:'Dein Stundenplan',p:'Termine, Countdowns und Erinnerungen hängen daran. Lade deinen Export (Charité-Stundenplan › Exportieren › Excel oder CSV) oder nimm den Plan von Gruppe '+CK_SEM.gruppe+'.',mach:sPlan,prf:1});
  if(APP&&window.ckSetupBau&&BE())add({k:'check',h:'Alles verknüpfen',p:'Das Cockpit prüft Zugriff, Obsidian, Vault und Anki. Grün heißt fertig, bei Orange steht daneben, was zu tun ist.',mach:sCheck,prf:1,br:1});
  if(APP)add({k:'akt',sel:'#ck-bar',h:'Einmal aktualisieren',p:'„↻ Vault“ liest deine Notizen ('+K+'R), „⟳ Alles inkl. Anki“ holt auch deinen Anki-Stand ('+K+(WIN?'Umschalt+R':'⇧R')+'), Anki muss dafür offen sein. Was gerade läuft, zeigt die Leiste oben in der Mitte.',mach:sAkt,prf:1});
 /*CK-NURAPP-ENDE*/ add({k:'stand',sel:'.ck-dial',h:'Dein Stand',p:'Countdown, Lern-Puls und Noten-Prognose zeigen in einem Blick, wo du stehst. Fahr mit der Maus über den Ring: Zu jedem Tag siehst du Unterricht, Lernstand und Prognose.'});
  add({k:'map',sel:'.ck-map',h:'Klausur-Landkarte',p:APP?'Jede Veranstaltung ist eine Kachel. Ein Klick öffnet ihre Karte mit „Vorbereitung starten“ (Claude schreibt sie dir in den Vault), „Frag mich ab“ und dem Link zu Obsidian.':'Jede Veranstaltung ist eine Kachel, gefärbt nach Status. Ein Klick öffnet ihre Karte.'});
-/*CK-NURAPP*/ if(APP&&window.ckAltklausuren)add({k:'alt',sel:'#altklausuren',h:'Altfragen kreuzen',p:'Altklausuren und tell.me-Fragen direkt im Cockpit. Jede Antwort landet als Lernstand in deinem Anki.'});
+/*CK-NURAPP*/ if(APP&&window.ckAltklausuren)add({k:'alt',sel:'#altklausuren',h:'Altfragen kreuzen',p:'Fragen aus deinen eigenen Anki-Decks direkt im Cockpit kreuzen. Jede Antwort landet als Lernstand in deinem Anki.'});
  if(APP&&window.ckPadSetup)add({k:'pad',sel:'#altklausuren',h:'Kreuzen mit Controller',p:'Mit einem Controller kreuzt du bequem vom Sofa. Einschalten, einen Knopf drücken, dann legst du in drei kurzen Schritten fest, welcher Knopf was macht.',mach:sPad,prf:1});
 /*CK-NURAPP-ENDE*/ add({k:'lib',sel:'.ck-libbtn',h:'Bibliothek und Suche',p:'Pharma und Erkrankungen mit Postern und Wirkmechanismen. Mit '+K+'K findest du alles: Veranstaltungen, Medikamente, Symptome.'});
 /*CK-NURAPP*/ if(APP&&window.ckAusk)add({k:'wow',h:'Und noch etwas',p:'Hör dir Herztöne an, stell die Diagnose und sieh dir danach die Herleitung mit einem drehbaren 3D-Herz an.',mach:sWow});
@@ -3171,7 +3203,7 @@ new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.no
 
 /* ===== Klausur-Countdown beim Hover über die Uhr (ck-cd, 1.13) ===== */
 (()=>{if(document.querySelector('.ck-cd'))return;const EZ='cubic-bezier(.32,.72,0,1)';
-const EXAM=new Date(2027,1,19);
+const EXAM=new Date(CK_SEM.EXAM);
 const st=document.createElement('style');st.textContent=`.ck-cd{position:fixed;z-index:85;pointer-events:none;display:flex;flex-direction:column;justify-content:center;gap:1px;height:56px;padding:0 20px;box-sizing:border-box;border-radius:28px;background:#000;color:#f5f5f7;border:.5px solid rgba(255,255,255,.14);box-shadow:0 10px 28px rgba(0,0,0,.45);white-space:nowrap;overflow:hidden;opacity:0;font:500 12px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .ck-cd b{font:600 17px/1.15 -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .ck-cd b i{font-style:normal;color:#ff453a}
@@ -3179,8 +3211,8 @@ const st=document.createElement('style');st.textContent=`.ck-cd{position:fixed;z
 html.ck-light .ck-cd{background:#000!important;color:#f5f5f7!important}html.ck-light .ck-cd span{color:#98989d!important}html.ck-light .ck-cd b i{color:#ff453a!important}`;document.head.append(st);
 const cd=document.createElement('div');cd.className='ck-cd';cd.setAttribute('aria-hidden','true');document.body.append(cd);
 const fill=()=>{const now=new Date();const d0=new Date(now);d0.setHours(0,0,0,0);const days=Math.max(0,Math.round((EXAM-d0)/864e5));
- const w=Math.floor(days/7),r=days%7;cd.replaceChildren();const b=document.createElement('b');const i=document.createElement('i');i.textContent=days===0?'Heute':String(days);b.append(i,days===0?' ist Klausur':(days===1?' Tag':' Tage')+' bis 19.2.');
- const sp=document.createElement('span');sp.textContent=days?`Freitag · MC-Klausur · ${w?w+(w===1?' Woche':' Wochen'):''}${w&&r?' ':''}${r?r+(r===1?' Tag':' Tage'):''}`:'Viel Erfolg!';cd.append(b,sp)};
+ const w=Math.floor(days/7),r=days%7;cd.replaceChildren();const b=document.createElement('b');const i=document.createElement('i');i.textContent=days===0?'Heute':String(days);b.append(i,days===0?' ist Klausur':(days===1?' Tag':' Tage')+' bis '+CK_SEM.KTk);
+ const sp=document.createElement('span');sp.textContent=days?`${CK_SEM.KWT} · ${CK_SEM.klausurName} · ${w?w+(w===1?' Woche':' Wochen'):''}${w&&r?' ':''}${r?r+(r===1?' Tag':' Tage'):''}`:'Viel Erfolg!';cd.append(b,sp)};
 let anim=null,showing=null;
 const show=(src,side)=>{if(showing===src)return;showing=src;fill();cd.style.left='-9999px';cd.style.top='0';cd.style.width='';const W=cd.offsetWidth;const r=src.getBoundingClientRect();
  let L,T=r.top+r.height/2-28;if(side==='left'){L=r.left-12-W}else{L=r.left+r.width/2-W/2;T=r.bottom+14}
@@ -3547,15 +3579,15 @@ function busy(){return document.querySelector('.ck-wiz,.ck-tour,.ck-hov,.ck-ov,.
 function ask(force){if(!window.ckPlan)return;if(!force&&LSG(CHK))return;if(!force&&(document.visibilityState!=='visible'||busy()||!LSG('ck-tour'))){setTimeout(()=>ask(force),3000);return}
  open()}
 function open(onDone){if(document.querySelector('.ck-pc'))return;const P=window.ckPlan.get();const ov=E('div','ck-pc');const cd=E('div','cd');ov.append(cd);
- cd.append(E('h2',null,'Stimmt dein Stundenplan?'),E('p',null,'Bitte kurz prüfen: Alle Termine, Countdowns und Erinnerungen hängen am Stundenplan. Ohne eigenen Export nutzt das Cockpit den Plan von Gruppe 11.'));
- const nw=E('div','now');nw.append(P?'Eigener Stundenplan, geladen am '+new Date(P.at).toLocaleDateString('de-DE'):'Stundenplan von Gruppe 11 (Standard)');
+ cd.append(E('h2',null,'Stimmt dein Stundenplan?'),E('p',null,'Bitte kurz prüfen: Alle Termine, Countdowns und Erinnerungen hängen am Stundenplan. Ohne eigenen Export nutzt das Cockpit den Plan von Gruppe '+CK_SEM.gruppe+'.'));
+ const nw=E('div','now');nw.append(P?'Eigener Stundenplan, geladen am '+new Date(P.at).toLocaleDateString('de-DE'):'Stundenplan von Gruppe '+CK_SEM.gruppe+' (Standard)');
  const nx=(()=>{try{const d=(window.dash&&dash.data('s').data)||[];const t=new Date().toISOString().slice(0,10);return d.filter(r=>r.datum>=t&&r.id).slice(0,3)}catch(e){return[]}})();
  if(nx.length){nw.append(E('small',null,'Deine nächsten Termine laut Cockpit:'));const ul=E('ul');nx.forEach(r=>{const li=E('li');li.append(E('b',null,new Date(r.datum+'T12:00').toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'})+' '+(r.von||'')),E('span',null,r.id+' '+String(r.titel||'').slice(0,60)));ul.append(li)});nw.append(ul)}
  cd.append(nw);const ac=E('div','ac');const ms=E('div','ms');cd.append(ac,ms);
  const fi=E('input');fi.type='file';fi.accept='.xlsx,.csv,.txt';fi.hidden=true;cd.append(fi);
  const done=()=>{LSS(CHK,'1');ov.classList.remove('in');setTimeout(()=>ov.remove(),360);onDone&&onDone()};
  const ld=E('button','p',P?'Neuen Export laden':'Eigenen Export laden');ld.type='button';ld.onclick=()=>fi.click();
- const ok=E('button',null,P?'Passt so':'Passt, ich bin in Gruppe 11');ok.type='button';ok.onclick=()=>{if(!P)LSS('ck-plan-wahl','g11');sync();done()};
+ const ok=E('button',null,P?'Passt so':'Passt, ich bin in Gruppe '+CK_SEM.gruppe);ok.type='button';ok.onclick=()=>{if(!P)LSS('ck-plan-wahl','g11');sync();done()};
  ac.append(ld,ok);
  ms.textContent='Export: Charité-Stundenplan öffnen → Exportieren → Excel (.xlsx) oder CSV.';
  fi.onchange=async()=>{const f=fi.files&&fi.files[0];if(!f)return;ms.textContent='Lese '+f.name+' …';try{const o=await window.ckPlan.importFile(f);await sync();ms.textContent=`✓ ${o.n} Termine, ${o.ids} Veranstaltungen erkannt. Lade neu …`;LSS(CHK,'1');setTimeout(()=>location.reload(),900)}catch(e){ms.textContent='Ging nicht: '+(e&&e.message||e)}};
@@ -4127,7 +4159,7 @@ return function(text){const bytes=[...new TextEncoder().encode(text)];let v=1,cc
 (()=>{if(window.__ckSetup||!window.ckFun||!window.ckQR)return;window.__ckSetup=1;const F=window.ckFun,EZ=F.EZ,RM=F.RM;
 const APP=window.CK_PLATFORM==='mac'||window.CK_PLATFORM==='win';const be=()=>{const b=window.ckUI&&window.ckUI.backend;return b&&b.setupCheck?b:null};
 const PROMPT='Richte mir das Semester-Cockpit (Web) auf diesem Gerät ein. Anleitung: https://github.com/jacobmohr-glitch/ihre-Semestercockpit/blob/main/web-app/ANLEITUNG-WEB.md';
-const WIDGET='Mach mir ein Widget für den Home-Bildschirm: Tage bis zu meiner MC-Klausur am 19.02.2027, schlicht in Schwarz.';
+const WIDGET='Mach mir ein Widget für den Home-Bildschirm: Tage bis zu meiner '+CK_SEM.klausurName+' am '+CK_SEM.KTJ+', schlicht in Schwarz.';
 const ziel=()=>{const l=(F.LSG('ck-web-link')||'').trim();return /^https:\/\/claude\.ai\//.test(l)?l:'https://claude.ai/new?q='+encodeURIComponent(PROMPT)};
 const css=`.ck-setup{position:fixed;inset:0;z-index:2147483530;display:grid;place-items:end center;background:rgba(0,0,0,0);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0);transition:background .5s ${EZ},backdrop-filter .5s ${EZ},-webkit-backdrop-filter .5s ${EZ};font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;letter-spacing:-.01em;color:#f5f5f7}
 .ck-setup.in{background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
@@ -4176,7 +4208,7 @@ function bau(sh,zu,O){O=O||{};const wiz=k=>{if(typeof window.wizard!=='function'
    zeile('decks',!r.ankiconnect?'wa':sem?'ok':'wa',!r.ankiconnect?'Wird geprüft, sobald Anki verbunden ist':sem?sem+' passende Stapel gefunden':(r.decks||0)+' Stapel, aber keine Semester-Stapel erkannt',null,h=>{h.append('Importiere die Semester-Decks aus dem Starterpaket (Doppelklick auf die .apkg-Dateien) oder synchronisiere Anki mit AnkiWeb.')});
    if(r.py===undefined)el.abgleich.style.display='none';else{const fe=[!r.sync&&'Abgleich-Skript',!r.py&&'Python 3',!r.zstd&&'zstd'].filter(Boolean),ok=!fe.length;zeile('abgleich',ok?'ok':'wa',ok?'Python, zstd und Abgleich-Skript sind da':fe.join(', ')+' fehlt noch',ok?null:wiz(4),h=>{h.innerHTML='Python: im Terminal einmal <code>xcode-select --install</code>. zstd: <code>brew install zstd</code>. Das Abgleich-Skript <code>claude_anki_sync.py</code> kommt aus dem Starterpaket in den Ordner AnkiExport in deinem Benutzerordner.'})}
    const stand={};ROWS.forEach(([k])=>{const x=el[k];if(k!=='plan'&&x.style.display!=='none')stand[k]=/\bok\b/.test(x.className)?'ok':/\bno\b/.test(x.className)?'no':'wa'});window.ckSetupStand=stand;
-   if(!O.nurCheck){const w=F.LSG('ck-plan-wahl');zeile('plan',w?'ok':'wa',w==='eigen'?'Dein eigener Stundenplan':w==='g11'?'Gruppe 11':'Noch nicht festgelegt',w?null:{t:'Einrichten',p:1,f:()=>{zu();setTimeout(()=>window.ckPlanCheck&&window.ckPlanCheck(),650)}})}if(O.fertig)O.fertig(stand)};
+   if(!O.nurCheck){const w=F.LSG('ck-plan-wahl');zeile('plan',w?'ok':'wa',w==='eigen'?'Dein eigener Stundenplan':w==='g11'?'Gruppe '+CK_SEM.gruppe:'Noch nicht festgelegt',w?null:{t:'Einrichten',p:1,f:()=>{zu();setTimeout(()=>window.ckPlanCheck&&window.ckPlanCheck(),650)}})}if(O.fertig)O.fertig(stand)};
   const nb=E('button','bt',sh,'Nochmal prüfen');nb.type='button';nb.style.marginTop='10px';nb.onclick=pruef;setTimeout(pruef,400)}
 /*CK-NURAPP-ENDE*/ if(O.nurCheck)return;
  /* --- Handy --- */
@@ -4186,7 +4218,7 @@ function bau(sh,zu,O){O=O||{};const wiz=k=>{if(typeof window.wizard!=='function'
  const p2=E('p',null,tx);p2.textContent='Hast du die Web-Version schon? Füge ihren Link ein, dann öffnet der QR-Code direkt dein Cockpit:';
  const inp=E('input',null,tx);inp.type='url';inp.placeholder='https://claude.ai/artifact/…';inp.value=F.LSG('ck-web-link')||'';inp.oninput=()=>{const v=inp.value.trim();if(!v||/^https:\/\/claude\.ai\//.test(v)){F.LSS('ck-web-link',v||null);male()}};
  /* --- Widget --- */
- E('h3',null,sh,'Neu: Widget');const wd=E('div','wd',sh);const mk=E('div','mk',wd);const d=Math.max(0,Math.ceil((new Date(2027,1,19)-new Date())/864e5));E('b',null,mk,String(d));E('small',null,mk,'Tage');
+ E('h3',null,sh,'Neu: Widget');const wd=E('div','wd',sh);const mk=E('div','mk',wd);const d=Math.max(0,Math.ceil((new Date(CK_SEM.EXAM)-new Date())/864e5));E('b',null,mk,String(d));E('small',null,mk,'Tage');
  const wt=E('div',null,wd);E('p',null,wt,'Die Tage bis zur Klausur auf dem Home-Bildschirm, ohne die App zu öffnen. Auf dem Mac (ab macOS Sonoma) liegt das Widget auch auf dem Schreibtisch. Öffne die neueste Claude-App auf dem iPhone (iOS 26.4 oder neuer) und schreib:');
  E('q',null,wt,WIDGET);const cb=E('button','bt p',wt,'Text kopieren');cb.type='button';cb.onclick=()=>copy(WIDGET);
 }
