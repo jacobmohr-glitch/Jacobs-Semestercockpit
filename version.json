@@ -1,26 +1,13 @@
 {
- "version": "202612211614",
- "win": "202612211614",
- "web": "202612211614",
- "name": "1.137",
+ "version": "202612212021",
+ "win": "202612212021",
+ "web": "202612212021",
+ "name": "1.141",
  "notes": [
-  "Anki-Abgleich viel schneller (Starterpaket-Skript: ca. 15 min → ca. 10 s, gleiche Ergebnisse; vorher brach die App nach 5 min ab)",
-  "Erklär-Grafiken im Steckbrief: Schock, Herzinsuffizienz, Hepatitis B, NIV/COPD – zum Mitrechnen und Antippen (nur App)",
-  "Erklär-Grafiken: Aufklapp-Balken neu gestaltet; beim Schock durch ein Hindernis staut sich das Blut jetzt sichtbar davor",
-  "Kleines EKG bei Erkrankungen mit EKG-Veränderungen (nur App)",
-  "Suche wächst jetzt animiert aus der Lupe (nur App)",
-  "Vier weitere Erklär-Grafiken im Steckbrief: Herzklappen, Hormon-Regelkreis, Lungenfunktion und Spannungspneu – zum Mitrechnen (nur App)",
-  "EKG-Auflösung: Erklärung je Markierung wieder in voller Breite statt gequetscht (auch Windows/Web); Steckbrief-Karten passen auch in schmale Fenster",
-  "Einrichtung ohne Terminal: „Alles einrichten“ installiert Obsidian, Vault aus dem Starterpaket (Downloads), Anki, AnkiConnect und Python selbst; Los geht’s mit M2-Paket-Fund und Schritt „Lernen mit Claude“",
-  "Erinnerung ans neue M2-Wissenspaket Nr. 3 (Inhalte fachlich geprüft und korrigiert)",
-  "Kleine Token-Grafik im Support-Bereich ganz unten: wie viele Tokens ins Projekt geflossen sind (claude.ai-Projekt + Claude Code)",
-  "Token-Grafik neu: eine große Zahl, die beim Hinscrollen hochzählt; mit der Maus darüber erscheinen Vergleiche (Kosten, Buchseiten, Lesejahre)",
-  "Token-Zahl kompakter und in Gold, Vergleiche direkt sichtbar statt beim Darüberfahren",
-  "Controller-Zeichnung neu: flache L1-, R1-, L2- und R2-Tasten, Touchpad, rundes Steuerkreuz",
-  "Token-Zahl in Uhr-Gold, ohne Kasten, Rest klein in einer Zeile",
-  "Schneller: „Alles inkl. Anki“ kopiert nur noch geänderte Vault-Dateien, Volltext-Suche wird nur bei Änderungen neu gebaut, Start liest das Wissensnetz nicht doppelt",
-  "Goldene Token-Zahl zählt jedes Mal neu hoch, wenn sie ins Bild kommt",
-  "Präsentationsmodus jetzt für alle (Mac und Windows): Live-Tour durchs Cockpit mit Spotlight und Mitmach-Szenen, Start über die Suche „Präsentation“ (fasst 1.120–1.127 zusammen)"
+  "Wissenspaket und Einrichtung klappen jetzt auch auf Macs ohne Obsidian in iCloud: Der Vault liegt dann in Dokumente/Charite",
+  "Update-Fenster: eine lange „Was ist neu“-Liste lässt sich jetzt scrollen, die Knöpfe bleiben sichtbar",
+  "Medikamente mit gleichem Wirkmechanismus auf einer Seite, mit Grafik und Unterschieden; Medikamentenseite aufgeräumt; in der Daily-Auflösung alle Schemata nochmal ansehen",
+  "WhatsApp-Support: bei „Feedback & Vorschläge“ neuer grüner Knopf „Per WhatsApp“, öffnet den Chat mit dem Cockpit-Support (+49 1520 4503472) samt deinem Text"
  ],
- "news": false
+ "news": true
 }
