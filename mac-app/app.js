@@ -512,8 +512,148 @@ function haengen(ov){
  new MutationObserver(sync).observe(ov,{childList:true,subtree:true});sync()}
 new MutationObserver(l=>{for(const m of l)for(const n of m.addedNodes)if(n.classList&&n.classList.contains('ck-ausk'))haengen(n)}).observe(document.body,{childList:true});
 window.ckAuskAuswertung=baue;
+window.ckAusk3D={renderer,TS,mat,hex};
 })();
 /* CK-AUSK3D-ENDE */
+/* CK-EKG3D: 3D-Erklärung zum EKG (nur Mac-App). Gleicher Herzvektor wie das EKG-Papier: Erregung am Herzen, Summenpfeil, Blickrichtung der Ableitung, Kurve läuft mit. Quelle: konzepte/ekg/ekg3d.js */
+(()=>{if(window.ckEkg3D)return;
+const EZ='cubic-bezier(.32,.72,0,1)',RM=matchMedia('(prefers-reduced-motion:reduce)').matches,PI=Math.PI;
+const E=(t,c,p,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;if(p)p.append(e);return e};
+const css=`.ck-e3{margin-top:18px;padding-top:16px;border-top:.5px solid rgba(255,255,255,.08);animation:ckAuskIn .5s ${EZ} both}
+.ck-e3 h3{margin:0 0 6px;font-size:13px;font-weight:600;color:#98989d;text-transform:uppercase;letter-spacing:.04em}
+.ck-e3 .g2{display:grid;grid-template-columns:1.05fr 1fr;gap:12px}@media (max-width:760px){.ck-e3 .g2{grid-template-columns:1fr}}
+.ck-e3 .bx{background:#000;color:#f5f5f7;border-radius:16px;padding:10px;position:relative;min-width:0}.ck-e3 canvas{display:block;width:100%}
+.ck-e3 .d3{height:380px;touch-action:none;cursor:grab}.ck-e3 .ph{position:absolute;left:14px;top:12px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:rgba(120,120,128,.28);pointer-events:none;font-variant-numeric:tabular-nums}
+.ck-e3 .lb{position:absolute;font-size:11.5px;font-weight:700;color:#64d2ff;transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap}
+.ck-e3 .bar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}.ck-e3 .bar button{all:unset;cursor:pointer;padding:6px 12px;border-radius:999px;background:rgba(120,120,128,.24);font-size:12.5px;font-weight:600;transition:background .2s,transform .15s ${EZ}}.ck-e3 .bar button:hover{background:rgba(120,120,128,.36)}.ck-e3 .bar button:active{transform:scale(.95)}.ck-e3 .bar button.s{background:#0a84ff;color:#fff}
+.ck-e3 .ab{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:8px}.ck-e3 .ab button{all:unset;cursor:pointer;min-width:30px;text-align:center;padding:4px 8px;border-radius:8px;background:#1c1c1e;font-size:12px;font-weight:600;color:#c7c7cc;transition:background .2s}.ck-e3 .ab button.s{background:#64d2ff;color:#000}
+.ck-e3 .leg{font-size:12px;color:#98989d;line-height:1.6;margin-top:8px;text-align:center}.ck-e3 .leg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 4px 0 10px}
+.ck-e3 .now{font-size:13.5px;line-height:1.45;padding:8px 4px 0;min-height:40px}.ck-e3 .now b{color:#ffd60a}
+.ck-e3 .stp{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}@media (max-width:760px){.ck-e3 .stp{grid-template-columns:1fr}}
+.ck-e3 .cd{background:#2c2c2e;border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.5}.ck-e3 .cd b{display:block;font-size:15px;margin-bottom:3px}.ck-e3 .mk{margin-top:10px;background:rgba(10,132,255,.16)}
+html.ck-light .ck-e3 .cd{background:#f2f2f7;color:#1d1d1f}html.ck-light .ck-e3 .mk{background:#e5f1ff}html.ck-light .ck-e3{border-color:rgba(0,0,0,.1)}html.ck-light .ck-e3 canvas{filter:none!important}`;
+E('style',null,document.head,css).id='ck-e3-css';
+const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255),mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+const WAND=hex('#c25a52'),GELB=hex('#ffd60a'),BLAU=hex('#64d2ff'),WEISS=hex('#f5f5f7'),GRAU=hex('#48484a'),ROT=hex('#ff453a'),CYAN=hex('#64d2ff'),LILA=hex('#5e5ce6');
+const K3={LV:[.27,-.28,0],RV:[-.14,-.32,0],RA:[-.33,.16,0],LA:[.29,.21,-.05]};
+const O=[.05,-.12,0];/* Herzmitte = Fuß des Summenpfeils */
+const ZT=v=>[v[0],-v[1],v[2]];/* EKG-Koordinaten (y nach unten) → Modell (y nach oben) */
+/* Leitungssystem */
+const SA=[-.37,.36,.06],AVK=[-.07,.04,.01],HIS=[.02,-.06,0],SEP=[.06,-.4,0];
+const BAHN={vorhof:[SA,[-.22,.2,.05],AVK],bach:[SA,[-.05,.3,0],[.3,.26,-.05]],his:[AVK,HIS],lb:[HIS,[.1,-.2,-.02],[.22,-.5,0]],lbl:[HIS,[.2,-.12,.02],[.45,-.3,0]],rb:[HIS,[-.03,-.25,.04],[-.16,-.54,.05]],kent:[[.42,.12,-.04],[.48,-.02,0]]};
+/* Szene je Bild */
+const SZ={lsb:{start:[-.12,-.3,.02],tempo:.75,cut:['lb','lbl']},rsb:{start:[.16,-.28,0],cut:['rb']},lahb:{start:[.12,-.45,0],cut:['lbl']},
+ avb3:{cut:['his'],start:[-.14,-.5,.04],tempo:.7},wpw:{kent:1,start:[.46,-.04,0]},lvh:{dick:{LV:1.13}},rvh:{dick:{RV:1.2,RA:1.15}},le:{dick:{RV:1.22}},pmitrale:{dick:{LA:1.3}},
+ stemi_vw:{narbe:[.14,-.18,.3,.24],st:1},stemi_hw:{narbe:[.12,-.55,-.02,.24],st:1},altinfarkt:{narbe:[.12,-.55,-.02,.22],alt:1},nstemi:{innen:1,st:1},
+ perikarditis:{sack:ROT,st:1},niedervolt:{sack:BLAU,pendel:1},brugada:{narbe:[-.12,-.05,.26,.16],st:1},
+ ves:{fokus:[-.16,-.52,.05]},vt:{fokus:[.36,-.45,0]},vf:{chaos:'kammer'},vhf:{chaos:'vorhof'},flattern:{kreis:1},
+ hyperk:{ap:'hyperk'},hypok:{ap:'hypok'},digitalis:{ap:'digitalis'},lqts:{ap:'lqts'},hypotherm:{ap:'hypotherm'}};
+const RHY=['vhf','flattern','avb1','avb2wb','avb2m2','avb3','ves','vt','vf','sinustachy','sinusbrady','niedervolt'];
+/* Aktionspotential (vereinfacht): Ruhe, Aufstrich, Plateau, Repolarisation */
+const AP={normal:{r:-90,s:30,p:250,k:1},hyperk:{r:-70,s:15,p:190,k:1.8,t:'Kalium hoch: Ruhepotential weniger negativ, langsamerer Aufstrich, schnelle steile Repolarisation'},hypok:{r:-98,s:30,p:300,k:.55,t:'Kalium niedrig: Repolarisation langsam und lang gezogen (flaches T, U-Welle)'},
+ digitalis:{r:-90,s:28,p:175,k:1,t:'Digitalis: kürzeres, abgesacktes Plateau (Mulde, kurze QT)'},lqts:{r:-90,s:30,p:380,k:.9,t:'Long-QT: Plateau viel zu lang, die Zelle bleibt lange erregt'},hypotherm:{r:-88,s:26,p:360,k:.7,t:'Kälte: alles langsamer, Plateau verlängert'}};
+function apKurve(k,t){const a=AP[k];if(t<0)return a.r;if(t<4)return a.r+(a.s-a.r)*t/4;if(t<20)return a.s-(a.s-5)*(t-4)/16;if(t<a.p)return 5-(k==='digitalis'?25:10)*(t-20)/(a.p-20);const d=(t-a.p)/(90/a.k);return d>=1?a.r:(k==='digitalis'?-20:-5)+(a.r-(k==='digitalis'?-20:-5))*sm(d)}
+function ckEkg3D(G){const A=window.ckAusk3D,EK=window.ckEKG;if(!A||!EK||!G)return null;const id=G.id,t3=EK.TX[id]||EK.TX.normal,sz=SZ[id]||{},M=G.meta;
+ const sec=E('section','ck-e3');E('h3',null,sec,'3D · So entsteht diese Kurve');
+ const g=E('div','g2',sec),l=E('div','bx',g),r=E('div','bx',g);
+ const c3=E('canvas','d3',l),ph=E('div','ph',l),lbP=E('div','lb',l),bar=E('div','bar',l),leg=E('div','leg',l);
+ leg.innerHTML=`<i style="background:#ffd60a"></i>erregt<i style="background:#c25a52"></i>in Ruhe<i style="background:#ff9f0a"></i>Summenpfeil<i style="background:#64d2ff"></i>Blickrichtung der Ableitung`+(sz.narbe||sz.innen?`<i style="background:#8e8e93"></i>${sz.alt?'Narbe':'Ischämie'}`:'')+(sz.cut?`<i style="background:#ff453a"></i>blockiert`:'')+(sz.kent?`<i style="background:#64d2ff"></i>Kent-Bündel`:'')+'<br>Schema · ziehen zum Drehen';
+ const ab=E('div','ab',r),c2=E('canvas',null,r),now=E('div','now',r);
+ let R=null;try{R=A.renderer(c3)}catch(e){console.error(e)}if(!R){l.remove()}
+ let lead=EK.LN.indexOf((EK.K[id]||{}).l||'II'),yaw=.35,pitch=.12,drag=null,auf=!RM,lang=!RHY.includes(id),gesund=false,last=0,seen=false;
+ const N0=EK.gen('normal');
+ EK.LN.forEach((n,i)=>{const b=E('button',i===lead?'s':null,ab,n);b.type='button';b.onclick=()=>{lead=i;[...ab.children].forEach((z,j)=>z.classList.toggle('s',j===i))}});
+ const knopf=(txt,fn,s)=>{const b=E('button',s?'s':null,bar,txt);b.type='button';b.onclick=()=>fn(b);return b};
+ knopf(auf?'⏸ Pause':'▶ Abspielen',b=>{auf=!auf;b.textContent=auf?'⏸ Pause':'▶ Abspielen'});
+ knopf('Ein Schlag in Zeitlupe',b=>{lang=!lang;b.classList.toggle('s',lang)},lang);
+ if(id!=='normal')knopf('Gesund zum Vergleich',b=>{gesund=!gesund;b.classList.toggle('s',gesund)});
+ /* Zeitfenster */
+ const tb=M.beat||G.beats[2]||{q:2000,p:null},von=lang?Math.max(0,(tb.p!=null?tb.p:tb.q-200)-60):0,bis=lang?Math.min(G.ms-10,tb.q+G.qT+(G.m.U?180:90)):G.ms-10;
+ let t=von;const tempo=lang?.16:.55;
+ c3.onpointerdown=e=>{drag=[e.clientX,e.clientY];try{c3.setPointerCapture(e.pointerId)}catch(_){}e.stopPropagation()};
+ c3.onpointermove=e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.01;pitch=Math.max(-.9,Math.min(.9,pitch+(e.clientY-drag[1])*.008));drag=[e.clientX,e.clientY]};
+ c3.onpointerup=c3.onpointercancel=()=>drag=null;
+ for(const ev of['pointerdown','pointermove'])sec.addEventListener(ev,e=>e.stopPropagation());
+ const st=E('div','stp',sec);const karte=(t,x)=>{const c=E('div','cd',st);E('b',null,c,t);E('div',null,c,x);return c};
+ karte('Am Herzen passiert',t3.k);karte('Darum sieht die Kurve so aus',t3.w);
+ let apc=null;if(sz.ap){const c=E('div','cd',sec);c.style.marginTop='10px';E('b',null,c,'Aktionspotential einer Kammerzelle');apc=E('canvas',null,c);apc.style.cssText='width:100%;height:150px;margin-top:6px';E('div',null,c,AP[sz.ap].t).style.cssText='font-size:13px;color:#98989d;margin-top:4px'}
+ const mk=E('div','cd mk',sec);E('b',null,mk,'Merke');E('div',null,mk,t3.m);
+ /* Zustand der Erregung zur Zeit t */
+ const letzte=(arr,t)=>{let b=null;for(const x of arr)if(x<=t)b=x;return b};
+ function zustand(t){const Gx=gesund?N0:G,qs=Gx.beats.map(b=>b.q),ps=Gx.beats.filter(b=>b.p!=null).map(b=>b.p).concat(Gx.atr||[]).sort((a,b)=>a-b);
+  const tt=gesund?(t-(tb.q)+ (N0.meta.beat?N0.meta.beat.q:1000)):t;const q=letzte(qs,tt),p=letzte(ps,tt),b=q!=null?Gx.beats[qs.indexOf(q)]:null,v=b&&b.k==='v'?Gx.V:Gx.m;
+  const vd=q==null?0:sm((tt-q)/(v.qd||90)),vr=q==null?1:sm((tt-q-v.T.c+v.T.w1)/(v.T.w1+2*v.T.w2));const ad=p==null?0:sm((tt-p)/100),ar=p==null?1:sm((tt-p-180)/140);
+  return{tt,Gx,q,p,b,ven:q==null?0:vd*(1-vr),vprog:q==null?0:(tt-q)/(v.qd||90),atr:p==null?0:ad*(1-ar),aprog:p==null?0:(tt-p)/100,ektop:b&&b.k==='v'}}
+ const vec=(Gx,tt)=>{const i=Math.max(0,Math.min(Gx.n-1,Math.round(tt*Gx.fs/1000)));return[Gx.X[i],Gx.Y[i],Gx.Z[i]]};
+ const TS=A.TS;const ball=(p,rr,col,o)=>R.d('ball',TS(p,rr),col,Object.assign({flat:true},o||{}));
+ const linie=(P,col,rr,a)=>{for(let k=0;k<P.length-1;k++){const n=Math.max(2,Math.round(Math.hypot(...P[k+1].map((c,i)=>c-P[k][i]))/.025));for(let j=0;j<n;j++){const u=j/n;ball(P[k].map((c,i)=>c+(P[k+1][i]-c)*u),rr,col,{a:a==null?1:a})}}};
+ const lauf=(P,u)=>{const L=[];let s=0;for(let i=1;i<P.length;i++){const d=Math.hypot(...P[i].map((c,k)=>c-P[i-1][k]));L.push(d);s+=d}let x=Math.max(0,Math.min(1,u))*s;for(let i=0;i<L.length;i++){if(x<=L[i])return P[i].map((c,k)=>c+(P[i+1][k]-c)*x/L[i]);x-=L[i]}return P[P.length-1]};
+ let spur=[];
+ function szene(Z){const Gx=Z.Gx,szx=gesund?{}:sz,pend=szx.pendel&&Z.b&&(Gx.beats.indexOf(Z.b)%2)?.06:0;
+  const off=[pend,0,0];const P=p=>p.map((c,i)=>c+off[i]);
+  /* Wände: Farbe nach Erregung, Ausbreitung als Fleck */
+  const start=szx.fokus&&Z.ektop?szx.fokus:(szx.start||[.04,-.16,0]),vr=Math.max(0,Math.min(1.3,Z.vprog*(szx.tempo||1)))*.95;
+  for(const k in K3){const vent=k[1]==='V',s=(szx.dick&&szx.dick[k])||1,wert=vent?Z.ven:Z.atr;let col=mix(WAND,GELB,vent?Z.ven*(Z.vprog>1?1:.25):wert);
+   const spot=vent?[[...P(start),Z.vprog<1.15?Math.max(.001,vr):.001]]:[[...P(SA),Z.aprog<1.1?Math.max(.001,Z.aprog*.9):.001]];
+   if(szx.chaos==='vorhof'&&!vent){col=mix(WAND,GELB,.25+.2*Math.sin(Z.tt*.05))}
+   R.d('o'+k,A.TS(off,s,K3[k]),col,{a:.42,rim:.5,spot,sc:GELB})}
+  /* Narbe / Ischämie als Überzug */
+  if(szx.narbe)R.d('oLV',A.TS(off,(szx.dick&&szx.dick.LV)||1,K3.LV),GRAU,{a:0,spot:[[...P(szx.narbe.slice(0,3)),szx.narbe[3]]],sc:szx.alt?hex('#3a3a3c'):hex('#8e8e93')});
+  if(szx.narbe&&id==='brugada')R.d('oRV',A.TS(off,1,K3.RV),GRAU,{a:0,spot:[[...P(szx.narbe.slice(0,3)),szx.narbe[3]]],sc:hex('#8e8e93')});
+  if(szx.innen)R.d('iLV',A.TS(off,1,K3.LV),hex('#8e8e93'),{a:.55});
+  if(szx.sack)R.d('ball',A.TS([.03+off[0],-.12,0],[.64,.64,.5]),szx.sack,{a:.12,rim:.55});
+  /* Leitungssystem */
+  const cut=szx.cut||[];for(const k in BAHN){if(k==='kent'&&!szx.kent)continue;linie(BAHN[k].map(P),cut.includes(k)?ROT:k==='kent'?CYAN:WEISS,.011,cut.includes(k)?.9:.55)}
+  /* Funken: Sinusknoten → AV-Knoten → His → Schenkel */
+  if(Z.p!=null&&!(szx.chaos==='vorhof')&&id!=='flattern'){const u=(Z.tt-Z.p)/80;if(u>=0&&u<=1){ball(P(lauf(BAHN.vorhof,u)),.03,GELB);ball(P(lauf(BAHN.bach,u)),.025,GELB)}
+   const pr=Z.b&&Z.b.p===Z.p?Z.b.q-Z.p:null;if(u>1&&(pr==null||Z.tt<Z.p+pr-35))ball(P(AVK),.03+.01*Math.sin(Z.tt*.03),GELB)}
+  if(Z.q!=null&&!Z.ektop&&!cut.includes('his')){const u=(Z.tt-Z.q+35)/60;if(u>=0&&u<=1){const a=u<.5?lauf(BAHN.his,u*2):null;if(a)ball(P(a),.03,GELB);else{for(const k of['lb','lbl','rb'])if(!cut.includes(k))ball(P(lauf(BAHN[k],(u-.5)*2)),.028,GELB)}}}
+  if(szx.kent&&Z.p!=null){const u=(Z.tt-Z.p-60)/40;if(u>=0&&u<=1)ball(P(lauf(BAHN.kent,u)),.03,CYAN)}
+  if(szx.kreis){const a=Z.tt/200*2*PI;ball(P([-.28+.15*Math.cos(a),-.05+.15*Math.sin(a),.08]),.032,GELB)}
+  if(szx.chaos==='vorhof'){for(let i=0;i<6;i++){const a=Z.tt*.011*(1+i*.37)+i*2.1;const c=i%2?K3.RA:K3.LA;ball(P([c[0]+.1*Math.cos(a),c[1]+.08*Math.sin(a*1.3),c[2]+.08]),.02,GELB,{a:.8})}}
+  if(szx.chaos==='kammer'){for(let i=0;i<9;i++){const a=Z.tt*.012*(1+i*.29)+i*1.7;const c=i%2?K3.RV:K3.LV;ball(P([c[0]+.13*Math.cos(a),c[1]+.12*Math.sin(a*1.2),c[2]+.1*Math.sin(a)]),.024,GELB,{a:.85})}}
+  /* Summenpfeil + Spur (Vektorschleife) */
+  const v=ZT(vec(Gx,Z.tt)),S=.34,tip=O.map((c,i)=>c+v[i]*S+off[i]),len=Math.hypot(...v);
+  if(len>.015){const n=Math.max(2,Math.round(len*S/.022));for(let j=1;j<=n;j++){const u=j/n;ball(P(O.map((c,i)=>c+v[i]*S*u)),.014,hex('#ff9f0a'))}ball(tip,.034,hex('#ff9f0a'))}
+  spur.push(tip);if(spur.length>46)spur.shift();spur.forEach((q,i)=>ball(q,.008+.006*i/spur.length,hex('#ff9f0a'),{a:.15+.5*i/spur.length}));
+  /* Ableitung: Achse, Pluspol, Schatten des Pfeils auf der Achse */
+  const L=ZT(EK.LDIR[lead]);for(let j=-14;j<=14;j++)if(j%2===0)ball(P(O.map((c,i)=>c+L[i]*.06*j)),j===14?.03:.009,CYAN,{a:j===14?1:.6});
+  const pr=v[0]*L[0]+v[1]*L[1]+v[2]*L[2];ball(P(O.map((c,i)=>c+L[i]*pr*S)),.026,CYAN);
+  return{plus:P(O.map((c,i)=>c+L[i]*.9)),pr}}
+ function kurve(Z){const d=Math.min(2,devicePixelRatio||1),w=c2.clientWidth,h=300;if(!w)return;if(c2.width!==Math.round(w*d)){c2.width=Math.round(w*d);c2.height=Math.round(h*d)}c2.style.height=h+'px';
+  const x=c2.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);
+  const t0=lang?von:Math.max(0,Z.tt-2600),t1=lang?bis:t0+2800,X=tt=>8+(tt-t0)/(t1-t0)*(w-16),Y=v=>h*.55-v*(lang?110:80);
+  x.strokeStyle='rgba(255,69,58,.16)';x.lineWidth=1;const mmPx=(w-16)/((t1-t0)/40);if(mmPx>3){x.beginPath();for(let m=0;m*mmPx<w;m+=5){x.moveTo(8+m*mmPx,0);x.lineTo(8+m*mmPx,h)}for(let yy=h*.55%(mmPx*5);yy<h;yy+=mmPx*5){x.moveTo(0,yy);x.lineTo(w,yy)}x.stroke()}
+  x.fillStyle='#98989d';x.font='600 12px -apple-system,system-ui';x.fillText('Ableitung '+EK.LN[lead]+(lang?' · ein Schlag in Zeitlupe':' · laufender Streifen'),10,16);
+  const zeichne=(Gx,dt,col,dash)=>{x.strokeStyle=col;x.lineWidth=2;x.setLineDash(dash||[]);x.beginPath();let f=true;for(let tt=t0;tt<=Math.min(t1,lang?t1:Z.tt);tt+=4){const i=Math.round((tt+dt)*Gx.fs/1000);if(i<0||i>=Gx.n)continue;const yy=Y(Gx.L[lead][i]);f?x.moveTo(X(tt),yy):x.lineTo(X(tt),yy);f=false}x.stroke();x.setLineDash([])};
+  if(gesund)zeichne(G,0,'rgba(152,152,157,.6)',[4,4]);
+  const Gx=gesund?N0:G,dt=gesund?((N0.meta.beat?N0.meta.beat.q:1000)-tb.q):0;zeichne(Gx,dt,'#f5f5f7');
+  if(lang){x.strokeStyle='#30d158';x.lineWidth=2;x.beginPath();x.moveTo(X(Z.tt-dt),22);x.lineTo(X(Z.tt-dt),h-6);x.stroke()}
+  const i=Math.round(Z.tt*Gx.fs/1000),yv=Y(Gx.L[lead][Math.max(0,Math.min(Gx.n-1,i))]);x.fillStyle='#64d2ff';x.beginPath();x.arc(X(Z.tt-dt),yv,5,0,7);x.fill()}
+ function apZeichnen(){if(!apc)return;const d=Math.min(2,devicePixelRatio||1),w=apc.clientWidth,h=150;if(!w)return;if(apc.width!==Math.round(w*d)){apc.width=Math.round(w*d);apc.height=Math.round(h*d)}const x=apc.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);
+  const X=t=>30+(t+30)/560*(w-40),Y=v=>12+(40-v)/145*(h-30);x.fillStyle='#98989d';x.font='600 11px -apple-system,system-ui';x.fillText('+30 mV',0,Y(30)+4);x.fillText('−90',6,Y(-90)+4);
+  const k=(key,col,dash)=>{x.strokeStyle=col;x.lineWidth=2.2;x.setLineDash(dash||[]);x.beginPath();for(let t=-30;t<=530;t+=2){const v=apKurve(key,t);t===-30?x.moveTo(X(t),Y(v)):x.lineTo(X(t),Y(v))}x.stroke();x.setLineDash([])};
+  k('normal','rgba(152,152,157,.8)',[4,4]);k(sz.ap,'#ffd60a');x.fillStyle='#98989d';x.fillText('— gesund',w-150,14);x.fillStyle='#ffd60a';x.fillText('— '+(EK.K[id].n.split(' (')[0]),w-90,14)}
+ function text(Z,pr){const ms=Math.round(Z.tt-(Z.q!=null?Z.q:0));let s='';const v=gesund?N0.m:G.m,ex=Z.ektop?G.V:null,qd=ex?ex.qd:v.qd;
+  if(sz.chaos==='kammer'&&!gesund)s='Chaos in den Kammern: Der Pfeil springt ziellos, keine geordnete Erregung.';
+  else if(Z.q!=null&&Z.tt-Z.q<qd)s=(Z.ektop?'<b>Extraschlag aus der Kammer</b>: Die Erregung kriecht langsam durch die Muskulatur.':'<b>QRS</b>: Die Kammern werden erregt.')+' Der Pfeil zeigt jetzt '+(pr>.05?'auf die Ableitung zu, die Kurve geht hoch.':pr<-.05?'von der Ableitung weg, die Kurve geht runter.':'quer zur Ableitung, kaum Ausschlag.');
+  else if(Z.q!=null&&Z.tt-Z.q<(ex||v).T.c-(ex||v).T.w1)s='<b>ST-Strecke</b>: Alle Kammerzellen sind gleich erregt.'+(sz.st&&!gesund?' Aber der Verletzungsstrom der kranken Stelle hält den Pfeil fest: Die Linie bleibt '+(pr>0?'oben (ST-Hebung).':'unten (ST-Senkung).'):' Kein Pfeil, Linie auf null.');
+  else if(Z.q!=null&&Z.tt-Z.q<(ex||v).T.c+2.5*(ex||v).T.w2)s='<b>T-Welle</b>: Die Kammern laden sich wieder auf (Repolarisation), von außen nach innen.'+(pr>.03?' Pfeil zur Ableitung: T positiv.':pr<-.03?' Pfeil weg: T negativ.':'');
+  else if(Z.p!=null&&Z.tt-Z.p<120&&(Z.q==null||Z.p>Z.q))s='<b>P-Welle</b>: Die Vorhöfe werden vom Sinusknoten aus erregt.';
+  else if(Z.p!=null&&(Z.q==null||Z.p>Z.q))s='<b>PQ-Strecke</b>: Die Erregung wartet im AV-Knoten. Kaum Muskel aktiv, Linie flach.';
+  else s=sz.chaos==='vorhof'&&!gesund?'Die Vorhöfe flimmern: viele kleine Pfeile, die Grundlinie zittert.':sz.kreis&&!gesund?'Die Flatterwelle kreist im rechten Vorhof: Sägezahn-Grundlinie.':'Pause: Alles in Ruhe, die Linie liegt auf null.';
+  if(now.innerHTML!==s)now.innerHTML=s}
+ function tick(ts){if(!sec.isConnected){if(seen){R&&R.weg();return}}else seen=true;requestAnimationFrame(tick);const dt=Math.min(50,ts-last||16);last=ts;if(!c2.clientWidth)return;
+  if(auf){t+=dt*tempo;if(t>bis){t=von;spur=[]}}
+  const Z=zustand(t);ph.textContent=(lang?'Zeitlupe · ':'')+(Math.round(t)/1000).toFixed(2).replace('.',',')+' s';
+  let pr=0;if(R){const o=szene(Z);pr=o.pr;R.flush(yaw,pitch,1.05,[0,-.08,0]);const q=R.px(o.plus,yaw,pitch,1.05,[0,-.08,0]);lbP.style.left=(c3.offsetLeft+q[0])+'px';lbP.style.top=(c3.offsetTop+q[1]-16)+'px';lbP.textContent='+ '+EK.LN[lead]}
+  kurve(Z);text(Z,pr);apZeichnen()}
+ requestAnimationFrame(tick);
+ return sec}
+window.ckEkg3D=ckEkg3D;
+})();
+/* CK-EKG3D-ENDE */
 /* Mac-App: liest den Obsidian-Vault direkt und rechnet den Export selbst */
 (async()=>{
 const VAULT='~/Library/Mobile Documents/iCloud~md~obsidian/Documents/Charite';
@@ -581,13 +721,13 @@ async function ankiHeute(){
   await fs.mkdir(CACHE,{recursive:true});const db=CACHE+'/c.db';
   await sh(`cp ${q(col)} ${q(db)} && (if [ -f ${q(col+'-wal')} ]; then cp ${q(col+'-wal')} ${q(db+'-wal')}; else rm -f ${q(db+'-wal')}; fi)`);
   const n=new Date(),d=new Date(n.getFullYear(),n.getMonth(),n.getDate(),4);if(n<d)d.setDate(d.getDate()-1);
-  const r1=await sh(`sqlite3 -json ${q(db)} ${q('select c.did as did, count(*) as wdh, count(distinct r.cid) as karten from revlog r join cards c on c.id=r.cid where r.id>='+d.getTime()+' and r.type<4 group by c.did')}`);
+  const r1=await sh(`sqlite3 -json ${q(db)} ${q('with n as (select cid from revlog where type<4 group by cid having min(id)>='+d.getTime()+') select c.did as did, count(*) as wdh, count(distinct r.cid) as karten, count(distinct case when r.cid in (select cid from n) then r.cid end) as neu from revlog r join cards c on c.id=r.cid where r.id>='+d.getTime()+' and r.type<4 group by c.did')}`);
   if(r1.code!==0)throw new Error('Anki-Sammlung nicht lesbar: '+(r1.stderr||'').slice(0,120));
   const rows=r1.stdout.trim()?JSON.parse(r1.stdout):[];const names={};
   const r2=await sh(`sqlite3 -json ${q(db)} ${q('select id,name from decks')}`);
   if(r2.code===0&&r2.stdout.trim())JSON.parse(r2.stdout).forEach(x=>names[x.id]=x.name);
   else{const r3=await sh(`sqlite3 ${q(db)} ${q('select decks from col')}`);try{const j=JSON.parse(r3.stdout);for(const k in j)names[k]=j[k].name}catch(e){}}
-  return rows.map(r=>({deck:String(names[r.did]||'Deck '+r.did).replace(/\x1f/g,'::'),karten:r.karten,wdh:r.wdh}))}
+  return rows.map(r=>({deck:String(names[r.did]||'Deck '+r.did).replace(/\x1f/g,'::'),karten:r.karten,neu:r.neu,wdh:r.wdh}))}
 let busy=false,last=0,prevV=null,prevF=null,prevK=null,prevQ=null;
 const setBusy=(on,which,quiet)=>{busy=on;btn.disabled=btnAll.disabled=on;bar.classList.toggle('busy',on);btn.classList.toggle('run',on&&which===btn);btnAll.classList.toggle('run',on&&which===btnAll);if(on&&!quiet)island('mini',{kind:'busy',text:msg.textContent||'Aktualisiere …'})};
 const LBL=new Map([[btn,btn.textContent],[btnAll,btnAll.textContent]]);let flashT=0;
@@ -633,10 +773,19 @@ function changes(v,f,k,q){const out=[];if(!prevV){return out}
   if(!out.length)out.push('Keine Änderungen seit dem letzten Lesen – alles ist auf dem neuesten Stand.');
   return out}
 
+/* 1.110 Anki-Abgleich ohne zstd/Homebrew (Mac): die echte Anki-Sammlung ist ungepackt. Kopie im Cache als altes Paketformat
+   (collection.anki21) verpacken und dem Abgleich-Skript statt anki-latest.colpkg geben. Live-Exporte sind dann älter und fallen weg. */
+async function ankiOhneZstd(){try{if(!/^Mac/.test(navigator.platform)||!HOME||!CACHE)return null;const base=HOME+'/Library/Application Support/Anki2';const prof=[];
+  for(const e of await fs.readdir(base).catch(()=>[])){if(!e.isDirectory)continue;const p=base+'/'+e.name+'/collection.anki2';if(await fs.exists(p).catch(()=>false)){const st=await fs.stat(p);prof.push([st.mtimeMs,p])}}
+  if(!prof.length)return null;prof.sort((a,b)=>b[0]-a[0]);const col=prof[0][1],Z=CACHE+'/ankiz';
+  const r=await sh(`rm -rf ${q(Z)} && mkdir -p ${q(Z)} && cp ${q(col)} ${q(Z+'/c.db')} && (if [ -f ${q(col+'-wal')} ]; then cp ${q(col+'-wal')} ${q(Z+'/c.db-wal')}; fi) && cd ${q(Z)} && sqlite3 c.db '.backup collection.anki21' && zip -q -0 anki-latest.colpkg collection.anki21 && rm -f c.db c.db-wal c.db-shm collection.anki21 && echo ZOK`,180000);
+  return /ZOK/.test(r.stdout||'')?Z+'/anki-latest.colpkg':null}catch(e){return null}}
+async function ankiAE(T,pk){const A=T+'/mnt/AnkiExport',S=HOME+'/AnkiExport';
+  await sh(`rm -rf ${q(A)} && mkdir -p ${q(A)} && cd ${q(A)} && for f in ${q(S)}/* ${q(S+'/.letzter_abgleich')}; do [ -e "$f" ] && ln -sf "$f" .; done; rm -f anki-latest.colpkg && ln -sf ${q(pk)} anki-latest.colpkg`)}
 /* --- Vault-Spiegel: macOS lässt python3 (Kindprozess) nicht in iCloud Drive (EPERM).
    Darum: Notizen per App-Dateizugriff in den Cache spiegeln, Skript dort laufen lassen, Änderungen zurückschreiben. --- */
 async function withMirror(run){const T=CACHE+'/home',M=T+'/mnt/Charite',orig=new Map();
-  await sh(`rm -rf ${q(M)} && mkdir -p ${q(M)} ${q(T+'/mnt')} && ln -sfn ${q(HOME+'/AnkiExport')} ${q(T+'/mnt/AnkiExport')}`);
+  await sh(`rm -rf ${q(M)} ${q(T+'/mnt/AnkiExport')} && mkdir -p ${q(M)} ${q(T+'/mnt')} && ln -sfn ${q(HOME+'/AnkiExport')} ${q(T+'/mnt/AnkiExport')}`);
   const cp=async r=>{const t=await fs.readFile(VAULT+'/'+r,'utf8');orig.set(r,t);await fs.writeFile(M+'/'+r,t,'utf8')};
   async function walk(rel,dep){const ents=await fs.readdir(VAULT+(rel?'/'+rel:'')).catch(()=>[]);if(rel)await fs.mkdir(M+'/'+rel,{recursive:true});const jobs=[];
     for(const e of ents){const r=(rel?rel+'/':'')+e.name;
@@ -650,9 +799,256 @@ async function withMirror(run){const T=CACHE+'/home',M=T+'/mnt/Charite',orig=new
   for(const l of (lst.stdout||'').split('\n')){const r=l.trim().replace(/^\.\//,'');if(!r)continue;const t=await fs.readFile(M+'/'+r,'utf8').catch(()=>null);if(t==null||orig.get(r)===t)continue;
     const d=r.includes('/')?r.slice(0,r.lastIndexOf('/')):'';if(d)await fs.mkdir(VAULT+'/'+d,{recursive:true}).catch(()=>{});await fs.writeFile(VAULT+'/'+r,t,'utf8');n++}
   res.written=n;return res}
-async function loadKB(){try{await ensureHome();if(CACHE){const K=CACHE+'/wissen';await sh(`rm -rf ${q(K)} && mkdir -p ${q(K+'/.obsidian')} ${q(K+'/Cockpit')}`);await fs.writeFile(K+'/.obsidian/claude_wissen_export.py',await fs.readFile(VAULT+'/.obsidian/claude_wissen_export.py','utf8'),'utf8');for(const d of ['Erkrankungen','Medikamente','Erreger','Symptome','Therapien']){const ents=await fs.readdir(VAULT+'/'+d).catch(()=>null);if(!ents)continue;await fs.mkdir(K+'/'+d,{recursive:true});const fl=ents.filter(e=>e.isFile&&/\.md$/.test(e.name));for(let i=0;i<fl.length;i+=40)await Promise.all(fl.slice(i,i+40).map(async e=>fs.writeFile(K+'/'+d+'/'+e.name,await fs.readFile(VAULT+'/'+d+'/'+e.name,'utf8'),'utf8')))}await sh(`cd ${q(K)} && python3 .obsidian/claude_wissen_export.py`,60000);const t=await fs.readFile(K+'/Cockpit/wissen.json','utf8');await fs.writeFile(VAULT+'/Cockpit/wissen.json',t,'utf8').catch(()=>{});if(window.ckSetKB)window.ckSetKB(JSON.parse(t));return}}catch(e){console.warn('Wissen-Export',e)}try{const t=await fs.readFile(VAULT+'/Cockpit/wissen.json','utf8');if(window.ckSetKB)window.ckSetKB(JSON.parse(t))}catch(e){}}
-async function readAll(){await ensureHome();const d=await exportVault();await loadKB();let k=null,kerr='';try{k=await ankiHeute()}catch(e){kerr=e.message}
-  const sets={v:d.v,f:d.f,h:d.h,q:d.q,l:parse(SNAP.l),s:parse(SNAP.s)};if(k)sets.k=k;const diff=changes(d.v,d.f,k,d.q);ckSetData(sets);prevV=d.v;prevF=d.f;prevQ=d.q;if(k)prevK=k;geteiltSync();return {d,k,kerr,diff}}
+let kbN=null;const kbZahl=K=>{if(!K)return null;const n=k=>Array.isArray(K[k])?K[k].length:0;return {e:n('e'),m:n('m'),p:n('p'),t:n('th')||n('t'),sx:n('sx')}};
+const kbSet=K=>{if(!K||!window.ckSetKB)return false;window.ckSetKB(K);kbN=kbZahl(K);return true};
+/* 1.113: Wissensnetz im eigenen Speicher der App (IndexedDB, braucht keinen Vault-Zugriff, übersteht Updates) */
+const kbIdb=(val,key)=>new Promise(res=>{try{const r=indexedDB.open('ck-wissen',1);r.onupgradeneeded=()=>{try{r.result.createObjectStore('kv')}catch(e){}};r.onerror=r.onblocked=()=>res(null);
+  r.onsuccess=()=>{try{const db=r.result,tx=db.transaction('kv',val!=null?'readwrite':'readonly'),os=tx.objectStore('kv');
+    if(val!=null){os.put(val,key||'kb');tx.oncomplete=()=>{db.close();res(true)};tx.onerror=tx.onabort=()=>{db.close();res(false)}}
+    else{const g=os.get(key||'kb');g.onsuccess=()=>{db.close();res(g.result||null)};g.onerror=()=>{db.close();res(null)}}}catch(e){res(null)}}}catch(e){res(null)}});
+const kbMerk=K=>{try{kbIdb(JSON.stringify(K))}catch(e){}};
+const kbProt=(x)=>{try{const o=JSON.parse(localStorage.getItem('ck-kb-start')||'{}');Object.assign(o,x);localStorage.setItem('ck-kb-start',JSON.stringify(o))}catch(e){}};
+const kbVhf=()=>{try{return (window.ckIndexExtra?window.ckIndexExtra(s=>String(s).toLowerCase()):[]).some(x=>(x.ex||[]).includes('vhf'))}catch(e){return null}};
+/* 1.114: Volltext der Wissensnetz-Notizen für die Suche */
+let vtMap=null;
+const vtSet=o=>{if(!o||typeof o!=='object')return false;vtMap=new Map(Object.entries(o));window.ckVolltext=n=>vtMap.get(String(n).normalize('NFC').toLowerCase())||'';return true};
+const vtWeg=/Veranstaltungen|Häufig zusammen|AMBOSS|Anki-Stand|Altfragen|abgefragt|Besprochene Fragen|Meine Fehler/,vtPf=x=>/^## .*Prüfungsfakten/.test(x)?1:0;
+const vtTeile=t=>{const p=String(t).replace(/\r\n/g,'\n').replace(/^---\n[\s\S]*?\n---\n?/,'').split(/^(?=## )/m).filter(x=>!vtWeg.test((x.match(/^## (.*)/)||[])[1]||''));p.sort((u,v)=>vtPf(v)-vtPf(u));return p.join('\n').replace(/^\s*\|.*$/gm,' ')};
+const vtRein=t=>vtTeile(t).replace(/```[\s\S]*?```/g,' ').replace(/!\[\[[^\]]*\]\]/g,' ').replace(/\[\[([^\]|#]*)(?:#[^\]|]*)?(?:\|([^\]]*))?\]\]/g,(m,a,b)=>b||a).replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/<[^>]+>/g,' ').replace(/^#+\s*/gm,'').replace(/^\s*[-+*]\s+/gm,'').replace(/[*_`|]+/g,' ').replace(/^>\s?/gm,'').replace(/\s+/g,' ').trim().slice(0,6000);
+let vtLauf=false;
+async function vtBau(base){if(vtLauf||!base)return;vtLauf=true;try{const o={};
+  for(const d of ['Erkrankungen','Medikamente','Erreger','Therapien','Symptome']){const ents=await fs.readdir(base+'/'+d).catch(()=>[]);const fl=(ents||[]).filter(e=>e.isFile&&/\.md$/.test(e.name));
+    for(let i=0;i<fl.length;i+=40)await Promise.all(fl.slice(i,i+40).map(async e=>{try{const k=e.name.replace(/\.md$/,'').normalize('NFC').toLowerCase();if(k in o)return;const v=vtRein(await fs.readFile(base+'/'+d+'/'+e.name,'utf8'));if(v)o[k]=v}catch(x){}}))}
+  if(Object.keys(o).length&&vtSet(o))kbIdb(JSON.stringify(o),'vt')}catch(e){console.warn('Volltext',e)}finally{vtLauf=false}}
+async function kbStart(){const t0=Math.round(performance.now());let q='keiner';try{const t=await kbIdb();if(t&&kbSet(JSON.parse(t)))q='speicher'}catch(e){}try{const v=await kbIdb(null,'vt');if(v)vtSet(JSON.parse(v))}catch(e){}
+  kbProt({zeit:new Date().toISOString(),ms:t0,fertig_ms:Math.round(performance.now()),quelle:q,n:kbN,vhf:kbVhf(),recht:null,vault:null})}
+const kbDe=x=>Number(x).toLocaleString('de-DE');
+const kbZeile=n=>{n=n||kbN;if(!n)return '';return [n.e&&kbDe(n.e)+' Erkrankungen',n.m&&kbDe(n.m)+' Medikamente',n.p&&kbDe(n.p)+' Erreger',n.t&&kbDe(n.t)+' Therapien',n.sx&&kbDe(n.sx)+' Symptome'].filter(Boolean).join(' · ')};
+const kbDiff=(a,b)=>{if(!a||!b)return '';const L=[['e','Erkrankung','Erkrankungen'],['m','Medikament','Medikamente'],['p','Erreger','Erreger'],['t','Therapie','Therapien'],['sx','Symptom','Symptome']].map(([k,s,p])=>{const d=(b[k]||0)-(a[k]||0);return d?(d>0?'+':'−')+Math.abs(d)+' '+(Math.abs(d)===1?s:p):''}).filter(Boolean);return L.length?'Wissensnetz: '+L.join(', '):''};
+const kbAl=t=>{const fm=(t.match(/^---\n([\s\S]*?)\n---/)||[])[1]||'';return ((fm.match(/^aliases:\s*\[(.*)\]\s*$/m)||[])[1]||'').split(',').map(s=>s.trim().replace(/^["']|["']$/g,'')).filter(Boolean)};
+/* 1.110: letzter Stand des Wissensnetzes sofort beim Start (eine Datei), damit Suche und Steckbriefe gleich alles kennen */
+async function kbCache(){try{const K=JSON.parse(await fs.readFile(VAULT+'/Cockpit/wissen.json','utf8'));const ok=kbSet(K);if(ok)kbMerk(K);return ok}catch(e){return false}}
+/* 1.110: Cache-Kopie bleibt liegen, nur geänderte Notizen werden neu kopiert (python läuft nur dort, nie im iCloud-Vault) */
+async function loadKB(){try{await ensureHome();if(CACHE){const K=CACHE+'/wissen';await sh(`mkdir -p ${q(K+'/.obsidian')} ${q(K+'/Cockpit')}`);
+  let st={};try{st=JSON.parse(await fs.readFile(K+'/.stand.json','utf8'))||{}}catch(e){}const neu={};
+  await fs.writeFile(K+'/.obsidian/claude_wissen_export.py',await fs.readFile(VAULT+'/.obsidian/claude_wissen_export.py','utf8'),'utf8');
+  for(const d of ['Erkrankungen','Medikamente','Erreger','Symptome','Therapien']){const ents=await fs.readdir(VAULT+'/'+d).catch(()=>null);
+    if(!ents){await sh(`rm -rf ${q(K+'/'+d)}`);continue}await fs.mkdir(K+'/'+d,{recursive:true});
+    const vorh=new Set((await fs.readdir(K+'/'+d).catch(()=>[])).filter(e=>e.isFile).map(e=>e.name));
+    const fl=ents.filter(e=>e.isFile&&/\.md$/.test(e.name)),da=new Set(fl.map(e=>e.name));
+    for(let i=0;i<fl.length;i+=40)await Promise.all(fl.slice(i,i+40).map(async e=>{const r=d+'/'+e.name;let s=null;try{s=await fs.stat(VAULT+'/'+r)}catch(x){}
+      const sig=s&&s.mtimeMs?s.mtimeMs+':'+s.size:'',o=st[r];if(sig&&o&&o[0]===sig&&vorh.has(e.name)){neu[r]=o;return}
+      const t=await fs.readFile(VAULT+'/'+r,'utf8');await fs.writeFile(K+'/'+r,t,'utf8');neu[r]=[sig,kbAl(t)]}));
+    const weg=[...vorh].filter(n=>!da.has(n)).map(n=>q(K+'/'+d+'/'+n));for(let i=0;i<weg.length;i+=50)await sh('rm -f '+weg.slice(i,i+50).join(' '))}
+  await fs.writeFile(K+'/.stand.json',JSON.stringify(neu),'utf8');
+  const x=await sh(`cd ${q(K)} && python3 .obsidian/claude_wissen_export.py`,90000);if(x&&x.code)throw new Error('Wissen-Export: '+String(x.stderr||x.stdout||'').slice(-160));
+  const J=JSON.parse(await fs.readFile(K+'/Cockpit/wissen.json','utf8'));
+  for(const [k,d] of [['e','Erkrankungen'],['m','Medikamente']])(J[k]||[]).forEach(y=>{if(y&&!(y.al&&y.al.length)){const a=(neu[d+'/'+y.n+'.md']||[])[1];if(a&&a.length)y.al=a}});
+  await fs.writeFile(VAULT+'/Cockpit/wissen.json',JSON.stringify(J),'utf8').catch(()=>{});if(kbSet(J))kbMerk(J);vtBau(K).catch(()=>{});return true}}catch(e){console.warn('Wissen-Export',e)}
+  /* Mac: hier nur bei Fehler (letzter Stand bleibt). Windows (win_build ersetzt den Kopf): Skript lief direkt im Vault, Ergebnis jetzt laden */
+  const c=await kbCache();if(c&&!vtMap)vtBau(VAULT).catch(()=>{});return c&&!/^Mac/.test(navigator.platform)}
+/* --- 1.101 Wissenspaket einspielen: Zip/Ordner ziehen oder auswählen → Notizen in den Vault (Regeln wie einspielen.py) --- */
+const PK_ORD=['Erkrankungen','Medikamente','Erreger','Therapien','Symptome'],PK_BEH=['status','erklaert','fehler','pruefungen','altfragen_familien','klausur_auftritte','mc5_auftritte','mc5_familien'],PK_VER=['module','tags'];
+const pkNfc=s=>String(s).normalize('NFC');
+function pkTeile(text){text=pkNfc(text).replace(/\r\n/g,'\n');const m=/^---\n([\s\S]*?)\n---\n/.exec(text);const fm=m?m[1]:'',body=m?text.slice(m[0].length):text;
+  const p=body.split(/^(## .*)$/m),sec=[['_kopf',p[0]]];for(let i=1;i<p.length;i+=2)sec.push([p[i].trim(),p[i+1]]);return [fm,sec]}
+const pkIstTeil=h=>h==='_kopf'||/Prüfungsfakten|Verwandt(?!e Veranstaltung)/.test(h);
+const pkIstNotiz=t=>/^(quelle: *wissensnetz(-auto)?|paket: *ja)\s*$/m.test(t);
+const pkIstStarter=t=>/^typ: *(erkrankung|medikament|erreger|therapie|symptom)\s*$/m.test(t);
+async function pkSha(s){const b=await crypto.subtle.digest('SHA-1',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16)}
+const pkTeilHash=t=>pkSha(pkTeile(t)[1].filter(([h])=>pkIstTeil(h)).map(([h,x])=>h+'\n'+x.trim()).join('\n§\n'));
+function pkFelder(fm){const out=[];for(const line of fm.split('\n')){const m=/^([A-Za-z_][\p{L}\p{N}_-]*):/u.exec(line);if(m)out.push([m[1],line]);else if(out.length)out[out.length-1][1]+='\n'+line}return out}
+function pkListe(line){const v=line.slice(line.indexOf(':')+1).trim();if(v.startsWith('[')&&v.endsWith(']'))return (v.slice(1,-1).match(/"[^"]*"|[^,\[\]]+/g)||[]).map(x=>x.trim()).filter(Boolean);return v?[v]:[]}
+function pkKopf(neu,alt){const AL=pkFelder(alt),A=new Map(AL),out=[],ges=new Set();
+  for(let [k,line] of pkFelder(neu)){ges.add(k);if(PK_BEH.includes(k)&&A.has(k))line=A.get(k);
+    else if(PK_VER.includes(k)&&A.has(k)&&!A.get(k).includes('\n')){const n=pkListe(line);line=k+': ['+n.concat(pkListe(A.get(k)).filter(x=>!n.includes(x))).join(', ')+']'}out.push([k,line])}
+  let i=out.findIndex(([k])=>k==='tags');if(i<0)i=out.length;out.splice(i,0,...AL.filter(([k])=>!ges.has(k)));return out.map(x=>x[1]).join('\n')}
+function pkVereinen(neu,alt){const [fn,sn]=pkTeile(neu),[fa,sa]=pkTeile(alt);
+  const st=sn.filter(([h])=>pkIstTeil(h)).map(([h,t])=>h==='_kopf'?t:h+t).concat(sa.filter(([h])=>!pkIstTeil(h)).map(([h,t])=>h+t));
+  return '---\n'+pkKopf(fn,fa)+'\n---\n'+st.map(s=>s.endsWith('\n')?s:s+'\n').join('')}
+/* Zip lesen (nur gespeichert/deflate, wie Python zipfile und der Finder es schreiben) */
+function pkZip(buf){const d=new DataView(buf),u8=new Uint8Array(buf),td=new TextDecoder();let e=-1;
+  for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65557);i--)if(d.getUint32(i,true)===0x06054b50){e=i;break}
+  if(e<0)throw new Error('PK_KEINZIP');const n=d.getUint16(e+10,true);let p=d.getUint32(e+16,true),summe=0;if(n>20000)throw new Error('PK_GROSS');const out=[];
+  for(let k=0;k<n;k++){if(p+46>buf.byteLength||d.getUint32(p,true)!==0x02014b50)throw new Error('PK_KEINZIP');
+    const m=d.getUint16(p+10,true),cs=d.getUint32(p+20,true),us=d.getUint32(p+24,true),nl=d.getUint16(p+28,true),xl=d.getUint16(p+30,true),cl=d.getUint16(p+32,true),off=d.getUint32(p+42,true);
+    const name=td.decode(u8.subarray(p+46,p+46+nl)).replace(/\\/g,'/');p+=46+nl+xl+cl;summe+=us;if(summe>200e6)throw new Error('PK_GROSS');
+    out.push({name,get:async()=>{if(off+30>buf.byteLength||d.getUint32(off,true)!==0x04034b50)throw new Error('PK_KEINZIP');const s=off+30+d.getUint16(off+26,true)+d.getUint16(off+28,true),raw=u8.subarray(s,s+cs);
+      if(m===0)return td.decode(raw);if(m!==8)throw new Error('PK_ZIPART');return new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()}})}
+  return out}
+/* Entpackter Ordner (Safari entpackt Zips oft selbst) → gleiche Einträge wie im Zip */
+async function pkOrdner(entry){const out=[];const lies=d=>new Promise((ok,no)=>{const r=d.createReader(),all=[];const n=()=>r.readEntries(x=>{if(!x.length)ok(all);else{all.push(...x);n()}},no);n()});
+  async function lauf(en,pre,tief){if(tief>4||out.length>20000)return;if(en.isFile){out.push({name:pre+en.name,get:()=>new Promise((ok,no)=>en.file(f=>f.text().then(ok,no),no))});return}
+    for(const c of await lies(en))await lauf(c,pre+en.name+'/',tief+1)}
+  await lauf(entry,'',0);return out}
+async function pkErkennen(ein){const info=ein.filter(x=>/(^|\/)paket-info\.json$/.test(x.name)&&!/(^|\/)(__MACOSX|\.)/.test(x.name)).sort((a,b)=>a.name.length-b.name.length)[0];
+  if(!info)throw new Error('PK_KEINPAKET');const base=info.name.slice(0,-'paket-info.json'.length);let I=null;try{I=JSON.parse(await info.get())}catch(e){}
+  if(!I||typeof I!=='object'||!['gross','update'].includes(I.art)||typeof I.titel!=='string')throw new Error('PK_KEINPAKET');
+  const pre=base+'Wissensnetz/',notes=[];let fremd=0;
+  for(const x of ein){if(!x.name.startsWith(pre)||x.name.endsWith('/'))continue;const rel=pkNfc(x.name.slice(pre.length));
+    if(!/^(Erkrankungen|Medikamente|Erreger|Therapien|Symptome)\/[^\/\\:*?"<>|]+\.md$/.test(rel)||/(^|\/)\./.test(rel)){if(!/(^|\/)\./.test(rel))fremd++;continue}notes.push({rel,get:x.get})}
+  if(!notes.length)throw new Error('PK_KEINPAKET');notes.sort((a,b)=>a.rel<b.rel?-1:1);return {I,notes,fremd}}
+/* 1.108 Ziel-Vault finden: Cockpit-Vault + Obsidians Vault-Liste, Unterordner mit Notizen bevorzugt */
+const pkNorm=p=>String(p||'').replace(/\\/g,'/').replace(/\/+$/,'');
+const pkName=p=>pkNorm(p).split('/').pop()||p;
+const pkKurz=p=>{p=pkNorm(p);const h=pkNorm(HOME||'');return h&&p.startsWith(h+'/')?'~'+p.slice(h.length):p};
+async function pkZiele(){await ensureHome();const ex=p=>fs.exists(p).catch(()=>false),L=[];
+  const mark=async p=>(await ex(p+'/Erkrankungen'))||(await ex(p+'/Cockpit'))||(await ex(p+'/Medikamente'));
+  const ziel=async p=>{if(await mark(p))return p;for(const d of await fs.readdir(p).catch(()=>[]))if(d.isDirectory&&!/^[._]/.test(d.name)&&await mark(p+'/'+d.name))return p+'/'+d.name;return p};
+  const ck=pkNorm(ABS_VAULT||VAULT);if(await ex(VAULT))L.push({p:ck,ck:1,m:1});
+  let V=[];for(const j of ['Library/Application Support','AppData/Roaming','.config']){
+    try{const o=JSON.parse(await fs.readFile(HOME+'/'+j+'/obsidian/obsidian.json','utf8'));V=Object.values(o&&o.vaults||{});break}catch(e){}}
+  V.sort((a,b)=>(!!(b&&b.open)-!!(a&&a.open))||((+(b&&b.ts)||0)-(+(a&&a.ts)||0)));
+  for(const v of V){const p=pkNorm(v&&v.path);if(!p||!await ex(p))continue;const z=pkNorm(await ziel(p));if(!L.some(x=>x.p===z))L.push({p:z,ck:0,m:await mark(z)?1:0})}
+  return L.sort((a,b)=>(b.ck-a.ck)||(b.m-a.m))}
+function pkWahl(body,L){pkCss();if(!document.getElementById('ck-pk-css2')){const st=document.createElement('style');st.id='ck-pk-css2';const EZ='cubic-bezier(.32,.72,0,1)';st.textContent=`
+.ck-pk .wahl{margin-top:14px;animation:ckPkIn .5s ${EZ} both}
+.ck-pk .vw{display:grid;gap:3px;width:100%;text-align:left;padding:12px 14px;margin-top:8px;border-radius:12px;background:#2c2c2e;border:1.5px solid transparent;color:inherit;font:inherit;cursor:pointer;transition:border-color .3s ${EZ},background .3s ${EZ}}
+.ck-pk .vw:hover,.ck-pk .vw:focus-visible{border-color:#0a84ff;outline:none}.ck-pk .vw b{font-size:15px;font-weight:600;letter-spacing:-.01em}
+.ck-pk .vw b i{font-style:normal;font-size:11.5px;font-weight:600;color:#0a84ff;margin-left:8px}.ck-pk .vw small{color:#98989d;font-size:12px;word-break:break-all}
+html.ck-light .ck-pk .vw{background:#f2f2f7!important}@media (prefers-reduced-motion:reduce){.ck-pk .wahl{animation:none}}`;document.head.append(st)}
+  return new Promise(ok=>{const w=pkE('div','wahl',body),fertig=v=>{w.remove();ok(v)};
+    if(!L.length){pkE('p','tip',w,'Auf diesem Rechner gibt es noch keinen Obsidian-Vault. Das Cockpit legt einen an: '+pkKurz(ABS_VAULT||VAULT));
+      const u=pkE('div','unten',w),a=pkE('button','bt',u,'Abbrechen'),b=pkE('button','bt p',u,'Vault anlegen und einspielen');a.type=b.type='button';a.onclick=()=>fertig(null);
+      b.onclick=async()=>{try{await fs.mkdir(VAULT+'/.obsidian',{recursive:true})}catch(e){}fertig({p:pkNorm(ABS_VAULT||VAULT),ck:1,neu:1})};b.focus();return}
+    pkE('p','tip',w,'Du hast mehrere Obsidian-Vaults. Wohin soll das Paket?');
+    L.forEach((v,i)=>{const b=pkE('button','vw',w);b.type='button';const t=pkE('b',null,b,pkName(v.p));if(!i)pkE('i',null,t,'Vorschlag');pkE('small',null,b,pkKurz(v.p));b.onclick=()=>fertig(v);if(!i)b.focus()});
+    const u=pkE('div','unten',w),a=pkE('button','bt',u,'Abbrechen');a.type='button';a.onclick=()=>fertig(null)})}
+async function pkEinspielen(P,fort,ZV){await ensureHome();const V=ZV||VAULT;if(!await fs.exists(V).catch(()=>false))throw new Error('PK_KEINVAULT');
+  const j=new Date(),z2=x=>String(x).padStart(2,'0'),stamp=`${j.getFullYear()}-${z2(j.getMonth()+1)}-${z2(j.getDate())}_${z2(j.getHours())}${z2(j.getMinutes())}${z2(j.getSeconds())}`;
+  const sich=V+'/_Paket-Sicherung/'+stamp,konf=V+'/_Paket-Konflikte',bek=P.I.bekannt&&typeof P.I.bekannt==='object'?P.I.bekannt:{},starter=new Set((Array.isArray(P.I.starter)?P.I.starter:[]).map(pkNfc));
+  const z={neu:0,erneuert:0,gleich:0,starter:0,konflikt:[],fremd:[],kaputt:0,sicherung:null};const mk=new Set();
+  const ordner=async p=>{const d=p.slice(0,p.lastIndexOf('/'));if(!mk.has(d)){await fs.mkdir(d,{recursive:true});mk.add(d)}};
+  const ablegen=async(b,rel,t)=>{const p=b+'/'+rel;await ordner(p);await fs.writeFile(p,t,'utf8')};
+  const eins=async x=>{let neu;try{neu=pkNfc(await x.get()).replace(/\r\n/g,'\n')}catch(e){z.kaputt++;return}if(!pkIstNotiz(neu)){z.kaputt++;return}
+    const ziel=V+'/'+x.rel;if(!await fs.exists(ziel).catch(()=>false)){await ordner(ziel);await fs.writeFile(ziel,neu,'utf8');z.neu++;return}
+    const alt=pkNfc(await fs.readFile(ziel,'utf8')).replace(/\r\n/g,'\n');
+    if(!pkIstNotiz(alt)){if(starter.has(x.rel)&&pkIstStarter(alt)){await ablegen(sich,x.rel,alt);z.sicherung='_Paket-Sicherung/'+stamp;await fs.writeFile(ziel,pkVereinen(neu,alt),'utf8');z.starter++;return}z.fremd.push(x.rel);await ablegen(konf,x.rel,neu);return}
+    const h=await pkTeilHash(alt);if(h!==await pkTeilHash(neu)&&!(Array.isArray(bek[x.rel])&&bek[x.rel].includes(h))){z.konflikt.push(x.rel);await ablegen(konf,x.rel,neu);return}
+    const erg=pkVereinen(neu,alt);if(erg===alt){z.gleich++;return}
+    await ablegen(sich,x.rel,alt);z.sicherung='_Paket-Sicherung/'+stamp;await fs.writeFile(ziel,erg,'utf8');z.erneuert++};
+  const N=P.notes;for(let i=0;i<N.length;i+=24){await Promise.all(N.slice(i,i+24).map(eins));fort&&fort(Math.min(N.length,i+24),N.length)}
+  const proto={titel:P.I.titel,art:P.I.art,nummer:P.I.nummer,datum:P.I.datum,eingespielt:new Date().toISOString(),neu:z.neu,erneuert:z.erneuert,starter:z.starter,gleich:z.gleich,konflikte:z.konflikt.length,eigene:z.fremd.length};
+  let alt={pakete:[]};try{alt=JSON.parse(await fs.readFile(V+'/Cockpit/paket-stand.json','utf8'))}catch(e){}
+  try{await fs.mkdir(V+'/Cockpit',{recursive:true});await fs.writeFile(V+'/Cockpit/paket-stand.json',JSON.stringify({letztes:proto,pakete:[...(alt.pakete||[]),proto].slice(-30)},null,1),'utf8')}catch(e){}
+  try{localStorage.setItem('ck-paket-hinweis','fertig')}catch(e){}return z}
+/* Blatt */
+let pkOv=null,pkLauf=false;
+function pkCss(){if(document.getElementById('ck-pk-css'))return;const st=document.createElement('style');st.id='ck-pk-css';const EZ='cubic-bezier(.32,.72,0,1)';st.textContent=`
+.ck-pk .dz{display:grid;justify-items:center;gap:10px;padding:34px 20px 30px;border-radius:16px;background:#2c2c2e;border:1.5px dashed rgba(255,255,255,.16);text-align:center;transition:background .35s ${EZ},border-color .35s ${EZ},transform .35s ${EZ}}
+.ck-pk .dz.hov{background:rgba(10,132,255,.14);border-color:#0a84ff;transform:scale(1.015)}
+.ck-pk .dz svg{width:44px;height:44px;color:#0a84ff}.ck-pk .dz b{font-size:17px;font-weight:600;letter-spacing:-.01em}.ck-pk .dz small{color:#98989d;font-size:13px}
+.ck-pk .tip{color:#98989d;font-size:12.5px;line-height:1.45;margin:12px 2px 0}
+.ck-pk .gross{text-align:center;padding:22px 0 6px;animation:ckPkIn .6s ${EZ} both}.ck-pk .gross .ok{width:56px;height:56px;border-radius:50%;background:#30d158;color:#000;display:grid;place-items:center;margin:0 auto 12px;font:700 28px -apple-system,system-ui}
+.ck-pk .gross h2{font-size:28px}.ck-pk .gross .zahl{font-variant-numeric:tabular-nums}.ck-pk .gross p{color:#98989d;font-size:14px;margin:6px 0 0}
+.ck-pk .bar{height:4px;border-radius:2px;background:#3a3a3c;overflow:hidden;margin-top:8px}.ck-pk .bar i{display:block;height:100%;width:0;background:#0a84ff;border-radius:2px;transition:width .3s ${EZ}}
+.ck-pk .unten{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.ck-setup.ck-pk{z-index:2147483640}.ck-pk.lauf .x{opacity:.35;cursor:default}
+.ck-willk .rw:not(.ok) .ic{background:#0a84ff;color:#fff}.ck-willk .rw .bt{min-width:76px;text-align:center}html.ck-light .ck-willk .rw small{color:#6e6e73!important}
+@keyframes ckPkIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ck-pk .dz,.ck-pk .gross{transition:none;animation:none}}
+html.ck-light .ck-pk .dz{background:#f2f2f7!important;border-color:rgba(0,0,0,.16)!important}html.ck-light .ck-pk .dz.hov{background:rgba(10,132,255,.1)!important;border-color:#0a84ff!important}html.ck-light .ck-pk .bar{background:#e5e5ea!important}`;document.head.append(st)}
+const pkN=(n,ein,mehr)=>n.toLocaleString('de-DE')+' '+(n===1?ein:mehr);
+const pkSetLauf=v=>{pkLauf=v;if(pkOv)pkOv.classList.toggle('lauf',v)};
+const pkE=(t,c,p,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;if(p)p.append(e);return e};
+const pkFehler=e=>{const m=String(e&&e.message||e);return m==='PK_KEINZIP'?'Das ist keine Zip-Datei (oder sie ist beschädigt). Bitte die Datei genau so nehmen, wie du sie bekommen hast.':
+  m==='PK_KEINPAKET'?'In dieser Datei steckt kein Wissenspaket. Gesucht wird eine Zip wie „Wissensnetz-M2-….zip“.':m==='PK_GROSS'?'Die Datei ist ungewöhnlich groß – das ist kein Wissenspaket.':
+  m==='PK_ZIPART'?'Diese Zip ist mit einem unbekannten Verfahren gepackt. Bitte die Original-Datei nehmen.':m==='PK_KEINVAULT'?'Dein Obsidian-Vault wurde nicht gefunden. Öffne einmal die Einrichtung (Suche: „Einrichtung“).':
+  /EPERM|permission|ENOTSUP|hidden/i.test(m)?'Kein Zugriff auf den Vault. Klick oben auf „↻ Vault“, erlaube den Zugriff und versuch es noch einmal.':'Ging nicht: '+m};
+function pkZu(){if(!pkOv||pkLauf)return;const o=pkOv;pkOv=null;o.classList.remove('in');document.removeEventListener('keydown',pkKey,true);setTimeout(()=>o.remove(),window.ckFun&&window.ckFun.RM?0:500)}
+function pkKey(e){if(e.key==='Escape'&&pkOv){e.stopPropagation();pkZu()}}
+function pkOeffnen(){pkCss();if(pkOv)return pkOv;const ov=pkE('div','ck-setup ck-pk',document.body),sh=pkE('div','sh',ov);ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Wissenspaket einspielen');
+  pkE('div','grab',sh);const x=pkE('button','x',sh,'✕');x.type='button';x.setAttribute('aria-label','Schließen');x.onclick=pkZu;ov.addEventListener('click',e=>{if(e.target===ov)pkZu()});
+  pkE('h2',null,sh,'Wissenspaket einspielen');pkE('p','sub',sh,'Zieh die Zip-Datei hier hinein oder wähl sie aus. Das Cockpit legt die Notizen in deinen Obsidian-Vault.');
+  const body=pkE('div','bd',sh);ov._body=body;pkStart(body);document.addEventListener('keydown',pkKey,true);pkOv=ov;requestAnimationFrame(()=>requestAnimationFrame(()=>ov.classList.add('in')));return ov}
+function pkStart(body){body.replaceChildren();const dz=pkE('div','dz',body);dz.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>';
+  pkE('b',null,dz,'Zip hierher ziehen');pkE('small',null,dz,'z. B. Wissensnetz-M2-Gesamt-Nr1.zip · auch Update-Pakete');const b=pkE('button','bt p',dz,'Datei auswählen …');b.type='button';
+  const inp=pkE('input',null,dz);inp.type='file';inp.accept='.zip,application/zip';inp.hidden=true;b.onclick=()=>inp.click();inp.onchange=()=>{const f=inp.files&&inp.files[0];if(f)pkVon({datei:f})};
+  pkE('p','tip',body,'Deine eigenen Abschnitte (Erklärung, Besprochene Fragen, Meine Fehler) und dein Fortschritt bleiben. Was geändert wird, kommt vorher nach „_Paket-Sicherung“. Gelöscht wird nichts.')}
+async function pkVon(q){if(pkLauf)return;const ov=pkOeffnen(),body=ov._body;ov._drag=false;pkSetLauf(true);body.replaceChildren();const ls=pkE('div','ls',body);
+  const zeile=(t)=>{const r=pkE('div','rw lo',ls);pkE('div','ic',r);const tx=pkE('div',null,r);pkE('b',null,tx,t);const s=pkE('small',null,tx,'…');pkE('div',null,r);
+    return {ok:(m)=>{r.className='rw ok';r.querySelector('.ic').textContent='✓';s.textContent=m},wa:(m)=>{r.className='rw wa';r.querySelector('.ic').textContent='!';s.textContent=m},no:(m)=>{r.className='rw no';r.querySelector('.ic').textContent='!';s.textContent=m},s,tx}};
+  const r1=zeile('Paket prüfen');let P;
+  try{let ein;if(q.ordner)ein=await pkOrdner(q.ordner);else{const f=q.datei;if(f.size>150e6)throw new Error('PK_GROSS');ein=pkZip(await f.arrayBuffer())}P=await pkErkennen(ein);
+    r1.ok(P.I.titel+(P.I.datum?' vom '+String(P.I.datum).split('-').reverse().join('.'):'')+' · '+pkN(P.notes.length,'Notiz','Notizen'))}
+  catch(e){r1.no(pkFehler(e));pkSetLauf(false);const u=pkE('div','unten',body),b=pkE('button','bt p',u,'Andere Datei wählen');b.type='button';b.onclick=()=>pkStart(body);return}
+  const rv=zeile('Obsidian-Vault');let ZV;
+  try{const L=await pkZiele();if(L.length===1)ZV=L[0];else{rv.s.textContent=L.length?pkN(L.length,'Vault','Vaults')+' gefunden':'Noch keiner da';pkSetLauf(false);ZV=await pkWahl(body,L);pkSetLauf(true)}}
+  catch(e){rv.no(pkFehler(e));pkSetLauf(false);const u=pkE('div','unten',body),b=pkE('button','bt p',u,'Nochmal versuchen');b.type='button';b.onclick=()=>pkVon(q);return}
+  if(!ZV){rv.no('Abgebrochen – nichts eingespielt');pkSetLauf(false);const u=pkE('div','unten',body),b=pkE('button','bt p',u,'Schließen');b.type='button';b.onclick=pkZu;return}
+  rv.ok('„'+pkName(ZV.p)+'“'+(ZV.neu?' · neu angelegt':'')+' · '+pkKurz(ZV.p));
+  const r2=zeile('In deinen Vault einspielen'),bar=pkE('div','bar',r2.tx),bi=pkE('i',null,bar);let z;
+  try{z=await pkEinspielen(P,(i,n)=>{bi.style.width=(100*i/n).toFixed(1)+'%';r2.s.textContent=i.toLocaleString('de-DE')+' von '+n.toLocaleString('de-DE')},ZV.p);bar.remove();
+    r2.ok(z.neu.toLocaleString('de-DE')+' neu · '+z.erneuert.toLocaleString('de-DE')+' erneuert · '+(z.starter?z.starter.toLocaleString('de-DE')+' alte Starter-Notizen ergänzt · ':'')+z.gleich.toLocaleString('de-DE')+' schon aktuell'+(z.sicherung?' · Sicherung: '+z.sicherung:''))}
+  catch(e){bar.remove();r2.no(pkFehler(e));pkSetLauf(false);const u=pkE('div','unten',body),b=pkE('button','bt p',u,'Nochmal versuchen');b.type='button';b.onclick=()=>pkVon(q);return}
+  if(z.konflikt.length||z.fremd.length){const r=zeile('Nicht angefasst');r.wa((z.fremd.length?pkN(z.fremd.length,'eigene Notiz','eigene Notizen')+' mit gleichem Namen':'')+(z.fremd.length&&z.konflikt.length?' und ':'')+(z.konflikt.length?pkN(z.konflikt.length,'Notiz','Notizen')+', in denen du die Prüfungsfakten selbst geändert hast':'')+'. Die Paket-Fassung liegt zum Vergleichen in „_Paket-Konflikte“.')}
+  const r3=zeile('Suche und Steckbriefe');const kb=()=>{const K=window.ckKBLive&&window.ckKBLive();return K?['e','m','p','t','sx'].reduce((a,k)=>a+(Array.isArray(K[k])?K[k].length:0),0):0};const vor=kb();
+  if(!ZV.ck)r3.wa('Das Cockpit liest einen anderen Ordner – in Obsidian sind die Notizen trotzdem da');else{
+  try{await loadKB()}catch(e){}const nach=kb();if(nach>vor||!z.neu)r3.ok('Sofort in der Suche und in den Steckbriefen');else r3.wa('Erscheint nach dem nächsten Klick auf „↻ Vault“ in der Suche')}
+  pkSetLauf(false);const g=pkE('div','gross');body.prepend(g);pkE('div','ok',g,'✓');const h=pkE('h2',null,g);h.append('Fertig: ');const ges=z.neu+z.erneuert+z.gleich+z.starter;pkE('span','zahl',h,ges.toLocaleString('de-DE'));h.append(ges===1?' Notiz':' Notizen');
+  pkE('p',null,g,ZV.neu?'Öffne Obsidian → „Ordner als Vault öffnen“ → '+pkKurz(ZV.p):'Öffne in Obsidian den Vault „'+pkName(ZV.p)+'“ – die Notizen liegen in Erkrankungen, Medikamente, Erreger, Therapien und Symptome.');
+  const u=pkE('div','unten',body),b=pkE('button','bt p',u,'Fertig');b.type='button';b.onclick=pkZu;b.focus();
+  try{island('mini',{kind:'ok',text:'Wissenspaket eingespielt: '+pkN(ges,'Notiz','Notizen'),ms:4000})}catch(e){}}
+window.ckPaket=pkOeffnen;
+/* --- Willkommen nach Update + Paket-Erinnerung --- */
+const PK_NEU=2;
+async function pkStatus(){if((await desktop.permissions.state('full-access').catch(()=>''))!=='granted')return null;await ensureHome();const V=VAULT;
+  if(await fs.exists(V+'/Geteilt/.quelle').catch(()=>false))return {quelle:true};
+  let nr=null;try{const j=JSON.parse(await fs.readFile(V+'/Cockpit/paket-stand.json','utf8'));nr=Math.max(0,+(j&&j.letztes&&j.letztes.nummer)||0)}catch(e){}
+  if(nr===null){const er=(await fs.readdir(V+'/Erreger').catch(()=>[])).filter(e=>e.isFile&&/\.md$/.test(e.name)).length;nr=er>=50?0:-1}
+  const s={nr,fehlt:nr<0,alt:nr>=0&&nr<PK_NEU,datei:null};
+  if(s.fehlt||s.alt){const D=(HOME||'')+'/Downloads';for(const e of await fs.readdir(D).catch(()=>[])){const m=/^Wissensnetz-M2-(Gesamt|Update)-Nr(\d+)[^\/\\]*\.zip$/i.exec(e.name);if(!m||!e.isFile)continue;const n=+m[2],g=/^g/i.test(m[1]);
+    if(n<=Math.max(nr,0)||(s.fehlt&&!g))continue;if(!s.datei||n>s.datei.n||(n===s.datei.n&&g))s.datei={n,name:e.name,pfad:D+'/'+e.name}}}
+  return s}
+async function pkAusDownloads(d){try{const b=await fs.readFile(d.pfad);pkVon({datei:new File([b],d.name,{type:'application/zip'})})}catch(e){pkOeffnen()}}
+const pkErinnerText=s=>s.datei?'M2-Wissenspaket Nr. '+s.datei.n+' in Downloads gefunden – klick hier, um es jetzt einzuspielen':s.fehlt?'M2-Wissenspaket fehlt – Zip-Datei hier ins Fenster ziehen oder klicken':'Neueres M2-Wissenspaket (Nr. '+PK_NEU+') – Zip-Datei hier ins Fenster ziehen oder klicken';
+async function pkToast(kind,title,lines,steps){let s=null;try{s=await Promise.race([pkStatus(),new Promise(r=>setTimeout(()=>r(null),1500))])}catch(e){}
+  if(!s||s.quelle||!(s.fehlt||s.alt)){toast(kind,title,lines,steps);return}
+  island('big',{kind,title,lines:lines||[],steps:[[false,pkErinnerText(s)]].concat(steps||[]),ms:16000,onClick:()=>s.datei?pkAusDownloads(s.datei):pkOeffnen()})}
+const pkLSg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},pkLSs=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const pkNum=()=>{try{return APP_NUM}catch(e){return ''}};
+const pkWillkFaellig=()=>typeof window.ckUpdCheck==='function'&&!!pkNum()&&pkLSg('ck-willkommen')!==pkNum()&&!pkNeuBeimStart;
+let pkWillk=false;const pkNeuBeimStart=!pkLSg('ck-tour')&&!pkLSg('ck-setup');if(pkNeuBeimStart&&pkNum())pkLSs('ck-willkommen',pkNum());
+async function pkWillkommen(){try{if(typeof window.ckUpdCheck!=='function'||!pkNum()||pkLSg('ck-willkommen')===pkNum())return;
+  if(pkNeuBeimStart){pkLSs('ck-willkommen',pkNum());return}
+  if(document.visibilityState!=='visible'||busy||document.querySelector('.ck-tour,.ck-setup,.ck-wiz,.ck-hov,.ck-hs,.ck-ov,.egg2,.akx-ov,.ck-pc,.ck-ausk,.ck-isl.on.big')){setTimeout(pkWillkommen,4000);return}
+  pkLSs('ck-willkommen',pkNum());pkWillk=true;pkWillkBlatt(pkNum())}catch(e){}}
+function pkWillkBlatt(num){pkCss();const RM=!!(window.ckFun&&window.ckFun.RM);const ov=pkE('div','ck-setup ck-pk ck-willk',document.body),sh=pkE('div','sh',ov);ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Willkommen');
+  pkE('div','grab',sh);const x=pkE('button','x',sh,'✕');x.type='button';x.setAttribute('aria-label','Schließen');
+  const kd=e=>{if(e.key==='Escape'){e.stopPropagation();zu()}};const zu=()=>{if(!ov.isConnected)return;ov.classList.remove('in');document.removeEventListener('keydown',kd,true);setTimeout(()=>ov.remove(),RM?0:500)};
+  x.onclick=zu;ov.addEventListener('click',e=>{if(e.target===ov)zu()});document.addEventListener('keydown',kd,true);
+  pkE('h2',null,sh,'Willkommen in Version '+num);pkE('p','sub',sh,'Drei kurze Schritte, dann bist du startklar.');const ls=pkE('div','ls',sh);
+  const zeile=(n,t,s,bt,f)=>{const r=pkE('div','rw',ls);pkE('div','ic',r,String(n));const tx=pkE('div',null,r);pkE('b',null,tx,t);const sm=pkE('small',null,tx,s);const sl=pkE('div',null,r);const b=pkE('button','bt',sl,bt);b.type='button';
+    const o={r,b,sm,ok:m=>{r.className='rw ok';r.querySelector('.ic').textContent='✓';if(m)sm.textContent=m;b.remove()}};b.onclick=()=>f(o);return o};
+  zeile(1,'Einmal auf „↻ Vault“ klicken','Holt deinen Stand: Wissensnetz, Fehlerliste und Anki.','↻ Vault',async o=>{o.b.disabled=true;o.b.textContent='Läuft …';const t0=last;try{await refresh(false)}catch(e){}if(last>t0)o.ok('Erledigt');else{o.b.disabled=false;o.b.textContent='Nochmal';o.sm.textContent='Ging noch nicht – oben in der Meldung steht, warum.'}});
+  const z2=zeile(2,'M2-Wissenspaket einspielen','Die Zip-Datei, die du bekommen hast – einfach ins Fenster ziehen.','Datei wählen …',()=>{zu();setTimeout(pkOeffnen,350)});
+  zeile(3,'Neu: Daily-Auskultation mit EKG','Ein Patientenfall mit Herz, Lunge und EKG – jeden Tag einer.','Ausprobieren',()=>{zu();setTimeout(()=>{const b=document.querySelector('button[aria-label="Daily-Auskultation"]');if(b)b.click()},450)});
+  pkStatus().then(s=>{if(!s||!z2.r.isConnected)return;if(s.quelle||!(s.fehlt||s.alt))z2.ok(s.nr>0?'Schon drin: Paket Nr. '+s.nr:'Schon drin');
+    else if(s.datei){z2.sm.textContent='Gefunden in Downloads: '+s.datei.name;z2.b.textContent='Jetzt einspielen';z2.b.onclick=()=>{zu();setTimeout(()=>pkAusDownloads(s.datei),350)}}}).catch(()=>{});
+  const u=pkE('div','unten',sh),f=pkE('button','bt p',u,'Los geht’s');f.type='button';f.onclick=zu;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>ov.classList.add('in')))}
+setTimeout(pkWillkommen,12000);
+
+/* Ziehen und Ablegen überall im Fenster */
+const pkHatDatei=e=>{const t=e.dataTransfer&&e.dataTransfer.types;return !!t&&[...t].includes('Files')};
+window.addEventListener('dragover',e=>{if(!pkHatDatei(e))return;e.preventDefault();e.dataTransfer.dropEffect='copy';if(!pkLauf){const neu=!pkOv,ov=pkOeffnen();if(neu)ov._drag=true;const dz=ov._body.querySelector('.dz');if(dz)dz.classList.add('hov')}});
+window.addEventListener('dragleave',e=>{if(e.relatedTarget||!pkOv)return;const dz=pkOv._body.querySelector('.dz');if(dz)dz.classList.remove('hov');if(pkOv._drag&&!pkLauf&&(e.clientX<=0||e.clientY<=0||e.clientX>=innerWidth||e.clientY>=innerHeight))pkZu()});
+window.addEventListener('drop',e=>{if(!pkHatDatei(e))return;e.preventDefault();const dz=pkOv&&pkOv._body.querySelector('.dz');if(dz)dz.classList.remove('hov');if(pkLauf)return;
+  const it=[...(e.dataTransfer.items||[])].find(i=>i.kind==='file');const en=it&&it.webkitGetAsEntry?it.webkitGetAsEntry():null;
+  if(en&&en.isDirectory)pkVon({ordner:en});else{const f=e.dataTransfer.files&&e.dataTransfer.files[0];if(f)pkVon({datei:f})}});
+/* Hinweis beim Öffnen: nur wenn Zugriff schon erlaubt ist (nie eine Rechte-Abfrage beim Laden) und noch kein Paket im Vault liegt */
+async function pkHinweis(){try{if(pkWillk||pkWillkFaellig())return;const n=+(localStorage.getItem('ck-paket-hinweis')||0);if(isNaN(n)||n>=3)return;
+  if((await desktop.permissions.state('full-access').catch(()=>''))!=='granted')return;
+  if(document.visibilityState!=='visible'||busy||document.querySelector('.ck-tour,.ck-setup,.ck-wiz,.ck-hov,.ck-ov,.egg2,.akx-ov,.ck-pc,.ck-ausk,.ck-isl.on')){setTimeout(pkHinweis,5000);return}
+  await ensureHome();if(await fs.exists(VAULT+'/Cockpit/paket-stand.json').catch(()=>false)){localStorage.setItem('ck-paket-hinweis','fertig');return}
+  const er=(await fs.readdir(VAULT+'/Erreger').catch(()=>[])).filter(e=>e.isFile&&/\.md$/.test(e.name)).length;if(er>=50){localStorage.setItem('ck-paket-hinweis','fertig');return}
+  localStorage.setItem('ck-paket-hinweis',String(n+1));
+  island('big',{kind:'ok',title:'Wissenspaket bekommen?',lines:['Zieh die Zip-Datei einfach hier ins Fenster – oder klick hier zum Einspielen.'],ms:16000,onClick:()=>pkOeffnen()});
+  const ii=isl.querySelector('.row .ii');if(ii)ii.textContent='↓'}catch(e){}}
+setTimeout(pkHinweis,8000);
+setTimeout(()=>{if(window.ckFun&&window.ckFun.wort){window.ckFun.wort('wissenspaket',pkOeffnen);window.ckFun.wort('paket',pkOeffnen)}},1500);
+async function readAll(){await ensureHome();const d=await exportVault();const kv=kbN;const kbOk=await loadKB();const kd=kbDiff(kv,kbN);let k=null,kerr='';try{k=await ankiHeute()}catch(e){kerr=e.message}
+  const sets={v:d.v,f:d.f,h:d.h,q:d.q,l:parse(SNAP.l),s:parse(SNAP.s)};if(k)sets.k=k;const diff=changes(d.v,d.f,k,d.q);if(kd){if(/^Keine Änderungen/.test(diff[0]||''))diff.length=0;diff.push(kd)}ckSetData(sets);prevV=d.v;prevF=d.f;prevQ=d.q;if(k)prevK=k;geteiltSync();return {d,k,kerr,diff,kbOk}}
 /* --- Geteilt (1.50): Ordner „Geteilt“ aus dem Update-Repo in den Vault legen. Nur Dateien aus geteilt/index.json, eigene Notizen bleiben unberührt --- */
 const GURL='https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/geteilt/';let gLauf=false;
 async function geteiltSync(force){if(gLauf||!HOME||!ABS_VAULT)return null;try{if(!force&&Date.now()-(+localStorage.getItem('ck-geteilt-t')||0)<2*36e5)return null}catch(e){}
@@ -669,10 +1065,10 @@ const isHid=e=>/ENOTSUP|window is hidden|while the app's window/i.test(String(e&
 const errText=e=>{const m=String(e&&e.message||e);if(isHid(e))return 'Im Vollbild (oder im Hintergrund) kann macOS nicht nach dem Zugriff fragen. Bitte Vollbild verlassen (grüner Knopf oben links oder ⌃⌘F), dann auf „↻ Vault“ klicken, dann klappt es.';return m.startsWith('EPERM')||/permission/i.test(m)?'Kein Zugriff auf den Vault. Klicke auf „↻ Vault“ und erlaube den Zugriff, wenn macOS fragt.':m.startsWith('ENOENT')?'Vault-Ordner nicht gefunden. Ist iCloud Drive auf diesem Mac aktiv und der Obsidian-Ordner geladen?':'Unerwarteter Fehler: '+m};
 let pendVis=false;const visible=()=>document.visibilityState==='visible';
 async function refresh(silent){if(busy)return;if(silent&&!visible()){pendVis=true;return}setBusy(true,btn,silent);if(!silent)runLbl(btn);say('Lese deinen Vault …');const t0=performance.now();
-  try{const {d,k,kerr,diff}=await readAll();last=Date.now();const sec=((performance.now()-t0)/1000).toLocaleString('de-DE',{maximumFractionDigits:1});
-    say(`✓ Aktualisiert um ${hhmm()} · ${d.v.length} Veranstaltungen in ${sec} s`);bar.classList.add('fresh');
-    if(!silent){const st=[[true,`Vault gelesen: ${d.v.length} Veranstaltungen, ${d.q.length} Querschnitt-Erkrankungen, ${d.f.length} Einträge in der Fehlerliste`],[true,'Cockpit-Dateien im Vault gespeichert (Cockpit/*.csv)'],[k?true:null,k?`Heute in Anki: ${d3.sum(k,r=>+r.karten)} Karten`:'Heute in Anki: '+(kerr||'keine Anki-Sammlung gefunden')]];
-      toast('ok','Vault aktualisiert',diff,st);setBusy(false);flash(btn,'ok')}}
+  try{const {d,k,kerr,diff,kbOk}=await readAll();last=Date.now();const sec=((performance.now()-t0)/1000).toLocaleString('de-DE',{maximumFractionDigits:1});
+    say(`✓ Alles aktualisiert um ${hhmm()} · ${kbN?kbDe(kbN.e+kbN.m+kbN.p+kbN.t+kbN.sx)+' Wissensnetz-Notizen · ':''}${d.v.length} Veranstaltungen in ${sec} s`);bar.classList.add('fresh');
+    if(!silent){const st=[[kbOk?true:null,kbOk?'Wissensnetz: '+kbZeile():'Wissensnetz: letzter gespeicherter Stand'+(kbN?' ('+kbZeile()+')':'')],[true,`${CK_SEM.name||'Semester'}: ${d.v.length} Veranstaltungen, ${d.q.length} Querschnitt-Erkrankungen, ${d.f.length} Einträge in der Fehlerliste`],[true,'Cockpit-Dateien im Vault gespeichert (Cockpit/*.csv)'],[k?true:null,k?`Heute in Anki: ${d3.sum(k,r=>+r.karten)} Karten`:'Heute in Anki: '+(kerr||'keine Anki-Sammlung gefunden')]];
+      pkToast('ok','Alles aktualisiert',diff,st);setBusy(false);flash(btn,'ok')}}
   catch(e){if(silent&&isHid(e)){pendVis=true;say('Wartet, bis das Fenster offen ist … Im Vollbild? Erst verlassen (⌃⌘F).');setBusy(false);return}say('Aktualisieren fehlgeschlagen');bar.classList.remove('fresh');toast('err','Vault nicht aktualisiert',[errText(e)]);setBusy(false);flash(btn,'err')}
   finally{setBusy(false)}}
 /* --- Alles: Anki-Sync (iPad) + Live-Export + Anki-Abgleich-Skript + Vault --- */
@@ -681,7 +1077,7 @@ let reqN=0;async function ankiConnect(action,params,t=20000){const f=CACHE+'/req
 window.ckAnki=ankiConnect;window.ckRefreshAll=()=>refreshAll();
 async function refreshAll(){if(busy)return;setBusy(true,btnAll);runLbl(btnAll);const t0=performance.now();const steps=[];let warn=false;await ensureHome();
   try{await fs.mkdir(CACHE,{recursive:true});
-    let live=false;say('1/4 · Anki suchen …');
+    let live=false,ohneZ=null;say('1/4 · Anki suchen …');
     try{await ankiConnect('version',{},4000);live=true;steps.push([true,'Anki gefunden'])}catch(e){warn=true;steps.push([false,'Anki war nicht geöffnet: kein Sync mit dem iPad. Abgleich nutzt die letzte Sicherung.'])}
     if(live){say('2/4 · Anki synchronisiert (holt deine iPad-Klicks) …');try{await ankiConnect('sync',{},120000);steps.push([true,'Anki mit AnkiWeb synchronisiert (iPad-Klicks geholt)'])}catch(e){warn=true;steps.push([false,'Sync ging nicht: '+e.message+'. Bist du in Anki angemeldet?'])}
       say('2/4 · Live-Export tell.me und '+CK_SEM.anki.mcKurz+' …');let ex=0;
@@ -691,19 +1087,19 @@ async function refreshAll(){if(busy)return;setBusy(true,btnAll);runLbl(btnAll);c
     let chk=await sh('(xcode-select -p >/dev/null 2>&1 || [ -x /opt/homebrew/bin/python3 ] || [ -x /usr/local/bin/python3 ]) && command -v python3 >/dev/null && echo PY; command -v zstd >/dev/null && echo ZSTD');
     if(/PY/.test(chk.stdout)&&!/ZSTD/.test(chk.stdout)){say('3/4 · Installiere zstd (einmalig, ca. 1 min) …');await sh('command -v brew >/dev/null && brew install zstd 2>&1 | tail -2',300000).catch(()=>{});chk=await sh('command -v python3 >/dev/null && echo PY; command -v zstd >/dev/null && echo ZSTD')}
     if(!/PY/.test(chk.stdout)){warn=true;steps.push([false,'Anki-Abgleich übersprungen: python3 fehlt. Einmal im Terminal „xcode-select --install“ ausführen.'])}
-    else if(!/ZSTD/.test(chk.stdout)){warn=true;steps.push([false,'Anki-Abgleich übersprungen: zstd fehlt und ließ sich nicht automatisch installieren (Homebrew fehlt?). Sag Claude Bescheid.'])}
-    else{const r=await withMirror(async(T,M)=>{const x=await sh(`cd ${q(HOME+'/AnkiExport')} && UB="$(python3 -m site --user-base 2>/dev/null)" && HOME=${q(T)} PYTHONUSERBASE="$UB" python3 claude_anki_sync.py 2>&1 | tail -5`,300000);await sh(`cd ${q(M)} && python3 .obsidian/claude_wissen_export.py`,60000).catch(()=>{});return x});
+    else if(!/ZSTD/.test(chk.stdout)&&!(say('3/4 · Lese die Anki-Sammlung direkt …'),ohneZ=await ankiOhneZstd())){warn=true;steps.push([false,'Anki-Abgleich übersprungen: keine Anki-Sammlung auf diesem Mac gefunden. Einmal Anki öffnen und anmelden, dann nochmal aktualisieren.'])}
+    else{const r=await withMirror(async(T,M)=>{if(ohneZ)await ankiAE(T,ohneZ);const x=await sh(`cd ${q(HOME+'/AnkiExport')} && UB="$(python3 -m site --user-base 2>/dev/null)" && HOME=${q(T)} PYTHONUSERBASE="$UB" python3 claude_anki_sync.py 2>&1 | tail -5`,300000);await sh(`cd ${q(M)} && python3 .obsidian/claude_wissen_export.py`,60000).catch(()=>{});return x});
       const lastLine=(r.stdout||'').trim().split('\n').pop().slice(0,140);
       if(r.code!==0||/Traceback|Error/.test(r.stdout)){warn=true;steps.push([false,'Anki-Abgleich meldet einen Fehler: '+lastLine])}else steps.push([true,'Anki-Stand in die Notizen geschrieben: '+r.written+' Dateien aktualisiert'+(lastLine?' ('+lastLine+')':'')])}
-    say('4/4 · Vault neu lesen …');const {d,k,kerr,diff}=await readAll();last=Date.now();steps.push([true,`Vault neu gelesen: ${d.v.length} Veranstaltungen`]);
+    say('4/4 · Vault neu lesen …');const {d,k,kerr,diff,kbOk}=await readAll();last=Date.now();steps.push([true,`Vault neu gelesen: ${d.v.length} Veranstaltungen`]);if(kbN)steps.push([kbOk?true:null,'Wissensnetz'+(kbOk?': ':' (letzter Stand): ')+kbZeile()]);
     steps.push([k?true:null,k?`Heute in Anki: ${d3.sum(k,r=>+r.karten)} Karten`:'Heute in Anki: '+(kerr||'keine Anki-Sammlung gefunden')]);
     const sec=Math.round((performance.now()-t0)/1000);
     say(`${warn?'⚠ Teilweise':'✓ Alles'} aktualisiert um ${hhmm()} · ${sec} s`);bar.classList.toggle('fresh',!warn);
-    toast(warn?'warn':'ok',warn?'Teilweise aktualisiert':'Alles aktualisiert',diff,steps);setBusy(false);flash(btnAll,warn?'warn':'ok')}
+    pkToast(warn?'warn':'ok',warn?'Teilweise aktualisiert':'Alles aktualisiert',diff,steps);setBusy(false);flash(btnAll,warn?'warn':'ok')}
   catch(e){say('Aktualisieren fehlgeschlagen');toast('err','Aktualisieren fehlgeschlagen',[errText(e)],steps);setBusy(false);flash(btnAll,'err')}
   finally{setBusy(false)}}
 window.ckOpenURL=u=>{if(!/^(obsidian:\/\/|https:\/\/claude\.ai\/|https:\/\/next\.amboss\.com\/de\/search\?|https:\/\/viamedici\.thieme\.de\/suche\?|https:\/\/github\.com\/[\w-]+\/[\w-]+\/issues\/new\?)/.test(u))return;sh(`open ${q(u)}`).then(r=>{if(r&&r.code)island&&island('mini',{kind:'warn',text:'Obsidian ließ sich nicht öffnen',ms:3000})}).catch(()=>{})};
-const APP_VER='202612210311',APP_NUM='1.97';
+const APP_VER='202612211338',APP_NUM='1.116';
 (()=>{const v=APP_VER;const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(v);const t=m?`${m[3]}.${m[2]}.${m[1]}, ${m[4]}:${m[5]} Uhr`:v;
   const root=document.getElementById('cockpit')||document.querySelector('.ck')||document.body;const f=document.createElement('div');f.className='ck-ver';f.textContent='Semester-Cockpit · Version '+APP_NUM+' vom '+t;
   f.style.cssText='text-align:center;color:#636366;font:12px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;padding:28px 0 36px;letter-spacing:.01em;line-height:1.9';
@@ -811,7 +1207,7 @@ window.wizard=wizard;/* 1.89: Tour „Los geht’s“ öffnet einzelne Schritte 
 
 
 /* --- Update-Hinweis: fragt beim Start GitHub nach der neuesten Version --- */
-const CK_VERSION='202612210311';const UPD_URL='https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/version.json';
+const CK_VERSION='202612211338';const UPD_URL='https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/version.json';
 const UPD_PROMPT='Bitte aktualisiere mein Semester-Cockpit (Mac-App, Artifact „Semester-Cockpit“). Lade die Dateien index.html, app.js, d3.min.js und shim.js aus dem Ordner mac-app von https://github.com/jacobmohr-glitch/Jacobs-Semestercockpit (Branch main, z. B. über raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/mac-app/…) und veröffentliche sie mit publish_files als neue Version meines bestehenden Artifacts. Nur diese 4 Dateien ersetzen (Modus patch); alle anderen Dateien bleiben unbedingt liegen, vor allem egg1.bin, egg2.bin und ältere Foto-Dateien wie face.webp, prof.webp, face.jpg oder prof.jpg. Meine Daten liegen im Obsidian-Vault und bleiben unverändert. Danach: App mit ⌘Q schließen und neu öffnen.';
 const updDate=v=>{const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(String(v||''));return m?`${m[3]}.${m[2]}.${m[1]}, ${m[4]}:${m[5]} Uhr`:String(v||'')};
 function updCss(){if(document.getElementById('ck-upd-css'))return;const st=document.createElement('style');st.id='ck-upd-css';st.textContent=`
@@ -850,11 +1246,15 @@ async function checkUpdate(){if(!updOn())return;updT=Date.now();if(document.visi
   b.onclick=()=>updSheet(j);btnAll.after(b);island('big',{kind:'ok',title:'Neue Version '+(j.name||'')+' verfügbar',lines:['Klick hier oder oben auf „Update verfügbar“: zeigt, was neu ist, und spielt es mit Claude ein.'],ms:12000,onClick:()=>updSheet(j)})}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-updT>6e5&&!document.querySelector('.ck-upd'))checkUpdate()});btnAll.addEventListener('click',()=>{if(!document.querySelector('.ck-upd'))setTimeout(checkUpdate,400)});
 btn.hidden=false;btnAll.hidden=false;btn.onclick=()=>refresh();btnAll.onclick=()=>refreshAll();
-const st=await desktop.permissions.state('full-access').catch(()=>'unavailable');
-if(st==='granted')refresh(true);else say('Einmal auf „↻ Vault“ klicken und den Zugriff auf deinen Vault erlauben.');
+/* 1.113: erst eigener Speicher (sofort, ohne Rechte), dann warten bis die App ihre Version kennt (kurz „unavailable“), dann Vault */
+(async()=>{await kbStart();let st=await desktop.permissions.state('full-access').catch(()=>'unavailable');
+  for(let i=0;i<15&&st==='unavailable';i++){await new Promise(r=>setTimeout(r,1000));st=await desktop.permissions.state('full-access').catch(()=>'unavailable')}
+  kbProt({recht:st,recht_ms:Math.round(performance.now())});
+  if(st==='granted')kbCache().finally(()=>refresh(true).then(()=>kbProt({vault:last?'gelesen':'nicht',vault_ms:Math.round(performance.now()),n:kbN,vhf:kbVhf()})));
+  else say(kbN?'Suche kennt den letzten Stand. Für neue Vault-Daten einmal auf „↻ Vault“ klicken.':'Einmal auf „↻ Vault“ klicken und den Zugriff auf deinen Vault erlauben.')})();
 const onVis=()=>{if(!visible())return;if(pendVis){pendVis=false;setTimeout(()=>refresh(true),400)}else if(last&&Date.now()-last>10*60e3)refresh(true)};document.addEventListener('visibilitychange',onVis);window.addEventListener('focus',onVis);
 window.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='r'){e.preventDefault();e.shiftKey?refreshAll():refresh()}});
-if(st==='granted')setTimeout(checkUpdate,3000);
+desktop.permissions.state('full-access').then(s=>{if(s==='granted')setTimeout(checkUpdate,3000)}).catch(()=>{});
 /* --- Backend für Veranstaltungs-Karte: Vorbereitung und Abfrage --- */
 let filesNS=null;claude.use('files').then(f=>{filesNS=f}).catch(()=>{});
 const dec=b=>typeof b==='string'?b:b instanceof ArrayBuffer?new TextDecoder().decode(new Uint8Array(b)):b&&b.buffer?new TextDecoder().decode(b):'';
@@ -1075,9 +1475,211 @@ window.ckPoster=(function(){
     if(NOTES.has(rel))return NOTES.get(rel);
     const fest=(FEST.has(rel)||KEY.test(rel))?['Hämatopoese.svg']:[];const p=window.__ckFs.readFile(window.__ckVault+'/'+rel,'utf8').catch(()=>'').then(t=>{const m=t.match(/^##\s*🧠[^\n]*\n([\s\S]*?)(?=^##\s|(?![\s\S]))/m);if(!m)return fest;const out=[...fest];const re=/!\[\[([^\]|]+\.(?:svg|png|jpe?g))(?:\|[^\]]*)?\]\]/gi;let x;while((x=re.exec(m[1])))if(!out.includes(x[1].trim()))out.push(x[1].trim());return out}).catch(()=>fest);
     NOTES.set(rel,p);return p}
+  /* 1.98: Übersicht selbst erzeugt (ersetzt die alten PNG-Poster der Erkrankungen) */
+  const UF='-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif';
+  const UST=[['ur','Ursache','Wodurch es entsteht','#ff9f0a'],['me','Mechanismus','Was im Körper passiert','#5e5ce6'],['sy','Symptome','Woran man es merkt','#ff453a'],['dg','Diagnostik','Wie man es sichert','#64d2ff'],['th','Therapie','Was man tut','#30d158']];
+  const UMAP=[['ku',/^(kurz|kern|definition|überblick)|· (kern|kurz|definition)/i],['ur',/ursach|ätiolog|erreger|risiko|auslöser|genetik/i],['me',/patho|mechan|entsteh|gasaustausch|physiolog/i],['sy',/sympt|klinik|befund|untersuch|stadien/i],['dg',/diagnos|labor|bildgeb/i],['th',/therap|behandl|management/i],['mk',/merk|prüfung|falle/i]];
+  const urgba=(h,a)=>{const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`};
+  const uesc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const uun=s=>String(s).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&');
+  const uRM=()=>{try{return matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){return false}};
+  function ucss(){if(document.getElementById('ck-ub-css'))return;const s=document.createElement('style');s.id='ck-ub-css';s.textContent=`
+.ck-ub{position:fixed;inset:0;z-index:2147483500;background:rgba(0,0,0,.5);backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .45s ${EZ},backdrop-filter .45s ${EZ},-webkit-backdrop-filter .45s ${EZ}}
+.ck-ub.in{opacity:1;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.ck-ub .w{position:relative;width:min(720px,calc(100% - 28px));max-height:calc(100% - 56px);display:flex;flex-direction:column;background:#1c1c1e;border:.5px solid rgba(255,255,255,.1);border-radius:28px;overflow:hidden;color:#f5f5f7;font:15px/1.5 ${UF};letter-spacing:-.01em;text-align:left;transform:translateY(16px) scale(.97);transition:transform .55s ${EZ};box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.ck-ub.in .w{transform:none}
+.ck-ub .sc{position:relative;overflow:auto;overscroll-behavior:contain;padding:0 32px 26px;outline:none}
+.ck-ub .x{position:absolute;top:16px;right:16px;z-index:3;width:30px;height:30px;border:0;border-radius:999px;background:rgba(120,120,128,.24);color:#f5f5f7;font:600 13px/30px ${UF};padding:0;cursor:pointer;transition:background .25s ${EZ},transform .2s ${EZ}}
+.ck-ub .x:hover{background:rgba(120,120,128,.36)}.ck-ub .x:active{transform:scale(.95)}.ck-ub .x:focus-visible{outline:2px solid #0a84ff;outline-offset:2px}
+.ck-ub header{padding:30px 44px 0 0}
+.ck-ub .ey{margin:0 0 8px;font:600 13px/1 ${UF};letter-spacing:.04em;text-transform:uppercase;color:#98989d}
+.ck-ub h2{margin:0;font:700 28px/1.15 ${UF};letter-spacing:-.03em;color:#f5f5f7}
+.ck-ub .ld{margin:10px 0 0;font-size:15px;line-height:1.5;color:#c7c7cc}
+.ck-ub nav{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:2px;margin:18px -32px 0;padding:10px 32px;background:rgba(28,28,30,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:.5px solid rgba(255,255,255,.08);overflow-x:auto;scrollbar-width:none}
+.ck-ub nav::-webkit-scrollbar{display:none}
+.ck-ub nav button{all:unset;flex:none;cursor:pointer;display:inline-flex;align-items:center;gap:7px;padding:5px 11px 5px 5px;border-radius:999px;font:600 13px/1 ${UF};letter-spacing:-.01em;color:#98989d;transition:background .35s ${EZ},color .35s ${EZ},transform .2s ${EZ}}
+.ck-ub nav button i{display:grid;place-items:center;width:20px;height:20px;border-radius:999px;font:700 11px/1 ${UF};font-style:normal;color:var(--c);background:var(--cb)}
+.ck-ub nav button:hover{color:#f5f5f7}.ck-ub nav button.on{background:rgba(120,120,128,.24);color:#f5f5f7}.ck-ub nav button:active{transform:scale(.95)}.ck-ub nav button:focus-visible{outline:2px solid #0a84ff;outline-offset:1px}
+.ck-ub nav .ar{flex:none;color:#636366;font-size:15px;line-height:1;padding:0 1px}
+.ck-ub .st{display:grid;grid-template-columns:28px minmax(0,1fr);column-gap:16px;padding-top:24px;scroll-margin-top:58px;opacity:0;transform:translateY(8px);transition:opacity .5s ${EZ},transform .6s ${EZ}}
+.ck-ub.in .st{opacity:1;transform:none}
+.ck-ub .rl{position:relative;display:flex;justify-content:center}
+.ck-ub .rl i{position:relative;z-index:1;display:grid;place-items:center;width:28px;height:28px;border-radius:999px;font:700 13px/1 ${UF};font-style:normal;color:var(--c);background:var(--cb)}
+.ck-ub .rl:after{content:'';position:absolute;top:36px;bottom:-30px;left:13px;width:2px;border-radius:2px;background:rgba(255,255,255,.08)}
+.ck-ub .st.end .rl:after{display:none}
+.ck-ub h3{margin:3px 0 0;font:600 17px/1.3 ${UF};letter-spacing:-.02em;color:#f5f5f7}
+.ck-ub .sub{margin:1px 0 10px;font-size:13px;color:#98989d}
+.ck-ub ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ck-ub li{position:relative;padding-left:16px;font-size:14.5px;line-height:1.5;color:#f5f5f7}
+.ck-ub li:before{content:'';position:absolute;left:2px;top:.63em;width:6px;height:6px;border-radius:999px;background:var(--c)}
+.ck-ub li b{font-weight:600}
+.ck-ub li.fw{padding-left:0}.ck-ub li.fw:before{display:none}
+.ck-ub .lb{display:block;margin:0 0 6px;font-size:13px;color:#98989d}
+.ck-ub .fl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 4px;padding:10px;border-radius:16px;background:#2c2c2e}
+.ck-ub .fl span{padding:5px 11px;border-radius:999px;background:rgba(120,120,128,.24);font-size:13.5px;line-height:1.35}
+.ck-ub .fl em{font-style:normal;font-weight:600;color:var(--c);padding:0 1px}
+.ck-ub li.more{color:#98989d;font-size:13px}.ck-ub li.more:before{display:none}
+.ck-ub .mk{--c:#ffd60a;margin:28px 0 0;padding:16px 18px;border-radius:16px;background:#2c2c2e;opacity:0;transition:opacity .6s ${EZ} .4s}
+.ck-ub.in .mk{opacity:1}
+.ck-ub .mk h4{margin:0 0 10px;font:600 13px/1 ${UF};letter-spacing:.04em;text-transform:uppercase;color:#ffd60a}
+.ck-ub a.k{color:#0a84ff;text-decoration:none;cursor:pointer}.ck-ub a.k:hover{text-decoration:underline}
+.ck-ub .ft{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:22px;padding-top:16px;border-top:.5px solid rgba(255,255,255,.08)}
+.ck-ub .ft button{all:unset;cursor:pointer;padding:7px 13px;border-radius:999px;background:rgba(120,120,128,.24);font:500 13px/1 ${UF};letter-spacing:-.01em;color:#f5f5f7;transition:background .25s ${EZ},transform .2s ${EZ}}
+.ck-ub .ft button:hover{background:rgba(120,120,128,.36)}.ck-ub .ft button:active{transform:scale(.95)}.ck-ub .ft button:focus-visible{outline:2px solid #0a84ff;outline-offset:1px}
+.ck-ub .ft small{margin-left:auto;font-size:12px;color:#8e8e93}
+.ck-prow .dt{display:inline-flex;gap:3px;margin-right:7px;vertical-align:1px}.ck-prow .dt i{width:6px;height:6px;border-radius:999px}
+@media(max-width:560px){.ck-ub .sc{padding:0 20px 22px}.ck-ub nav{margin:16px -20px 0;padding:10px 20px}.ck-ub h2{font-size:26px}}
+@media(prefers-reduced-motion:reduce){.ck-ub,.ck-ub .w,.ck-ub .st,.ck-ub .mk{transition:none}}`;document.head.append(s)}
+  function ukind(n){const L=window.ckKBLive?window.ckKBLive():{};for(const k of ['e','m'])if((L[k]||[]).some(x=>x&&x.n===n))return k;return ''}
+  function ufmt(s,lab){s=String(s).replace(/!\[\[[^\]]*\]\]/g,'').replace(/<!--[\s\S]*?-->/g,'').trim();let h=uesc(s);
+    h=h.replace(/\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]+))?\]\]/g,(m,a,b)=>{a=a.trim();const n=uun(a),k=ukind(n),tx=b||a.replace(/^.*\//,'');return k?`<a class="k" data-k="${k}" data-n="${a}">${tx}</a>`:tx});
+    h=h.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/(^|[^*\w])\*([^*\s][^*]*)\*/g,'$1$2').replace(/`([^`]+)`/g,'$1');
+    if(lab){const m=h.match(/^([^:<]{2,48}):\s+/);if(m&&!m[1].includes('→'))h='<b>'+m[1]+':</b> '+h.slice(m[0].length)}
+    return h}
+  function usecs(body){const out=[];let cur=null;body.split('\n').forEach(l=>{const h=l.match(/^###\s+(.+?)\s*$/);if(h){cur=[h[1],[]];out.push(cur);return}if(cur)cur[1].push(l)});return out}
+  function uitems(lines){const r=[];let tb=0;for(const l of lines){const t=l.trim();if(!t){tb=0;continue}
+      if(/^\|/.test(t)){const c=t.split('|').slice(1,-1).map(x=>x.trim());if(c.length&&c.every(x=>/^:?-{2,}:?$/.test(x))){if(tb===1)r.pop();tb=2;continue}tb=tb?tb:1;const v=c.filter(Boolean);if(v.length)r.push(v.length>1?v[0].replace(/^\d+\s+/,'')+': '+v.slice(1).join(' · '):v[0]);continue}
+      tb=0;const m=t.match(/^(?:[-*+]|\d+[.)])\s+(.*)$/);if(m){r.push(m[1]);continue}
+      if(/^\s{2,}\S/.test(l)&&r.length){r[r.length-1]+=' '+t;continue}
+      if(/^(>|!\[\[|<!--|\*[^*].*\*$)/.test(t))continue;r.push(t)}
+    return r.filter(x=>x.replace(/!\[\[[^\]]*\]\]/g,'').trim())}
+  function uparse(t,name){if(!t)return null;const d={ku:'',ur:[],me:[],sy:[],dg:[],th:[],mk:[]};
+    const fm=t.match(/^---\n([\s\S]*?)\n---/);if(fm){const k=fm[1].match(/^kategorie:\s*["']?([^"'\n]+)/m);if(k)d.kat=k[1].trim()}
+    let m=t.match(/^##\s*📋[^\n]*\n([\s\S]*?)(?=^##\s|(?![\s\S]))/m),pf=!!m;if(!m)m=t.match(/^##\s*🧠[^\n]*\n([\s\S]*?)(?=^##\s|(?![\s\S]))/m);if(!m)return null;
+    const isMe=x=>/^(\*\*)?(Mechanismus|Pathophysiologie|Pathogenese|Entstehung)\b/i.test(x)||x.includes('→');
+    for(const [h,lines] of usecs(m[1].replace(/```[\s\S]*?```/g,'').replace(/<br\s*\/?>/gi,' '))){const f=UMAP.find(([,re])=>re.test(h));if(!f)continue;const key=f[0];
+      if(key==='ku'){const p=lines.filter(l=>l.trim()&&!/^\s*(\||!\[\[|>|<!--)/.test(l)).map(l=>l.replace(/^\s*[-*]\s+/,'').trim()).join(' ');if(p&&!d.ku)d.ku=p;if(!pf)d.me.push(...uitems(lines.filter(l=>/^\s*\|/.test(l))));continue}
+      const it=uitems(lines);if(key==='ur')it.forEach(x=>(isMe(x)?d.me:d.ur).push(x));else d[key].push(...it)}
+    if(!d.ur.length&&d.me.length>1)d.ur.push(d.me.shift());
+    const pa=((window.ckKBLive&&window.ckKBLive().pa)||{})[name];if(pa){if(!d.me.length&&pa[0])d.me.push(pa[0]);if(!d.sy.length&&pa[1])d.sy.push(pa[1])}
+    d.ku=d.ku.replace(/!\[\[[^\]]*\]\]/g,'').trim();if(d.ku.length>420)d.ku=d.ku.slice(0,400).replace(/\s\S*$/,'')+' …';
+    return UST.filter(s=>d[s[0]].length).length>=3?d:null}
+  const uel=(t,c,p,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;if(p)p.append(e);return e};
+  function uli(ul,t){const s=String(t).replace(/^(\*\*)?(Mechanismus|Pathophysiologie|Pathogenese|Entstehung)(\*\*)?:\s*/i,'');const parts=s.split(/\s*→\s*/);
+    if(parts.length>=3&&parts.every(p=>p&&p.length<=110)){const li=uel('li','fw',ul);let first=parts[0];const lm=first.match(/^([^:]{2,48}):\s+(.+)$/);if(lm){uel('span','lb',li).innerHTML=ufmt(lm[1]);first=lm[2]}
+      const fl=uel('div','fl',li);[first,...parts.slice(1)].forEach((p,i)=>{if(i)uel('em',null,fl,'→');uel('span',null,fl).innerHTML=ufmt(p.replace(/[.;]\s*$/,''))});return}
+    uel('li',null,ul).innerHTML=ufmt(t,true)}
+  function usheet(d,name,rel,pngs,dir){ucss();
+    const o=uel('div','ck-ub');o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Übersicht '+name);
+    const w=uel('div','w',o),x=uel('button','x',w,'✕');x.type='button';x.setAttribute('aria-label','Schließen');const sc=uel('div','sc',w);sc.tabIndex=-1;
+    const hd=uel('header',null,sc);uel('p','ey',hd,'Übersicht'+(d.kat?' · '+d.kat:''));uel('h2',null,hd,name);if(d.ku)uel('p','ld',hd).innerHTML=ufmt(d.ku);
+    const nav=uel('nav',null,sc);nav.setAttribute('aria-label','Abschnitte');const have=UST.filter(s=>d[s[0]].length),bts=[],sts=[];
+    have.forEach((s,i)=>{const cb=urgba(s[3],.16);if(i)uel('span','ar',nav,'›').setAttribute('aria-hidden','true');
+      const b=uel('button',null,nav);b.type='button';b.style.setProperty('--c',s[3]);b.style.setProperty('--cb',cb);uel('i',null,b,String(i+1));b.append(s[1]);bts.push(b);
+      const st=uel('section','st'+(i===have.length-1?' end':''),sc);st.style.setProperty('--c',s[3]);st.style.setProperty('--cb',cb);st.style.transitionDelay=(60+i*55)+'ms';sts.push(st);
+      uel('i',null,uel('div','rl',st),String(i+1));const ct=uel('div',null,st);uel('h3',null,ct,s[1]);uel('p','sub',ct,s[2]);const ul=uel('ul',null,ct);
+      d[s[0]].slice(0,8).forEach(t=>uli(ul,t));if(d[s[0]].length>8)uel('li','more',ul,'… und '+(d[s[0]].length-8)+' weitere Punkte in der Notiz');
+      b.onclick=()=>{sc.scrollTo({top:Math.max(0,st.offsetTop-nav.offsetHeight-4),behavior:uRM()?'auto':'smooth'})}});
+    if(d.mk.length){const mk=uel('div','mk',sc);uel('h4',null,mk,'Merke');const ul=uel('ul',null,mk);d.mk.slice(0,6).forEach(t=>uli(ul,t))}
+    const ft=uel('div','ft',sc),ol=window.ckUI&&window.ckUI.obsLink;
+    if(ol&&window.ckOpenURL){const b=uel('button',null,ft,'↗ In Obsidian öffnen');b.type='button';b.onclick=()=>window.ckOpenURL(ol(rel))}
+    (pngs||[]).forEach(n=>{const b=uel('button',null,ft,'Früheres Bild');b.type='button';b.onclick=async()=>{const src=await load(n,dir);if(src)full(src,n,null)}});
+    uel('small',null,ft,'Erzeugt aus deiner Notiz');
+    const spy=()=>{const y=sc.scrollTop+nav.offsetHeight+40;let k=0;sts.forEach((s,i)=>{if(s.offsetTop<=y)k=i});if(sc.scrollTop>0&&sc.scrollTop+sc.clientHeight>=sc.scrollHeight-4)k=sts.length-1;bts.forEach((b,i)=>b.classList.toggle('on',i===k))};
+    sc.addEventListener('scroll',spy,{passive:true});
+    const esc=e=>{if(e.key==='Escape'&&!document.querySelector('.ck-pz')){e.stopPropagation();close()}};
+    const close=()=>{document.removeEventListener('keydown',esc,true);o.classList.remove('in');setTimeout(()=>o.remove(),480)};
+    o.addEventListener('click',e=>{if(e.target===o)close()});x.onclick=close;
+    sc.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.k');if(!a)return;e.preventDefault();close();window.ckOpenKB&&window.ckOpenKB(a.dataset.k,uun(a.dataset.n))});
+    document.addEventListener('keydown',esc,true);document.body.append(o);spy();sc.focus({preventScroll:true});requestAnimationFrame(()=>requestAnimationFrame(()=>o.classList.add('in')))}
+  async function ueb(host,rel,before){const name=rel.slice(rel.lastIndexOf('/')+1,-3),dir=rel.slice(0,rel.lastIndexOf('/'));let t='';
+    try{t=txt(await window.__ckFs.readFile(window.__ckVault+'/'+rel,'utf8'))}catch(e){}
+    const d=uparse(t,name);if(!d||!host.isConnected)return false;ucss();
+    const pngs=[];
+    const r=document.createElement('button');r.type='button';r.className='ck-prow';
+    r.innerHTML='<span class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="12" r="2"/><circle cx="6" cy="19" r="2"/><path d="M11 5h8M11 12h8M11 19h5"/></svg></span><span class="tx"><b>Übersicht</b><small><span class="dt"></span>Ursache bis Therapie auf einen Blick</small></span><span class="cv">›</span>';
+    const dt=r.querySelector('.dt');UST.forEach(s=>{const i=document.createElement('i');i.style.background=s[3];dt.append(i)});r.setAttribute('aria-label','Übersicht '+name+' öffnen');
+    r.onclick=e=>{e.stopPropagation();usheet(d,name,rel,pngs,dir)};
+    if(before&&before.parentNode===host)host.insertBefore(r,before);else host.append(r);requestAnimationFrame(()=>r.classList.add('in'));return true}
+  /* 1.104: Steckbrief-Karten aus „📋 Prüfungsfakten“ + Verknüpfungen aus „🔗 Verwandt“ (Erkrankungen, Medikamente, Erreger, Therapien) */
+  const FKC=[[/^merke/i,'#ffd60a'],[/wirkmech|prinzip/i,'#5e5ce6'],[/nebenwirk|komplikat/i,'#ff9f0a'],[/kontraind|wechselw/i,'#ff453a'],[/ursach|entsteh|ätiol|übertrag|patho/i,'#ff9f0a'],[/sympt|klinik|befund|krankheit/i,'#ff453a'],[/diagnos|nachweis|merkmal/i,'#64d2ff'],[/durchführ/i,'#0a84ff'],[/therap|einsatz|indikat|vorbeug/i,'#30d158']];
+  const fkcol=t=>(FKC.find(([re])=>re.test(t))||[0,'#8e8e93'])[1];
+  function fcss(){if(document.getElementById('ck-fk-css'))return;const s=document.createElement('style');s.id='ck-fk-css';s.textContent=`
+.ck-fk{margin:4px 0 18px}
+.ck-fk .tt{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 10px;font:600 13px/1.2 ${UF};letter-spacing:.04em;text-transform:uppercase;color:#98989d}
+.ck-fk .tt small{font:400 12.5px/1.2 ${UF};letter-spacing:-.01em;text-transform:none;color:#8e8e93}
+.ck-fk .ld{margin:0 0 14px;font:15px/1.55 ${UF};letter-spacing:-.01em;color:#f5f5f7}
+.ck-fk .gs{margin:0 0 14px}
+.ck-fk .cs{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px;align-items:start}
+.ck-fk .cd{border-radius:16px;background:#2c2c2e;overflow:hidden}
+.ck-fk .cd.wd{grid-column:1/-1}
+.ck-fk .cd.mk{background:rgba(255,214,10,.1)}
+.ck-fk .hd{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;border-radius:16px;transition:background .25s ${EZ}}
+.ck-fk .hd:hover{background:rgba(120,120,128,.12)}.ck-fk .hd:focus-visible{outline:2px solid #0a84ff;outline-offset:-2px}
+.ck-fk .hd .ic{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:999px;background:var(--cb)}
+.ck-fk .hd .ic:after{content:'';width:8px;height:8px;border-radius:999px;background:var(--c)}
+.ck-fk .hd b{flex:1;min-width:0;font:600 15px/1.3 ${UF};letter-spacing:-.01em;color:#f5f5f7}
+.ck-fk .cd.mk .hd b{color:#ffd60a}
+html.ck-light .ck-fk .cd.mk .hd b{color:#1d1d1f!important}
+.ck-fk .hd small{flex:none;font:12.5px/1 ${UF};color:#8e8e93;font-variant-numeric:tabular-nums}
+.ck-fk .hd .cv{flex:none;color:#8e8e93;font-size:17px;line-height:1;transform:rotate(90deg);transition:transform .45s ${EZ}}
+.ck-fk .cd.zu .hd .cv{transform:none}
+.ck-fk .bw,.ck-fk .mr{display:grid;grid-template-rows:1fr;transition:grid-template-rows .5s ${EZ}}
+.ck-fk .cd.zu .bw,.ck-fk .mr:not(.on){grid-template-rows:0fr}
+.ck-fk .bi,.ck-fk .mr>div{min-height:0;overflow:hidden}
+.ck-fk ul{list-style:none;margin:0;padding:0 14px 14px 46px;display:flex;flex-direction:column;gap:8px}
+.ck-fk ul.mo{padding-bottom:8px}
+.ck-fk li{position:relative;font:14px/1.5 ${UF};letter-spacing:-.01em;color:#f5f5f7}
+.ck-fk li:before{content:'';position:absolute;left:-14px;top:.62em;width:6px;height:6px;border-radius:999px;background:var(--c)}
+.ck-fk li b{font-weight:600}
+.ck-fk a.k{color:#0a84ff;text-decoration:none;cursor:pointer}.ck-fk a.k:hover{text-decoration:underline}
+.ck-fk .mb{all:unset;cursor:pointer;display:inline-block;margin:0 0 14px 46px;padding:5px 11px;border-radius:999px;background:rgba(120,120,128,.24);font:500 13px/1.2 ${UF};color:#f5f5f7;transition:background .25s ${EZ},transform .2s ${EZ}}
+.ck-fk .mb:hover{background:rgba(120,120,128,.36)}.ck-fk .mb:active{transform:scale(.95)}.ck-fk .mb:focus-visible{outline:2px solid #0a84ff;outline-offset:1px}
+.ck-fk .vk{padding:0 14px 14px}
+.ck-fk .vk h5{margin:6px 0 8px;font:600 12.5px/1.2 ${UF};color:#98989d}
+.ck-fk .vk h5~h5{margin-top:12px}
+.ck-fk .ch{display:flex;flex-wrap:wrap;gap:6px}
+.ck-fk .ch .c{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:rgba(120,120,128,.24);font:500 13px/1.25 ${UF};letter-spacing:-.01em;color:#f5f5f7;transition:background .25s ${EZ},transform .2s ${EZ}}
+.ck-fk .ch .c i{flex:none;width:6px;height:6px;border-radius:999px;background:var(--d)}
+.ck-fk .ch .c:hover{background:rgba(120,120,128,.36)}.ck-fk .ch .c:active{transform:scale(.95)}.ck-fk .ch .c:focus-visible{outline:2px solid #0a84ff;outline-offset:1px}
+.ck-fk .ch .c.off{cursor:default;color:#98989d;background:rgba(120,120,128,.14)}.ck-fk .ch .c.off:active{transform:none}
+.ck-skopf .rel{display:inline-flex;align-items:center;gap:8px}.ck-skopf .dots{display:inline-flex;gap:4px}.ck-skopf .dots i{width:7px;height:7px;border-radius:50%;background:rgba(120,120,128,.4)}.ck-skopf .dots i.on{background:var(--c)}
+@media(prefers-reduced-motion:reduce){.ck-fk .bw,.ck-fk .mr,.ck-fk .hd .cv,.ck-fk .hd,.ck-fk .mb,.ck-fk .ch .c{transition:none}}`;document.head.append(s)}
+  function fkres(n){const L=window.ckKBLive?window.ckKBLive():{},has=k=>(L[k]||[]).some(y=>y&&y.n===n);
+    if(has('e'))return['e','#ff375f'];if(has('m'))return['m','#64d2ff'];if(has('th'))return['t','#0a84ff'];
+    const D=window.ckErreger&&window.ckErreger._d;if(D){const f=l=>(l||[]).find(b=>b&&(b.n===n||b.k===n||String(b.n).replace(/\s*\(.*\)$/,'')===n));const b=f(D.BAK)||f(D.VIR);if(b)return['b:'+b.id,'#ff9f0a']}
+    if(has('p'))return['p','#ff9f0a'];if(has('sx'))return['y','#ff9f0a'];return null}
+  function fkgo(k,n,o){if(k==='e'||k==='m'){if(o.nav)o.nav(k,n);else if(window.ckOpenKB)window.ckOpenKB(k,n);return}
+    if(k==='y'){if(o.symp)o.symp(n);else if(window.ckOpenKB)window.ckOpenKB('y',n);return}
+    const E=window.ckErreger;if(E)E.detail(k==='t'?'t:'+n:k==='p'?'p:'+n:k.slice(2))}
+  function fkvw(t){const m=t.match(/^##\s*🔗 Verwandt[^\n]*\n([\s\S]*?)(?=^##\s|(?![\s\S]))/m);if(!m)return[];const out=[];
+    m[1].split('\n').flatMap(l=>{const q=l.match(/^\s*[-*]\s+(.*)$/);return q?q[1].split(/\s+·\s+/):[]}).forEach(l=>{const g=l.match(/^(?:\*\*)?([^:*\[\]]{2,40}?)(?:\*\*)?:\s*(.+)$/);if(!g)return;const its=[],seen=new Set();
+      const rest=g[2].replace(/\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]+))?\]\]/g,(x,a,b)=>{a=a.trim();if(!seen.has(a)){seen.add(a);its.push([a,b?b.trim():a.replace(/^.*\//,''),1])}return ','});
+      rest.split(/[,;]/).map(s=>s.replace(/\([^)]*\)/g,'').replace(/[*_`]/g,'').trim()).filter(s=>s.length>1&&s.length<60&&!/^(und|oder|u\.a\.|etc\.?)$/i.test(s)&&!seen.has(s)).forEach(s=>{seen.add(s);its.push([s,s,0])});
+      if(its.length)out.push([g[1].trim(),its.slice(0,16)])});return out}
+  async function fakten(host,rel,o){o=o||{};let t='';try{t=txt(await window.__ckFs.readFile(window.__ckVault+'/'+rel,'utf8'))}catch(e){return false}
+    if(!t||!host||!host.isConnected)return false;fcss();const name=rel.slice(rel.lastIndexOf('/')+1,-3),rm=uRM();
+    const fm=(t.match(/^---\n([\s\S]*?)\n---/)||[])[1]||'',r=Math.min(3,+((fm.match(/^m2_relevanz:\s*(\d)/m)||[])[1]||0));
+    const al=((fm.match(/^aliases:\s*\[(.*)\]\s*$/m)||[])[1]||'').split(',').map(s=>s.trim().replace(/^["']|["']$/g,'')).filter(Boolean);
+    const hr=o.hero;if(hr&&hr.isConnected){if(r&&!hr.querySelector('.rel')){const mt=hr.querySelector('.mt')||uel('div','mt',hr);const rl=uel('span','rel',mt,'M2-Relevanz');rl.title='M2-Relevanz '+r+' von 3';const d=uel('span','dots',rl);
+        for(let i=0;i<3;i++){const e=uel('i',i<r?'on':null,d);if(!rm&&e.animate)e.animate([{transform:'scale(.2)',opacity:0},{transform:'none',opacity:1}],{duration:420,delay:120+i*90,easing:EZ,fill:'backwards'})}}
+      if(al.length&&!hr.querySelector('.al'))uel('small','al',hr,'Auch bekannt als: '+al.join(', '))}
+    const m=t.match(/^##\s*📋[^\n]*\n([\s\S]*?)(?=^##\s|(?![\s\S]))/m),secs=m?usecs(m[1].replace(/```[\s\S]*?```/g,'').replace(/<br\s*\/?>/gi,' ')):[];
+    let ku='';const cards=[];secs.forEach(([hd,lines])=>{if(/^kurz/i.test(hd)){ku=lines.filter(l=>l.trim()&&!/^\s*(\||!\[\[|>|<!--)/.test(l)).map(l=>l.replace(/^\s*[-*]\s+/,'').trim()).join(' ');return}const it=uitems(lines);if(it.length)cards.push([hd.replace(/\s*\([^)]*\)\s*$/,'').trim(),it])});
+    const bd=host.parentNode,hasErr=!!(bd&&bd.querySelector('.ck-ersp:not(.ck-thsp)'));
+    const vw=(o.vw===false?[]:fkvw(t)).filter(([l])=>!(hasErr&&/erreger/i.test(l)));
+    if(!(ku&&!o.skipKurz)&&!cards.length&&!vw.length)return false;
+    const box=uel('div','ck-fk',host);if(cards.length||ku){const tt=uel('div','tt',box,'Prüfungsfakten');uel('small',null,tt,'aus deiner Notiz')}
+    if(ku&&!o.skipKurz)uel('p','ld',box).innerHTML=ufmt(ku);
+    const gs=uel('div','gs',box);gs.dataset.n=name;let gr=false;try{gr=!!(window.ckGrafik&&window.ckGrafik(gs,name,o.kind||''))}catch(e){}if(!gr)gs.remove();
+    const cs=uel('div','cs',box),anim=[];
+    const card=(title,col,cls,cnt)=>{const c=uel('section','cd'+(cls?' '+cls:''),cs);c.style.setProperty('--c',col);c.style.setProperty('--cb',urgba(col,.16));const b=uel('button','hd',c);b.type='button';b.setAttribute('aria-expanded','true');uel('span','ic',b).setAttribute('aria-hidden','true');uel('b',null,b,title);if(cnt)uel('small',null,b,cnt);uel('span','cv',b,'›').setAttribute('aria-hidden','true');
+      const bw=uel('div','bw',c),bi=uel('div','bi',bw);b.onclick=()=>{const z=c.classList.toggle('zu');b.setAttribute('aria-expanded',String(!z))};anim.push(c);return bi};
+    const list=(bi,it)=>{const ul=uel('ul',null,bi);it.slice(0,5).forEach(x=>{uel('li',null,ul).innerHTML=ufmt(x,true)});if(it.length<=5)return;ul.className='mo';
+      const mr=uel('div','mr',bi),u2=uel('ul','mo',uel('div',null,mr));it.slice(5).forEach(x=>{uel('li',null,u2).innerHTML=ufmt(x,true)});
+      const mb=uel('button','mb',bi,'Alle '+it.length+' zeigen');mb.type='button';mb.setAttribute('aria-expanded','false');mb.onclick=()=>{const on=mr.classList.toggle('on');mb.textContent=on?'Weniger zeigen':'Alle '+it.length+' zeigen';mb.setAttribute('aria-expanded',String(on))}};
+    cards.filter(c=>!/^merke/i.test(c[0])).forEach(([hd,it])=>list(card(hd,fkcol(hd),'',it.length+(it.length===1?' Punkt':' Punkte')),it));
+    cards.filter(c=>/^merke/i.test(c[0])).forEach(([hd,it])=>list(card('Merke für die Prüfung','#ffd60a','wd mk'),it));
+    if(vw.length){const vk=uel('div','vk',card('Verknüpfungen','#0a84ff','wd'));vw.forEach(([l,its])=>{uel('h5',null,vk,l);const ch=uel('div','ch',vk);its.forEach(([n,tx,lk])=>{const rs=lk?fkres(n):null,c=uel(rs?'button':'span','c'+(rs?'':' off'),ch);c.style.setProperty('--d',rs?rs[1]:'#636366');uel('i',null,c);c.append(tx);
+        if(rs){c.type='button';c.onclick=()=>fkgo(rs[0],n,o)}else if(lk)c.title='Noch kein Steckbrief im Cockpit'})});
+      const th=bd&&bd.querySelector('.ck-thsp');if(th&&vw.some(([l])=>/therap|verfahren/i.test(l)))th.remove()}
+    box.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.k');if(!a)return;e.preventDefault();fkgo(a.dataset.k,uun(a.dataset.n),o)});
+    if(!rm&&box.animate){box.animate([{opacity:0},{opacity:1}],{duration:320,easing:EZ});anim.forEach((c,i)=>c.animate([{opacity:0,transform:'translateY(8px) scale(.985)'},{opacity:1,transform:'none'}],{duration:520,delay:40+Math.min(i,8)*45,easing:EZ,fill:'backwards'}))}
+    return true}
+  window.ckFakten=fakten;
   /* ckPoster(container, 'Medikamente/Imatinib.md', beforeEl?) */
   return async function(host,rel,before){
-    try{const ns=await names(rel);if(!ns.length||!host.isConnected)return;css();
+    try{let gen=false;if(/^Erkrankungen\/[^/]+\.md$/.test(rel)){css();gen=await ueb(host,rel,before)}const ns=(await names(rel)).filter(n=>/\.svg$/i.test(n)||!/^Erkrankungen\//.test(rel));if(!ns.length||!host.isConnected)return;css();
       const dir=rel.includes('/')?rel.slice(0,rel.lastIndexOf('/')):'';
       for(const n of ns){if(!/\.svg$/i.test(n)){await row(host,before,n,dir);continue}const src=await load(n,dir);if(!src||!host.isConnected)continue;
         const w=document.createElement('div');w.className='ck-poster';const el=src.cloneNode(true);w.append(el.tagName.toLowerCase()==='svg'?bind(el):el);
@@ -2227,10 +2829,10 @@ function why(x,site){if(x.f==='ohne'&&site===1)return' – keine Zellwand';if(x.
 function viren(body){const cols=h('div','cols',body);[['D','DNA-Viren'],['R','RNA-Viren']].forEach(([g,t])=>{const c=h('div','col',cols);h('h3',null,c,t);[[1,'Mit Hülle'],[0,'Ohne Hülle (stabil, Alkohol wirkt oft schlechter)']].forEach(([hu,l])=>{h('h4',null,c,l);const d=h('div','ch',c);VIR.filter(v=>v.g===g&&v.h===hu).forEach(v=>chip(d,v.id,g==='D'?'#64d2ff':'#ff9f0a'))})});
 const c=h('div','col',cols);h('h3',null,c,'Wo die Virusmittel angreifen');const z=h('div',null,c);z.innerHTML=zyklus({z:[1,2,3,4,5,6]});zhover(z,null);z.firstChild.style.cssText='display:block;width:100%;height:auto';for(let i=1;i<7;i++){h('h4',null,c,i+' · '+VZ[i]);h('div',null,c,VZM[i]).style.color='#98989d'}}
 /* ---------- Steckbrief ---------- */
-const LIVE=()=>window.ckKBLive?window.ckKBLive():kb();const PCOL=a=>a==='Pilz'?'#ffd60a':a==='Parasit'?'#5e5ce6':a==='Virus'?'#ff9f0a':'#8e8e93';const PL=()=>(LIVE().p||[]).filter(x=>!BAK.some(b=>b.n===x.n)&&!VIR.some(v=>v.n===x.n));const TL=()=>LIVE().th||[];const PV=id=>{id=String(id);return id.startsWith('p:')?PL().find(x=>'p:'+x.n===id)||null:id.startsWith('t:')?TL().find(x=>'t:'+x.n===id)||null:null};
+const LIVE=()=>window.ckKBLive?window.ckKBLive():kb();const PCOL=a=>a==='Pilz'?'#ffd60a':a==='Parasit'?'#5e5ce6':a==='Virus'?'#ff9f0a':a==='Prion'?'#ff375f':'#8e8e93';const KNOWN=new Set([...BAK,...VIR].flatMap(b=>[b.n,b.n.replace(/\s*\(.*\)$/,''),b.k]).map(t=>t.toLowerCase()));const PL=()=>(LIVE().p||[]).filter(x=>!KNOWN.has(x.n.toLowerCase()));const TL=()=>LIVE().th||[];const PV=id=>{id=String(id);return id.startsWith('p:')?PL().find(x=>'p:'+x.n===id)||null:id.startsWith('t:')?TL().find(x=>'t:'+x.n===id)||null:null};
 function pSheet(s,x,hd){const th=!('art' in x),L=LIVE(),hasL=(k,n)=>(L[k]||[]).some(y=>y.n===n);
 const mt=h('div','mt',hd);if(x.k)h('span',null,mt,x.k);if(x.r){const n=Math.min(3,x.r),r=h('span','rel',mt,'M2-Relevanz');r.title='M2-Relevanz '+n+' von 3';const d=h('span','dots',r);for(let i=0;i<3;i++)h('i',i<n?'on':null,d)}if(!mt.childElementCount)mt.remove();
-if(x.ku)h('p','lead',s,x.ku);if((x.al||[]).length)h('small','al',s,'Auch bekannt als: '+x.al.join(', '));
+if(x.ku)h('p','lead',s,x.ku);if((x.al||[]).length)h('small','al',s,'Auch bekannt als: '+x.al.join(', '));if(window.ckFakten)window.ckFakten(h('div',null,s),(th?'Therapien':'Erreger')+'/'+x.n+'.md',{kind:th?'t':'p',skipKurz:!!x.ku,vw:false,nav:goKB});
 const add=(t,list,k,col)=>{if(!list.length)return;h('h3',null,s,t);const d=h('div','ch',s);list.forEach(n=>{const ok=hasL(k,n),c=ok?btn('c',d,null,()=>goKB(k,n)):h('span','c off',d);c.style.setProperty('--d',col);h('i',null,c);c.append(n);if(!ok)c.title='Noch kein Steckbrief im Cockpit'})};
 add('Erkrankungen',x.e||[],'e','#ff375f');add('Medikamente',x.m||[],'m','#64d2ff');
 const o=window.ckUI&&window.ckUI.obsLink,dir=th?'Therapien':'Erreger';if(o){const a=h('a','ob',h('div','acts',s),'↗ In Obsidian öffnen');a.href=o(dir+'/'+x.n+'.md')}
@@ -2457,7 +3059,7 @@ if(!ids.length&&!abx.length&&!all){bd.append(box);return}const f=h('div','ch',bo
 function linkTh(bd,path){if(!bd||!path||bd.querySelector(':scope>.ck-thsp'))return;const[dir,...rest]=path.split('/');const n=rest.join('/').replace(/\.md$/,'');const l=dir==='Erkrankungen'?TL().filter(x=>(x.e||[]).includes(n)):dir==='Medikamente'?TL().filter(x=>(x.m||[]).includes(n)):[];if(!l.length)return;const box=h('div','ck-ersp ck-thsp');h('div','cap',box,'Therapieverfahren');const d=h('div','ch',box);l.forEach(x=>{const c=btn('',d,null,()=>detail('t:'+x.n));c.style.setProperty('--d','#0a84ff');h('i',null,c);c.append(x.n)});bd.append(box)}
 /* ---------- Suche ---------- */
 function index(norm){const o=(t,sub,id,c,hay)=>({k:'g',key:id,t,sub,rt:'',c,rang:4,hay:norm(hay),idq:'',gr:'Erreger & Antibiotika',fn:()=>detail(id)});
-return[...BAK.map(x=>o(x.n,'Bakterium · '+x.m,x.id,gramC(x.g),x.n+' '+x.k+' '+x.kr+' bakterium bakterien erreger')),...VIR.map(v=>o(v.n,'Virus · '+v.kr,v.id,'#ff9f0a',v.n+' '+v.k+' '+v.kr+' virus viren erreger')),...ABX.map(a=>o(a.n,'Antibiotikum · Spektrum · '+a.kl,a.id,'#30d158',a.n+' '+a.kl+' antibiotikum spektrum')),...PL().map(x=>o(x.n,(x.art||'Erreger')+(x.k?' · '+x.k:''),'p:'+x.n,PCOL(x.art),x.n+' '+(x.al||[]).join(' ')+' '+(x.art||'')+(x.art==='Pilz'?' pilze mykose':x.art==='Parasit'?' parasiten':'')+' erreger '+(x.e||[]).join(' '))),...TL().map(x=>({k:'g',key:'t:'+x.n,t:x.n,sub:'Therapieverfahren'+(x.k?' · '+x.k:''),rt:'',c:'#0a84ff',rang:4,hay:norm(x.n+' '+(x.al||[]).join(' ')+' '+(x.k||'')+' therapie therapieverfahren verfahren '+(x.e||[]).join(' ')),idq:'',gr:'Therapieverfahren',fn:()=>detail('t:'+x.n)}))]}
+return[...BAK.map(x=>o(x.n,'Bakterium · '+x.m,x.id,gramC(x.g),x.n+' '+x.k+' '+x.kr+' bakterium bakterien erreger')),...VIR.map(v=>o(v.n,'Virus · '+v.kr,v.id,'#ff9f0a',v.n+' '+v.k+' '+v.kr+' virus viren erreger')),...ABX.map(a=>o(a.n,'Antibiotikum · Spektrum · '+a.kl,a.id,'#30d158',a.n+' '+a.kl+' antibiotikum spektrum')),...PL().map(x=>o(x.n,(x.art||'Erreger')+(x.k?' · '+x.k:''),'p:'+x.n,PCOL(x.art),x.n+' '+(x.al||[]).join(' ')+' '+(x.art||'')+(x.art==='Pilz'?' pilze mykose':x.art==='Parasit'?' parasiten':x.art==='Prion'?' prionen':x.art==='Bakterium'?' bakterien':x.art==='Virus'?' viren':'')+' erreger '+(x.e||[]).join(' '))),...TL().map(x=>({k:'g',key:'t:'+x.n,t:x.n,sub:'Therapieverfahren'+(x.k?' · '+x.k:''),rt:'',c:'#0a84ff',rang:4,hay:norm(x.n+' '+(x.al||[]).join(' ')+' '+(x.k||'')+' therapie therapieverfahren verfahren '+(x.e||[]).join(' ')),idq:'',gr:'Therapieverfahren',fn:()=>detail('t:'+x.n)}))]}
 window.ckErreger={open,detail,link,index,_d:{BAK,ABX,VIR,MEDX,ERKX,VA}};
 /* ---------- Einhängen: Suche, Artikel, Knopf im Kopf ---------- */
 let n=0;const hook=setInterval(()=>{n++;
