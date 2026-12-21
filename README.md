@@ -2,6 +2,13 @@
 
 Updates für das Semester-Cockpit aus dem Starterpaket MC 5. Semester.
 
+## Neu einrichten (ohne Terminal)
+Schick deinem Claude in der Claude-Desktop-App diesen Satz (am Windows-PC „als Windows-App“):
+
+> Richte mir bitte das Semester-Cockpit als Mac-App ein. Die Anleitung für dich steht hier: https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/EINRICHTEN.md
+
+Dann den Link öffnen, „Als App installieren“, in der App „Los geht's“ → „Alles einrichten“. Die App holt sich den Rest selbst (das Starterpaket als Zip in Downloads).
+
 **So bekommst du ein Update:** Die App zeigt oben „⬆ Update“, sobald hier eine neue Version liegt. Klick darauf, dann ist der Auftrag kopiert. Füge ihn bei Claude ein. Claude ersetzt nur die App-Dateien. Deine Daten im Obsidian-Vault und deine Einstellungen bleiben erhalten. Danach schließt du die App mit ⌘Q und öffnest sie neu.
 
 Inhalt: `mac-app/` (index.html, app.js, d3.min.js, shim.js) und `version.json`. Fotos und persönliche Daten liegen nicht in diesem Repo.
