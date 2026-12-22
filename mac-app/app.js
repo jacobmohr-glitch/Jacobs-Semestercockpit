@@ -670,7 +670,7 @@ window.ckEkg3D=ckEkg3D;
 /* CK-EKG3D-ENDE */
 /* Token-Grafik (Support-Bereich im Fuß): window.ckTokenKarte() baut die Karte; Zahl fest im Bau, `ck.py tokens` zählt neu */
 (()=>{
-const CK_TOK={"proj":{"g":619400000,"i":354038,"o":2700000,"cw":20700000,"cr":595500000,"n":22,"usd":278},"code":{"i":30126,"o":16765849,"cw":77127600,"cr":2132699626,"n":148,"d":"22.12.2026","usd":1410}};
+const CK_TOK={"proj":{"g":619400000,"i":354038,"o":2700000,"cw":20700000,"cr":595500000,"n":22,"usd":278},"code":{"i":30154,"o":16768205,"cw":77141609,"cr":2134872740,"n":148,"d":"22.12.2026","usd":1411}};
 window.ckTokenKarte=()=>{try{const T=CK_TOK,P=T.proj,C=T.code;const G=(P.g||(P.i+P.o+P.cw+P.cr))+(C.i+C.o+C.cw+C.cr);if(!(G>0))throw 0;
     const de=(n,d)=>n.toLocaleString('de-DE',{maximumFractionDigits:d||0});const W=G*.75;/* 1 Token ≈ 0,75 Wörter */
     const V=[];const usd=(P.usd||0)+(C.usd||0);
@@ -1249,7 +1249,7 @@ async function refreshAll(){if(busy)return;alleN++;setBusy(true,btnAll);runLbl(b
   catch(e){say('Aktualisieren fehlgeschlagen');toast('err','Aktualisieren fehlgeschlagen',[errText(e)],steps);setBusy(false);flash(btnAll,'err')}
   finally{ankiRein();setBusy(false)}}
 window.ckOpenURL=u=>{if(!/^(obsidian:\/\/|https:\/\/claude\.ai\/|https:\/\/next\.amboss\.com\/de\/search\?|https:\/\/viamedici\.thieme\.de\/suche\?|https:\/\/github\.com\/[\w-]+\/[\w-]+\/issues\/new\?|https:\/\/wa\.me\/4915204503472\?)/.test(u))return;sh(`open ${q(u)}`).then(r=>{if(r&&r.code)island&&island('mini',{kind:'warn',text:'Obsidian ließ sich nicht öffnen',ms:3000})}).catch(()=>{})};
-const APP_VER='202612221445',APP_NUM='1.187';
+const APP_VER='202612221448',APP_NUM='1.187';
 (()=>{const v=APP_VER;const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(v);const t=m?`${m[3]}.${m[2]}.${m[1]}, ${m[4]}:${m[5]} Uhr`:v;
   const root=document.getElementById('cockpit')||document.querySelector('.ck')||document.body;const f=document.createElement('div');f.className='ck-ver';f.textContent='Semester-Cockpit · Version '+APP_NUM+' vom '+t;
   f.style.cssText='text-align:center;color:#636366;font:12px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;padding:28px 0 36px;letter-spacing:.01em;line-height:1.9';
@@ -1358,7 +1358,7 @@ window.wizard=wizard;/* 1.89: Tour „Los geht’s“ öffnet einzelne Schritte 
 
 
 /* --- Update-Hinweis: fragt beim Start GitHub nach der neuesten Version --- */
-const CK_VERSION='202612221445';const UPD_URL='https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/version.json';
+const CK_VERSION='202612221448';const UPD_URL='https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/version.json';
 const UPD_PROMPT='Bitte aktualisiere mein Semester-Cockpit (Mac-App, Artifact „Semester-Cockpit“). Lade die Dateien index.html, app.js, d3.min.js und shim.js aus dem Ordner mac-app von https://github.com/jacobmohr-glitch/Jacobs-Semestercockpit (Branch main, z. B. über raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/mac-app/…) und veröffentliche sie mit publish_files als neue Version meines bestehenden Artifacts. Nur diese 4 Dateien ersetzen (Modus patch); alle anderen Dateien bleiben unbedingt liegen. Lösche dabei bitte die Dateien egg1.bin, egg2.bin, face.webp, prof.webp, face.jpg und prof.jpg, falls sie noch vorhanden sind (sie gehören nicht ins Paket). Meine Daten liegen im Obsidian-Vault und bleiben unverändert. Danach: App mit ⌘Q schließen und neu öffnen.';
 const updDate=v=>{const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(String(v||''));return m?`${m[3]}.${m[2]}.${m[1]}, ${m[4]}:${m[5]} Uhr`:String(v||'')};
 function updCss(){if(document.getElementById('ck-upd-css'))return;const st=document.createElement('style');st.id='ck-upd-css';st.textContent=`
