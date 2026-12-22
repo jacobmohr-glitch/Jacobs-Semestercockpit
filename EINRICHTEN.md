@@ -13,7 +13,7 @@ Lade diese vier Dateien aus dem Ordner (Branch `main`):
 Adresse: `https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/<ordner>/<datei>`
 Zum Beispiel mit `curl` in deine Arbeitsumgebung.
 
-Kannst du auf die Dateien der Person zugreifen und liegt dort ein **entpacktes** Starterpaket (`Starterpaket-MC-5.Semester/4 Semester-Cockpit/<ordner>/`), nimm stattdessen alle Dateien von dort, auch `egg1.bin` und `egg2.bin`.
+Kannst du auf die Dateien der Person zugreifen und liegt dort ein **entpacktes** Starterpaket (`Starterpaket-MC-5.Semester/4 Semester-Cockpit/<ordner>/`), nimm stattdessen alle Dateien von dort.
 
 ## 3 · Veröffentlichen
 - `publish_files` als **neues** Artifact: Titel „Semester-Cockpit“, Icon „chart“, jede Datei unter ihrem Namen, `index.html` als Einstieg.

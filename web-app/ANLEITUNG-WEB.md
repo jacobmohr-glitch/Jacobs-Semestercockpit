@@ -6,19 +6,20 @@ Die Web-Version läuft überall, wo Claude-Artifacts laufen. Sie liest keinen Va
 ## Dateien
 | Datei | Zweck |
 |---|---|
-| `index.html` | Die Cockpit-Seite (alles auf 0). Enthält die Platzhalter `__KB_URL__`, `__FACE_URL__`, `__PROF_URL__`. |
+| `index.html` | Die Cockpit-Seite (alles auf 0). Enthält den Platzhalter `__KB_URL__`. |
 | `daten/*.csv` | Startdaten: `veranstaltungen.csv` (v), `querschnitt.csv` (q), `fehler.csv` (f), `verlauf.csv` (h), `luecken.csv` (l), `stundenplan.csv` (s, **Gruppe 11**). `wissen.json` = Pharma/Erkrankungen. |
-| `egg1.bin`, `egg2.bin` | Zwei Zusatzdateien für die Seite. Einfach mit hochladen, sonst nichts zu tun. |
 | `verlauf.py` | Rechnet die Tageszeile für den Noten-Verlauf aus v und q. |
 Quelle für alles: https://github.com/jacobmohr-glitch/Jacobs-Semestercockpit, Ordner `web-app/` (Branch main, roh über raw.githubusercontent.com).
 
+> Liegen in einem alten Ordner noch `egg1.bin`, `egg2.bin`, `face.webp` oder `prof.webp`? Die gehören nicht dazu: nicht hochladen, sondern löschen.
+
 ## Einrichten (einmal)
 1. **Artifact anlegen:** `list_types` → den Typ für Daten-Dashboards (**„Data“**) wählen, seine Anweisungen lesen (`describe_type`), dann `create_from_type`, Titel „Semester-Cockpit“. Die Seite dieses Typs liegt in der Datenbank im Dokument `files/index.html` (Feld `text`), die Datensätze in der Sammlung `datasets/<id>`.
-2. **Assets hochladen** (`upload_asset`): die sechs CSVs aus `daten/`, `wissen.json`, `egg1.bin`, `egg2.bin`. Merke dir die `/_blob/…`-URLs.
+2. **Assets hochladen** (`upload_asset`): die sechs CSVs aus `daten/` und `wissen.json`. Merke dir die `/_blob/…`-URLs.
 3. **Datensätze anlegen** (`db_write`, Sammlung `datasets`), je ein Dokument mit `{title, description, source:{format:"csv", kind:"file", name, url:"/_blob/…"}, updated:{at, by:"Claude"}}`:
    `v` = veranstaltungen.csv („Lernstand je Veranstaltung“), `q` = querschnitt.csv, `f` = fehler.csv, `h` = verlauf.csv, `l` = luecken.csv, `s` = stundenplan.csv.
-4. **Seite schreiben:** `index.html` laden, `__KB_URL__` → URL von wissen.json, `__FACE_URL__` → egg1.bin, `__PROF_URL__` → egg2.bin ersetzen und als `{"text": …}` nach `files/index.html` schreiben.
-5. **Asset-URLs merken:** Dokument `config/assets` = `{"kb":"/_blob/…","face":"/_blob/…","prof":"/_blob/…"}`. Updates brauchen es.
+4. **Seite schreiben:** `index.html` laden, `__KB_URL__` → URL von wissen.json ersetzen und als `{"text": …}` nach `files/index.html` schreiben.
+5. **Asset-URLs merken:** Dokument `config/assets` = `{"kb":"/_blob/…"}`. Updates brauchen es.
 6. **Stundenplan:** Ist die Person nicht in Gruppe 11, aus ihrem Stundenplan eine neue `stundenplan.csv` (gleiche Spalten) bauen, hochladen, `datasets/s` umstellen.
 7. Der Person den Link geben. Am iPad: Artifact öffnen → Teilen › „Zum Home-Bildschirm“ geht, wenn der Browser das anbietet.
 
