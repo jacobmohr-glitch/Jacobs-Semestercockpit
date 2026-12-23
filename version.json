@@ -1,16 +1,10 @@
 {
- "version": "202612231615",
- "win": "202612231615",
- "web": "202612231615",
- "name": "1.194",
+ "version": "202612232254",
+ "win": "202612232254",
+ "web": "202612232254",
+ "name": "1.195",
  "notes": [
-  "Mehr Platz beim Lesen: schmale Kopfzeile in Vorbereitung, Kurzfassung und Quiz",
-  "Korrektur: Der Link zur Web-Anleitung führt wieder auf die richtige Seite",
-  "Methylphenidat-Kamerafahrt im Kino-Stil: echter Dopamin-Transporter aus Messdaten, Kino-Modus mit Untertiteln, „Schnell“ zeigt den ganzen Film in 20 Sekunden",
-  "Methylphenidat-Kamerafahrt: alle Szenen vom Schlucken bis zum Stirnhirn neu inszeniert (Ausschüttung im Spalt, Durchflug ins Striatum, Rückflug)",
-  "Zellzyklus zum Anfassen: Phasen, Cycline, Rb, p53 und p16, Defekte und Medikamente umschalten, dazu Mitose und Meiose",
-  "Methylphenidat-Kamerafahrt: Feinschliff nach unabhängiger Prüfung (flüssigere Übergänge im Magen und beim Retard-Effekt, Rechner ohne Grafikkarte zeigen Standbilder)",
-  "Methylphenidat-Kamerafahrt: Leber mit echter Leberform (zwei Lappen, schräger Unterrand), Gehirn mit natürlicheren Windungen und feinem Kleinhirn"
+  "Update-Auftrag für Freunde vereinfacht: kein Lösch-Hinweis mehr, damit die Aktualisierung nicht blockiert wird"
  ],
- "news": true
+ "news": false
 }

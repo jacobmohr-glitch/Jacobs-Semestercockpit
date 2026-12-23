@@ -670,7 +670,7 @@ window.ckEkg3D=ckEkg3D;
 /* CK-EKG3D-ENDE */
 /* Token-Grafik (Support-Bereich im Fuß): window.ckTokenKarte() baut die Karte; Zahl fest im Bau, `ck.py tokens` zählt neu */
 (()=>{
-const CK_TOK={"proj":{"g":619400000,"i":354038,"o":2700000,"cw":20700000,"cr":595500000,"n":22,"usd":278},"code":{"i":34742,"o":22154311,"cw":103983252,"cr":2637775437,"n":151,"d":"23.12.2026","usd":2006}};
+const CK_TOK={"proj":{"g":619400000,"i":354038,"o":2700000,"cw":20700000,"cr":595500000,"n":22,"usd":278},"code":{"i":34818,"o":22173067,"cw":104215447,"cr":2640860165,"n":152,"d":"23.12.2026","usd":2008}};
 window.ckTokenKarte=()=>{try{const T=CK_TOK,P=T.proj,C=T.code;const G=(P.g||(P.i+P.o+P.cw+P.cr))+(C.i+C.o+C.cw+C.cr);if(!(G>0))throw 0;
     const de=(n,d)=>n.toLocaleString('de-DE',{maximumFractionDigits:d||0});const W=G*.75;/* 1 Token ≈ 0,75 Wörter */
     const V=[];const usd=(P.usd||0)+(C.usd||0);
@@ -1204,7 +1204,7 @@ async function refreshAll(){if(busy)return;alleN++;setBusy(true,btnAll);runLbl(b
   catch(e){say('Aktualisieren fehlgeschlagen');toast('err','Aktualisieren fehlgeschlagen',[errText(e)],steps);setBusy(false);flash(btnAll,'err')}
   finally{ankiRein();setBusy(false)}}
 window.ckOpenURL=u=>{if(!/^(obsidian:\/\/|https:\/\/claude\.ai\/|https:\/\/next\.amboss\.com\/de\/search\?|https:\/\/viamedici\.thieme\.de\/suche\?|https:\/\/github\.com\/[\w-]+\/[\w-]+\/issues\/new\?|https:\/\/wa\.me\/4915204503472\?)/.test(u))return;sh(`start "" ${q(u)}`).then(r=>{if(r&&r.code)island&&island('mini',{kind:'warn',text:'Obsidian ließ sich nicht öffnen',ms:3000})}).catch(()=>{})};
-const APP_VER='202612231615',APP_NUM='1.194';
+const APP_VER='202612232254',APP_NUM='1.195';
 (()=>{const v=APP_VER;const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(v);const t=m?`${m[3]}.${m[2]}.${m[1]}, ${m[4]}:${m[5]} Uhr`:v;
   const root=document.getElementById('cockpit')||document.querySelector('.ck')||document.body;const f=document.createElement('div');f.className='ck-ver';f.textContent='Semester-Cockpit · Version '+APP_NUM+' vom '+t;
   f.style.cssText='text-align:center;color:#636366;font:12px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;padding:28px 0 36px;letter-spacing:.01em;line-height:1.9';
@@ -1313,8 +1313,8 @@ window.wizard=wizard;/* 1.89: Tour „Los geht’s“ öffnet einzelne Schritte 
 
 
 /* --- Update-Hinweis: fragt beim Start GitHub nach der neuesten Version --- */
-const CK_VERSION='202612231615';const UPD_URL='https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/version.json';
-const UPD_PROMPT='Bitte aktualisiere mein Semester-Cockpit (Windows-App, Artifact „Semester-Cockpit“). Lade die Dateien index.html, app.js, d3.min.js und shim.js aus dem Ordner windows-app von https://github.com/jacobmohr-glitch/Jacobs-Semestercockpit (Branch main, z. B. über raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/windows-app/…) und veröffentliche sie mit publish_files als neue Version meines bestehenden Artifacts. Nur diese 4 Dateien ersetzen (Modus patch); alle anderen Dateien bleiben unbedingt liegen. Lösche dabei bitte die Dateien egg1.bin, egg2.bin, face.webp, prof.webp, face.jpg und prof.jpg, falls sie noch vorhanden sind (sie gehören nicht ins Paket). Meine Daten liegen im Obsidian-Vault und bleiben unverändert. Danach: App mit Alt+F4 schließen und neu öffnen.';
+const CK_VERSION='202612232254';const UPD_URL='https://raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/version.json';
+const UPD_PROMPT='Bitte aktualisiere mein Semester-Cockpit (Windows-App, Artifact „Semester-Cockpit“). Lade die Dateien index.html, app.js, d3.min.js und shim.js aus dem Ordner windows-app von https://github.com/jacobmohr-glitch/Jacobs-Semestercockpit (Branch main, z. B. über raw.githubusercontent.com/jacobmohr-glitch/Jacobs-Semestercockpit/main/windows-app/…) und veröffentliche sie mit publish_files als neue Version meines bestehenden Artifacts. Nur diese 4 Dateien ersetzen (Modus patch); alle anderen Dateien bleiben liegen. Meine Daten liegen im Obsidian-Vault und bleiben unverändert. Danach: App mit Alt+F4 schließen und neu öffnen.';
 const updDate=v=>{const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(String(v||''));return m?`${m[3]}.${m[2]}.${m[1]}, ${m[4]}:${m[5]} Uhr`:String(v||'')};
 function updCss(){if(document.getElementById('ck-upd-css'))return;const st=document.createElement('style');st.id='ck-upd-css';st.textContent=`
 button.ck-upd{display:inline-flex!important;align-items:center;gap:7px;margin-left:6px;border:0!important;border-radius:16px!important;padding:6px 12px 6px 10px!important;background:rgba(10,132,255,.18)!important;color:#64d2ff!important;box-shadow:none!important;font:600 12.5px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;cursor:pointer;-webkit-app-region:no-drag;transition:background .2s,transform .15s;animation:ckUpdIn .5s cubic-bezier(.2,.9,.3,1.2)}
