@@ -52,7 +52,7 @@ html,body{margin:0;background:#000}
 .ck-bar.busy button.run::before{content:"↻ ";display:inline-block}
 @media (prefers-reduced-motion:no-preference){.ck-bar.busy button.run::before{animation:ckspin 1s linear infinite}}
 @keyframes ckspin{to{transform:rotate(360deg)}}
-.ck-isl{position:fixed;top:7px;left:50%;transform:translateX(-50%) scale(.6);z-index:60;background:#000;color:#f5f5f7;border:.5px solid rgba(255,255,255,.14);box-shadow:0 10px 30px rgba(0,0,0,.5);border-radius:20px;padding:7px 14px;max-width:240px;max-height:34px;overflow:hidden;opacity:0;pointer-events:none;font:500 13px -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;transition:max-width .5s cubic-bezier(.2,.9,.3,1.12),max-height .5s cubic-bezier(.2,.9,.3,1.12),border-radius .5s,transform .45s cubic-bezier(.2,.9,.3,1.3),opacity .25s;app-region:no-drag;-webkit-app-region:no-drag}
+.ck-isl{position:fixed;top:7px;left:50%;transform:translateX(-50%) scale(.6);z-index:60;background:#000;color:#f5f5f7;border:.5px solid rgba(255,255,255,.14);box-shadow:0 10px 30px rgba(0,0,0,.5);border-radius:20px;padding:7px 14px;max-width:240px;max-height:34px;overflow:hidden;opacity:0;pointer-events:none;font:500 13px -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;transition:left .5s cubic-bezier(.32,.72,0,1),top .5s cubic-bezier(.32,.72,0,1),max-width .5s cubic-bezier(.2,.9,.3,1.12),max-height .5s cubic-bezier(.2,.9,.3,1.12),border-radius .5s,transform .45s cubic-bezier(.2,.9,.3,1.3),opacity .25s;app-region:no-drag;-webkit-app-region:no-drag}
 .ck-isl.on{opacity:1;transform:translateX(-50%) scale(1);pointer-events:auto}
 .ck-isl.big{max-width:min(440px,calc(100vw - 40px));max-height:460px;border-radius:26px;padding:12px 16px 14px;cursor:pointer}
 .ck-isl .row{display:flex;align-items:center;gap:9px;white-space:nowrap}
@@ -233,7 +233,7 @@ html,body{margin:0;background:#000}
 .ck-p2h .big{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:700;font-size:64px;line-height:1;margin:4px 0;font-variant-numeric:tabular-nums}
 .ck-p2h p{margin:0;font-size:13px;color:var(--mut)}.ck-p2h p b{color:#fff}
 .ck-parts{display:grid;gap:8px}.ck-parts .ck-sub{margin:0 0 4px}
-.ck-part{all:unset;box-sizing:border-box;display:grid;grid-template-columns:150px minmax(0,1fr) 96px;gap:14px;align-items:center;padding:10px 14px;border-radius:14px;cursor:pointer;background:rgba(255,255,255,.03);border:1px solid var(--line);transition:background .2s,border-color .2s,transform .2s}
+.ck-part{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(150px,240px) minmax(0,1fr) 96px;gap:14px;align-items:center;padding:10px 14px;border-radius:14px;cursor:pointer;background:rgba(255,255,255,.03);border:1px solid var(--line);transition:background .2s,border-color .2s,transform .2s}
 .ck-part:hover{background:rgba(255,255,255,.06);transform:translateX(3px)}
 .ck-part:focus-visible{outline:2px solid var(--mc);outline-offset:2px}
 .ck-part[aria-pressed="true"]{border-color:var(--mc);background:color-mix(in srgb,var(--mc) 10%,transparent)}
@@ -416,7 +416,7 @@ html,body{margin:0;background:#000}
 @media(max-width:900px){.ck-mod.ck-qs{grid-template-columns:88px minmax(0,1fr)}.ck-qs .qes{grid-column:1/-1}}
 .ck-qs .qes{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
 .ck-qs .qes small{width:100%;font-size:12px;color:var(--mut);margin-bottom:2px}
-.ck-qs .qe{position:relative;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;line-height:1;padding:6px 10px 6px 8px;border-radius:999px;color:var(--ink);cursor:default;background:linear-gradient(90deg,color-mix(in srgb,var(--mc) 32%,var(--card2)) var(--l),var(--card2) var(--l));transition:background .3s var(--ease),transform .2s var(--ease)}
+.ck-qs .qe{position:relative;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;line-height:1;padding:6px 10px 6px 8px;border-radius:999px;color:var(--ink);cursor:default;background:var(--card2);transition:background .3s var(--ease),transform .2s var(--ease)}
 .ck-qs .qe::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--sc)}
 .ck-qs .qe em{font-style:normal;font-size:11px;color:var(--mut);font-variant-numeric:tabular-nums}
 .ck-qs .qe:hover{transform:translateY(-1px);background:linear-gradient(90deg,color-mix(in srgb,var(--mc) 45%,#3a3a3c) var(--l),#3a3a3c var(--l))}
@@ -538,17 +538,17 @@ window.ckPlanCol=el=>{const secs=[...el.children].filter(c=>c.classList.contains
 
   <section class="ck-glass ck-sec ck-in ck-tilt" id="landkarte" data-embeddable>
     <h2>Klausur-Landkarte</h2>
-    <p class="ck-sub">Alle 120 Veranstaltungen, nach Modul und Woche. Größe = Relevanz, rot umrandet = 🔴 noch offen. Antippen für Details.</p>
+    <p class="ck-sub">Alle 120 Veranstaltungen, nach Modul und Woche. Größe = Relevanz, umrandet = noch offen. Antippen für Details.</p>
     <div class="ck-leg"><span style="--c:var(--off)">offen</span><span style="--c:var(--erk)">erklärt</span><span style="--c:var(--geu)">geübt</span><span style="--c:var(--sitzt)">sitzt</span></div>
     <div class="ck-map" data-draw="map" data-source="v"></div>
   </section>
 
   <section class="ck-glass ck-sec ck-in ck-fold" id="noten-predictor" data-embeddable>
-    <button class="ck-foldbar" type="button" aria-expanded="false"><h2>Noten-Predictor</h2><small>Was wäre, wenn die MC-Klausur heute wäre?</small><i class="ck-chev">▾</i></button>
+    <button class="ck-foldbar" type="button" aria-expanded="false"><h2>Noten-Predictor</h2><small>Was wäre, wenn die MC-Klausur heute wäre?</small><i class="ck-chev"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></i></button>
     <div class="ck-foldbody"><div>
     <p class="ck-sub" data-sem-text="Was wäre, wenn die {klausurName} heute wäre? Und wohin führt dein Lerntempo bis zum {KT}?">Was wäre, wenn die MC-Klausur heute wäre? Und wohin führt dein Lerntempo bis zum 19.02.?</p>
     <div data-draw="pred" data-source="teile"></div>
-    <p class="ck-fine">Schätzung, keine echte Vorhersage. Modell: Jede Veranstaltung bekommt so viele Fragen, wie es ihrem Ø pro Klausur entspricht (je Modul auf 20 Fragen hochgerechnet), dazu 40 Grundlagenfragen nach deinem Querschnitt-Lernstand (41 Katalog-Erkrankungen, gewichtet nach ihrer Altfragen-Häufigkeit). Gezählt wird nur, was laut deinem Stundenplan schon dran war (heute eingeschlossen); ein Modul, das noch nicht begonnen hat, geht mit deinem Ist-Stand ein und wächst mit deinem Tempo mit. Trefferquote je Frage = 35 % (Raten + Vorwissen) + 60 % × Lernstand/100. Notenschlüssel [Annahme, nicht aus Charité-Unterlagen]: ab 90 % = 1, ab 80 % = 2, ab 70 % = 3, ab 60 % = 4 (Bestehensgrenze laut Prüfungsordnung, ohne Gleitklausel). Tempo „wie bisher“ = Zuwachs der letzten 14 Tage aus dem Verlauf; solange es weniger als 7 Tage Verlauf gibt, der Schnitt seit Semesterbeginn.</p>
+    <p class="ck-fine">Schätzung, keine echte Vorhersage.</p><details class="ck-fine ck-wie"><summary>Wie wird gerechnet?</summary>Jede Veranstaltung bekommt so viele Fragen, wie es ihrem Ø pro Klausur entspricht (je Modul auf 20 Fragen hochgerechnet), dazu 40 Grundlagenfragen nach deinem Querschnitt-Lernstand (41 Katalog-Erkrankungen, gewichtet nach ihrer Altfragen-Häufigkeit). Gezählt wird nur, was laut deinem Stundenplan schon dran war (heute eingeschlossen); ein Modul, das noch nicht begonnen hat, geht mit deinem Ist-Stand ein und wächst mit deinem Tempo mit. Trefferquote je Frage = 35 % (Raten + Vorwissen) + 60 % × Lernstand/100. Notenschlüssel [Annahme, nicht aus Charité-Unterlagen]: ab 90 % = 1, ab 80 % = 2, ab 70 % = 3, ab 60 % = 4 (Bestehensgrenze laut Prüfungsordnung, ohne Gleitklausel). Tempo „wie bisher“ = Zuwachs der letzten 14 Tage aus dem Verlauf; solange es weniger als 7 Tage Verlauf gibt, der Schnitt seit Semesterbeginn.</details>
     </div></div>
   </section>
 <script>
@@ -709,8 +709,8 @@ dash.draw('plan',{mount(el){return setInterval(()=>dash.redraw&&dash.redraw('pla
     const h=document.createElement('h2');h.append(lab);const sm=document.createElement('small');
     const ev=day?d.data.filter(r=>r.datum===day).sort((a,b)=>a.von.localeCompare(b.von)):[];
     const rel=ev.filter(r=>r.id).length;
-    sm.textContent=day?`${fmtD(pd(day))} · ${rel} klausurrelevant`:'';h.append(sm);sec.append(h);
-    if(!ev.length){const p=document.createElement('p');p.className='ck-empty';p.textContent=day===today?'Heute keine Veranstaltungen. Gute Gelegenheit, Altfragen zu kreuzen.':'Keine weiteren Termine im Stundenplan.';sec.append(p);el.append(sec);return}
+    sm.textContent=day?fmtD(pd(day))+(ev.length?` · ${rel} klausurrelevant`:''):'';h.append(sm);sec.append(h);
+    if(!ev.length){sec.classList.add('leer');const p=document.createElement('p');p.className='ck-empty';p.textContent=day===today?'Heute keine Veranstaltungen. Gute Gelegenheit, Altfragen zu kreuzen.':'Keine weiteren Termine im Stundenplan.';sec.append(p);el.append(sec);return}
     const ul=document.createElement('ul');ul.className='ck-ev';
     ev.forEach((r,i)=>{const li=document.createElement('li');li.style.setProperty('--mc',MODC(r.id));
       const pol=!r.id&&!!window.ckPolIs&&window.ckPolIs(r);if(!r.id&&!pol)li.classList.add('nr');if(pol)li.style.setProperty('--mc','#ff9f0a');
@@ -965,6 +965,11 @@ dash.draw('tl',el=>{const d=dash.data('v');el.replaceChildren();el.classList.add
   const nl=document.createElement('div');nl.className='nowl';nl.style.left=X(Math.min(t1,Math.max(t0,tn)))+'%';area.append(nl);
   const nt=document.createElement('span');nt.className='tag now';nt.style.left=nl.style.left;nt.textContent='Heute';area.append(nt);
   const xl=document.createElement('div');xl.className='exl';xl.style.left='100%';area.append(xl);const xt=document.createElement('span');xt.className='tag ex';xt.style.left='100%';xt.textContent='Klausur '+CK_SEM.KT;area.append(xt);
+  /* Schilder dürfen sich nicht verdecken: in der Pause steht „Heute · Pause“, Monate unter einem Schild treten zurück */
+  const inP=tn>=b0&&tn<=b1;if(inP){nt.textContent='Heute · Pause';bt.remove()}
+  const frei=()=>{const R=e=>e.getBoundingClientRect(),trifft=(a,b)=>a.right+4>b.left&&b.right+4>a.left;const n=R(nt),x=R(xt);if(!n.width)return;if(!inP)bt.style.visibility=trifft(R(bt),n)||trifft(R(bt),x)?'hidden':'';
+   hd.querySelectorAll('.mo').forEach(m=>{const r=R(m);m.style.visibility=trifft(r,n)||trifft(r,x)||(bt.isConnected&&bt.style.visibility!=='hidden'&&trifft(r,R(bt)))?'hidden':''})};
+  if(window.ResizeObserver)new ResizeObserver(frei).observe(area);requestAnimationFrame(frei);
   const hl=document.createElement('div');hl.className='ck-hl';hl.hidden=true;const tip=document.createElement('div');tip.className='ck-tip';tip.hidden=true;area.append(hl,tip);
   g.append(area);el.append(g);
   area.onpointermove=e=>{const R=area.getBoundingClientRect(),x=e.clientX-R.left;if(x<0||x>R.width){area.onpointerleave();return}
@@ -1006,8 +1011,7 @@ dash.draw('mods_alt2',el=>{const d=dash.data('teile');el.replaceChildren();if(d.
    const b=document.createElement('div');const nm=document.createElement('div');nm.className='nm';nm.textContent=NAME[m.teil];const h=document.createElement('h3');h.textContent=m.teil;
    const p=document.createElement('p');const pb=document.createElement('b');pb.textContent=m.punkte.toLocaleString('de-DE',{maximumFractionDigits:0});p.append('≈ ',pb,' von 20 Punkten');
    const q=document.createElement('p');q.textContent=`${m.sitzt} sitzt · ${m.geuebt} geübt · ${m.offen} offen`;
-   const more=document.createElement('p');more.className='more';more.textContent='Details: Maus drauf';
-   b.append(nm,h,p,q,more);c.append(s,b);el.append(c);
+   b.append(nm,h,p,q);c.append(s,b);el.append(c);
    const show=()=>{pop.replaceChildren();pop.style.setProperty('--mc',MC[m.teil]);
      const t=document.createElement('div');t.className='pt';t.textContent=`${m.teil} · ${NAME[m.teil]}`;pop.append(t);
      const comp=[['MSC-Karten gelernt',m.msc,35],['Anki richtig',m.treffer,15],['tell.me sicher',m.tellme,30],['Altfragen sicher',m.altfragen,10]];
@@ -1046,8 +1050,7 @@ dash.draw('mods',el=>{const d=dash.data('teile');el.replaceChildren();if(d.statu
    const b=document.createElement('div');const nm=document.createElement('div');nm.className='nm';nm.textContent=NAME[m.teil];const h=document.createElement('h3');h.textContent=m.teil;
    const p=document.createElement('p');if(!m.gehabt&&m.anzahl){p.append('Noch nicht dran'+(m.ab?' · ab '+dm(m.ab):''))}else{const pb=document.createElement('b');pb.textContent=m.punkte.toLocaleString('de-DE',{maximumFractionDigits:0});p.append('≈ ',pb,' von 20 Punkten')}
    const q=document.createElement('p');q.textContent=m.gehabt<m.anzahl&&m.gehabt?`${m.gehabt} von ${m.anzahl} gehabt · ${m.sitzt} sitzt · ${m.offen} offen`:`${m.sitzt} sitzt · ${m.geuebt} geübt · ${m.offen} offen`;
-   const more=document.createElement('p');more.className='more';more.textContent='Details: Maus drauf';
-   b.append(nm,h,p,q,more);c.append(s,b);el.append(c);
+   b.append(nm,h,p,q);c.append(s,b);el.append(c);
    const show=()=>{pop.replaceChildren();pop.style.setProperty('--mc',MC[m.teil]);
      const t=document.createElement('div');t.className='pt';t.textContent=`${m.teil} · ${NAME[m.teil]}`;pop.append(t);
      pop.append(bars([['MSC-Karten gelernt',m.msc,35],['Anki richtig',m.treffer,15],['tell.me sicher',m.tellme,30],['Altfragen sicher',m.altfragen,10]]));
@@ -1067,7 +1070,7 @@ dash.draw('mods',el=>{const d=dash.data('teile');el.replaceChildren();if(d.statu
     const p=document.createElement('p');const pb=document.createElement('b');pb.textContent=Q.punkte.toLocaleString('de-DE',{maximumFractionDigits:0});p.append('≈ ',pb,' von 40 Punkten');
     const q=document.createElement('p');q.textContent=`${Q.sitzt} sitzt · ${Q.geuebt} geübt · ${Q.offen} offen von ${Q.anzahl} Erkrankungen`;
     b.append(nm,h,p,q);const QHB=JSON.parse(Q.hebel||'[]');const QHE=new Map();if(QHB.length){const qhd=document.createElement('div');qhd.className='qh';const qt=document.createElement('small');qt.textContent='Am meisten bringt jetzt';qhd.append(qt);const LL=JSON.parse(Q.liste||'[]');QHB.forEach((x,i)=>{const r=document.createElement('button');r.type='button';const lx=LL.find(y=>y.n===x.id);if(lx&&MC[lx.m])r.style.setProperty('--mc',MC[lx.m]);r.style.setProperty('--l',(lx?lx.l:0)+'%');const n=document.createElement('i');n.textContent=i+1;const t=document.createElement('span');t.textContent=x.id;const u=document.createElement('u');const g=document.createElement('em');g.textContent='+'+x.gewinn.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1});r.title=`${x.id}: Lernstand ${lx?lx.l:0}/100 · bis +${g.textContent.slice(1)} Punkte, wenn sie sitzt`;r.append(n,t,u,g);const ce=()=>QHE.get(x.id);r.addEventListener('mouseenter',ev=>{ev.stopPropagation();const e=ce();if(e){e.classList.add('hot');e.dispatchEvent(new MouseEvent('mouseenter'))}});r.addEventListener('mouseleave',()=>{const e=ce();if(e){e.classList.remove('hot');e.dispatchEvent(new MouseEvent('mouseleave'))}});r.addEventListener('click',ev=>{ev.stopPropagation();const kb=window.CK_KB||{};if(window.ckOpenKB&&(kb.e||[]).some(y=>y.n===x.id))window.ckOpenKB('e',x.id);else{const e=ce();if(e)e.dispatchEvent(new MouseEvent('mouseenter'))}});qhd.append(r)});b.append(qhd)}
-    const ch=document.createElement('div');ch.className='qes';const cht=document.createElement('small');cht.textContent='Katalog-Erkrankungen nach Altfragen-Gewicht · Füllung = dein Lernstand';ch.append(cht);
+    const ch=document.createElement('div');ch.className='qes';const cht=document.createElement('small');cht.textContent='Katalog-Erkrankungen nach Altfragen-Gewicht · Leiste = dein Lernstand';ch.append(cht);
     const L=JSON.parse(Q.liste||'[]');const showQ=()=>{pop.replaceChildren();pop.style.setProperty('--mc',QC);const t=document.createElement('div');t.className='pt';t.textContent='Querschnitt · '+CK_SEM.querschnitt.fragen+' Grundlagenfragen';pop.append(t);
       pop.append(bars([['MSC-Karten gelernt',Q.msc,50],['tell.me sicher',Q.tellme,40]]));
       const e=document.createElement('p');e.textContent=`${Q.erklaert} von ${Q.anzahl} erklärt · Lernstand ${Math.round(Q.lernstand)}/100, gewichtet nach Altfragen-Häufigkeit`;pop.append(e);
@@ -1113,7 +1116,7 @@ dash.draw('pred',{mount(el){return {}},update(el){
   const th=document.createElement('p');th.className='ck-sub';th.textContent='Tippe Module oder den Querschnitt an: Angeklickt heißt „diesen Teil bringe ich bis zur Klausur auf den Ziel-Lernstand“. Du siehst sofort, was das für die Note bedeutet.';
   const rowEls=[];
   parts.forEach(p=>{const bt=document.createElement('button');bt.type='button';bt.className='ck-part';bt.style.setProperty('--mc',p.teil==='QS'?'#e8eef7':MC[p.teil]);
-    const nm=document.createElement('span');nm.className='nm';nm.textContent=p.teil==='QS'?'Querschnitt':p.teil;const sub=document.createElement('small');sub.textContent=p.teil==='QS'?CK_SEM.querschnitt.fragen+' Grundlagenfragen':NAME[p.teil]+(p.gehabt===0?' · noch nicht dran, zählt mit deinem Ist-Stand':p.gehabt<p.anzahl?` · ${p.gehabt} von ${p.anzahl} gehabt`:'');nm.append(sub);
+    const nm=document.createElement('span');nm.className='nm';nm.textContent=p.teil==='QS'?'Querschnitt':p.teil;const sub=document.createElement('small');sub.textContent=p.teil==='QS'?CK_SEM.querschnitt.fragen+' Grundlagenfragen':NAME[p.teil]+(p.gehabt===0?' · noch nicht dran':p.gehabt<p.anzahl?` · ${p.gehabt} von ${p.anzahl} gehabt`:'');nm.append(sub);
     const bar=document.createElement('span');bar.className='bar';const now=document.createElement('i');now.className='now';now.style.width=(p.punkte/p.fragen*100)+'%';const gh=document.createElement('i');gh.className='gh';bar.append(gh,now);
     const val=document.createElement('span');val.className='val';
     bt.append(nm,bar,val);tb.append(bt);rowEls.push({p,bt,gh,val});
@@ -1182,8 +1185,8 @@ dash.draw('pred',{mount(el){return {}},update(el){
   el.append(wrap);bindTilt(el)}});
 /* ===== Scroll-Effekte wie auf Apple-Produktseiten ===== */
 dash.draw('say',el=>{const t=dash.data('totals'),nx=dash.data('next');if(t.status!=='ok'||!t.data)return;const T=t.data[0];
-  const top=nx.status==='ok'&&nx.data&&nx.data[0];const parts=[['Noch',''],[String(daysLeft())+' Tage','h'],['bis zur Klausur.',''],[String(T.offen),'k'],['von',''],[String(T.gesamt),''],['Veranstaltungen sind offen,',''],[String(T.sitzt),'k'],['sitzen schon.',''],['Dein Lernstand liegt bei',''],[String(T.lernstand)+' von 100.','k']];
-  if(top)parts.push(['Am meisten bringt dir jetzt',''],[top.id+'.','k']);
+  const top=nx.status==='ok'&&nx.data&&nx.data[0];const parts=[['Noch',''],[String(daysLeft())+' Tage','h'],['bis zur Klausur.','']];
+  if(top)parts.push(['Am meisten bringt dir jetzt',''],[(t=>t.length>80?t.slice(0,80).replace(/\s+\S*$/,'')+' …':/[?!]\s*$/.test(t)?t.trim():t.replace(/[.\s]+$/,'')+'.')(String(top.titel||top.id).replace(/^[^:]*?(?::\d+)*:\s+/,'')),'k']);
   const p=document.createElement('p');parts.forEach(([txt,cl])=>txt.split(' ').forEach(w=>{const s=document.createElement('span');s.textContent=w+' ';if(cl)s.className=cl;p.append(s)}));el.replaceChildren(p);if(!M)p.querySelectorAll('span').forEach(s=>s.classList.add('on'))});
 if(M){const root=document.getElementById('cockpit');root.classList.add('ck-sc');const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));const counted=new WeakSet();let raf=0;
   const countUp=n=>{const to=parseFloat(String(n.textContent).replace(/\./g,'').replace(',','.'));if(isNaN(to)||to<=0)return;counted.add(n);const fin=n.textContent;const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/1100),e=1-Math.pow(1-k,3);n.textContent=k<1?String(Math.round(to*e)):fin;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
@@ -1234,7 +1237,7 @@ const css=$('style');css.textContent=`
 .ck-spot .it small{color:#98989d;font-size:12.5px}
 .ck-spot .it .rt{font:500 12.5px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#98989d;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ck-spot .em{padding:22px;color:#98989d;text-align:center;font-size:14px}
-.ck-spot .ft{display:flex;gap:16px;justify-content:flex-end;padding:9px 16px;border-top:.5px solid rgba(255,255,255,.08);color:#636366;font-size:11.5px}
+.ck-spot .ft{display:flex;gap:16px;justify-content:flex-end;padding:9px 16px;border-top:.5px solid rgba(255,255,255,.08);color:#8e8e93;font-size:12.5px}.ck-spot .ft[hidden]{display:none}
 .ck-sheet{width:min(760px,100%);max-height:calc(100svh - clamp(60px,12svh,140px));display:flex;flex-direction:column;background:#1c1c1e;border:.5px solid rgba(255,255,255,.12);border-radius:26px;box-shadow:0 40px 100px rgba(0,0,0,.6);overflow:hidden;transform:translateY(24px) scale(.97);transition:transform .35s cubic-bezier(.2,.8,.3,1.05)}
 .ck-ov.in .ck-sheet{transform:none}
 .ck-sheet .hd{padding:22px 24px 16px;position:relative;border-bottom:.5px solid rgba(255,255,255,.08)}
@@ -1251,13 +1254,13 @@ const css=$('style');css.textContent=`
 .ck-sheet .ring b{display:block;font:700 40px/1 -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif;letter-spacing:-.03em;color:#f5f5f7}
 .ck-sheet .ring small{color:#98989d;font-size:12px}
 .ck-sheet .bars{display:grid;gap:10px}
-.ck-sheet .br{display:grid;grid-template-columns:150px minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:13.5px;color:#d1d1d6}
+.ck-sheet .br{display:grid;grid-template-columns:176px minmax(0,1fr) 84px;gap:10px;white-space:nowrap;align-items:center;font-size:13.5px;color:#d1d1d6}
 .ck-sheet .br .t{height:8px;border-radius:4px;background:rgba(120,120,128,.24);overflow:hidden}.ck-sheet .br .t i{display:block;height:100%;border-radius:4px;background:var(--c);width:0;transition:width .8s cubic-bezier(.2,.8,.3,1)}
 .ck-sheet .br em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:#f5f5f7}
 .ck-sheet .kv{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .ck-sheet .kv span{background:rgba(120,120,128,.16);border-radius:10px;padding:7px 11px;font-size:13px;color:#d1d1d6}.ck-sheet .kv b{color:#f5f5f7}
 .ck-sheet .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
-.ck-sheet .acts button,.ck-sheet .acts a{font:600 14.5px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;border:0;border-radius:12px;padding:11px 16px;cursor:pointer;text-decoration:none;display:inline-flex;gap:7px;align-items:center;transition:transform .12s,background .2s}
+.ck-sheet .acts button,.ck-sheet .acts a{font:600 14.5px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;border:0;border-radius:999px;padding:10px 17px;cursor:pointer;text-decoration:none;display:inline-flex;gap:7px;align-items:center;transition:transform .12s,background .2s}
 .ck-sheet .acts button:active,.ck-sheet .acts a:active{transform:scale(.96)}
 .ck-sheet .acts .p{background:#0a84ff;color:#fff}.ck-sheet .acts .p:hover{background:#2491ff}
 .ck-sheet .acts .s{background:rgba(120,120,128,.24);color:#f5f5f7}.ck-sheet .acts .s:hover{background:rgba(120,120,128,.36)}
@@ -1317,7 +1320,7 @@ window.ckSetBackend=b=>{backend=b};
 
 /* ---------- Overlay-Grundgerüst ---------- */
 let ovEl=null,onClose=null;
-function openOv(inner,cb){closeOv(true);ovEl=$('div','ck-ov',document.body);ovEl.append(inner);onClose=cb||null;requestAnimationFrame(()=>ovEl&&ovEl.classList.add('in'));
+function openOv(inner,cb){closeOv(true);ovEl=$('div','ck-ov',document.body);ovEl.append(inner);onClose=cb||null;const neu=ovEl,rein=()=>{if(ovEl===neu)neu.classList.add('in')};requestAnimationFrame(rein);setTimeout(rein,60);
   ovEl.addEventListener('mousedown',e=>{if(e.target===ovEl)closeOv()});return ovEl}
 function closeOv(now){if(!ovEl)return;const o=ovEl,cb=onClose;ovEl=null;onClose=null;if(sCtl)sCtl.abort();if(now){o.remove()}else{o.classList.remove('in');setTimeout(()=>o.remove(),640)}if(cb&&!now)cb()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ovEl){e.preventDefault();closeOv()}
@@ -1440,12 +1443,12 @@ function openSettings(){const c=cks();const save=(q)=>{cksPut(c);if(!q&&window.c
   const useLine=(g,f,inTxt)=>{const u=$('div','use',g);const draw=()=>{u.replaceChildren();const L=(()=>{try{return JSON.parse(localStorage.getItem('ck-use')||'{}')[f]}catch(e){return null}})();
       const est=f==='quiz'?quizOut(c):OUT_EST[f][c.tiefe[f]];const ins=TOK(inTxt().length);
       const a=$('div',null,u);a.append('Modell: ');$('b',null,a,TIERN[c.tier[f]]);a.append(' – '+TIERI[c.tier[f]]+'.');
-      const b=$('div',null,u);b.append('Verbrauch pro Durchgang (Schätzung): ');$('b',null,b,fmtT(ins+(f==='kurz'?3500:4500)+est));
+      const dt=$('details',null,u);$('summary',null,dt,'Mehr dazu');const b=$('div',null,dt);b.append('Verbrauch pro Durchgang (Schätzung): ');$('b',null,b,fmtT(ins+(f==='kurz'?3500:4500)+est));
       b.append(f==='kurz'?` (Anweisung ${fmtT(ins)}, Material aus deiner Notiz meist ≈ 1–6 Tsd., Antwort ${fmtT(est)}).`:` (Anweisung ${fmtT(ins)}, Material aus deiner Notiz meist ≈ 2–10 Tsd., höchstens ≈ 19 Tsd., Antwort ${fmtT(est)}).`);
-      if(L&&L.i){const d=$('div',null,u);const when=new Date(L.at);d.append('Zuletzt gemessen ('+when.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+'): ');$('b',null,d,fmtT(TOK(L.i)+TOK(L.o)));d.append(` (rein ${fmtT(TOK(L.i))}, raus ${fmtT(TOK(L.o))}${L.m?', Modell '+L.m:''}).`)}
-      $('div',null,u,'Läuft über dein Claude-Abo und zählt zu deinem Nutzungslimit; extra Kosten entstehen nicht.')};draw();return draw};
+      if(L&&L.i){const d=$('div',null,dt);const when=new Date(L.at);d.append('Zuletzt gemessen ('+when.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+'): ');$('b',null,d,fmtT(TOK(L.i)+TOK(L.o)));d.append(` (rein ${fmtT(TOK(L.i))}, raus ${fmtT(TOK(L.o))}${L.m?', Modell '+L.m:''}).`)}
+      $('div',null,dt,'Läuft über dein Claude-Abo und zählt zu deinem Nutzungslimit; extra Kosten entstehen nicht.')};draw();return draw};
   const tierRow=(g,f,redraw)=>{const r=row(g,'Modell','Welches Claude-Modell schreibt');r.append(cseg(r,[['quick','Schnell'],['default','Ausgewogen'],['complex','Gründlich']],c.tier[f],v=>{c.tier[f]=v;save();redraw()}))};
-  const editor=(g,f,DEF,vars,redraw)=>{const m=$('div','more',g);const b=$('button',null,m);b.type='button';const bl=$('span',null,b,'Prompt bearbeiten');const tg=$('span','tag',bl,c.prompt[f]?'angepasst':'');$('i',null,b,'›');
+  const editor=(g,f,DEF,vars,redraw)=>{const m=$('div','more',g);const b=$('button',null,m);b.type='button';const bl=$('span',null,b,'Anweisung bearbeiten');const tg=$('span','tag',bl,c.prompt[f]?'angepasst':'');$('i',null,b,'›');
     const ed=$('div','ed',m);const w=$('div',null,ed);const ta=$('textarea',null,w);ta.spellcheck=false;ta.value=c.prompt[f]||DEF;
     const h=$('p','hint',w);h.append('Platzhalter werden beim Start automatisch ersetzt: ');vars.forEach(([k,t],i)=>{if(i)h.append(' · ');$('code',null,h,'{'+k+'}');h.append(' '+t)});
     const bt=$('div','bt',w);const sv=$('button','p',bt,'Speichern');sv.type='button';const rs=$('button',null,bt,'Zurücksetzen');rs.type='button';
@@ -1491,22 +1494,22 @@ function openSettings(){const c=cks();const save=(q)=>{cksPut(c);if(!q&&window.c
     const eff=$('div','st',g);const L=[['msc','MSC-Karten gelernt',0,60],['anki','Anki-Trefferquote',0,60],['tell','tell.me sicher',0,60],['alt','Altfragen sicher',0,60],['erk','Bonus „erklärt“ (Punkte)',0,20],['fehl','Abzug je Fehler (Punkte)',0,10]];
     const outs={};const calc=()=>{const s4=G.msc+G.anki+G.tell+G.alt||1,f=(100-G.erk)/s4;eff.textContent=`Ergibt: ${Math.round(G.msc*f)} % MSC · ${Math.round(G.anki*f)} % Anki · ${Math.round(G.tell*f)} % tell.me · ${Math.round(G.alt*f)} % Altfragen · +${G.erk} erklärt · −${G.fehl} je Fehler`;for(const k in outs)outs[k].textContent=String(G[k])};
     L.forEach(([k,t,a,b])=>{const w=$('div','gw',g);$('span',null,w,t);const i=$('input',null,w);i.type='range';i.min=a;i.max=b;i.step=1;i.value=G[k];outs[k]=$('output',null,w);i.oninput=()=>{G[k]=+i.value;calc()}});g.append(eff);calc();
-    const bt=$('div','bt',$('div','st',g));const ap=$('button','p',bt,'Übernehmen und neu laden');ap.type='button';ap.onclick=()=>{c.gewicht={...G};save(true);location.reload()};const df=$('button',null,bt,'Standard');df.type='button';df.onclick=()=>{c.gewicht={...CKS_DEF.gewicht};save(true);location.reload()}}
+    const bt=$('div','bt',$('div','st',g));const ap=$('button',null,bt,'Übernehmen und neu laden');ap.type='button';ap.onclick=()=>{c.gewicht={...G};save(true);location.reload()};const df=$('button',null,bt,'Standard');df.type='button';df.onclick=()=>{c.gewicht={...CKS_DEF.gewicht};save(true);location.reload()}}
   /* Stundenplan */
   gh('Stundenplan');{const g=$('div','grp',bd);const P=planGet();const st=$('div','st',g);
     if(P){st.append('Eigener Stundenplan, geladen am '+new Date(P.at).toLocaleDateString('de-DE')+': ');$('b',null,st,P.n+' Termine, '+(P.ids||'?')+' Veranstaltungen erkannt');st.append('. Gleichnamige Termine (z. B. „Vorlesung Prolog“) sind in zeitlicher Reihenfolge zugeordnet; der Titel kann deshalb vereinzelt abweichen.')}
     else{st.append('Aktuell: Stundenplan von ');$('b',null,st,'Gruppe '+CK_SEM.gruppe);st.append('. Für eine andere Gruppe lade deinen eigenen Export: Charité-Stundenplan öffnen → Exportieren → Excel (.xlsx) oder CSV.')}
-    const bt=$('div','bt',st);const fi=$('input',null,st);fi.type='file';fi.accept='.xlsx,.csv,.txt';fi.hidden=true;const ld=$('button','p',bt,P?'Neuen Export laden':'Export laden (.xlsx / .csv)');ld.type='button';ld.onclick=()=>fi.click();
+    const bt=$('div','bt',st);const fi=$('input',null,st);fi.type='file';fi.accept='.xlsx,.csv,.txt';fi.hidden=true;const ld=$('button',null,bt,P?'Neuen Export laden':'Export laden (.xlsx / .csv)');ld.type='button';ld.onclick=()=>fi.click();
     if(P){const rs=$('button',null,bt,'Zurück zu Gruppe '+CK_SEM.gruppe);rs.type='button';rs.onclick=()=>{try{localStorage.removeItem(PLAN_K);localStorage.setItem('ck-plan-wahl','g11')}catch(e){}location.reload()}}
     const msg=$('div',null,st);fi.onchange=async()=>{const f=fi.files&&fi.files[0];if(!f)return;msg.textContent='Lese '+f.name+' …';try{const R=await readTable(f);const o=planFrom(R);const ids=o.ids;delete o.ids;o.ids=ids;localStorage.setItem(PLAN_K,JSON.stringify(o));try{localStorage.setItem('ck-plan-wahl','eigen')}catch(e){}msg.textContent=`✓ ${o.n} Termine, ${ids} Veranstaltungen erkannt. Lade neu …`;setTimeout(()=>location.reload(),900)}catch(e){msg.textContent='Ging nicht: '+(e&&e.message||e)}}}
   const ft=$('p','foot',bd);ft.append('Tokens sind die Text-Stückchen, in denen Claude rechnet (etwa 3 Zeichen deutscher Text). Die Zahlen sind ehrliche Schätzungen (≈); „Zuletzt gemessen“ rechnet aus der Länge deines letzten Durchgangs. ');
-  const ra=$('button',null,ft,'Alles zurücksetzen');ra.type='button';ra.onclick=()=>{try{localStorage.removeItem(CKS_K)}catch(e){}closeOv(true);openSettings();if(window.ckIsland)window.ckIsland('mini',{kind:'ok',text:'Einstellungen zurückgesetzt',ms:3000})};
+  const ra=$('button','ck-reset',bd,'Alles zurücksetzen');ra.type='button';ra.onclick=()=>{try{localStorage.removeItem(CKS_K)}catch(e){}closeOv(true);openSettings();if(window.ckIsland)window.ckIsland('mini',{kind:'ok',text:'Einstellungen zurückgesetzt',ms:3000})};
   openOv(sh)}
 window.ckOpenSettings=openSettings;window.ckSettings=cks;window.ckPlan={get:planGet,K:PLAN_K,async importFile(f){const R=await readTable(f);const o=planFrom(R);localStorage.setItem(PLAN_K,JSON.stringify(o));try{localStorage.setItem('ck-plan-wahl','eigen')}catch(e){}return o}};
 
 const SECS=[['Heute & nächster Unterrichtstag','stundenplan'],['Noten-Predictor','noten-predictor'],['Semester-Zeitstrahl','zeitstrahl'],['Module & Querschnitt','module'],['Klausur-Landkarte','landkarte']];
 function index(){const out=[];
-  dv('v').forEach(r=>out.push({k:'v',key:r.id,t:r.titel.replace(/^[^:]*:\s*/,''),sub:`${r.id} · ${r.relevanz} Rang ${r.rang} · ${r.status}`,rt:'Lernstand '+LSf(r),c:mcol(r.modul),rang:+r.rang||999,hay:squash(r.id)+' '+norm(r.titel+' '+r.notiz+' '+r.modul+' '+r.woche+' '+r.relevanz),idq:squash(r.id)}));
+  dv('v').forEach(r=>out.push({k:'v',key:r.id,t:r.titel.replace(/^[^:]*:\s*/,''),sub:`${r.id} · Rang ${r.rang} · ${r.status}`,rt:'Lernstand '+LSf(r),c:mcol(r.modul),rang:+r.rang||999,hay:squash(r.id)+' '+norm(r.titel+' '+r.notiz+' '+r.modul+' '+r.woche+' '+r.relevanz),idq:squash(r.id)}));
   dv('q').forEach(r=>out.push({k:'q',key:r.notiz||('Q '+r.erkrankung),t:r.erkrankung,sub:`Querschnitt · ${r.modul||''} · ${r.summe||0}× als Grundlagen-Altfrage`,rt:r.status||'',c:'#63e6be',rang:(+r.rang||99)+200,hay:norm(r.erkrankung+' querschnitt '+(r.faecher||'')+' '+(r.modul||'')),idq:''}));
   SECS.forEach(([n,id])=>out.push({k:'s',key:id,t:n,sub:'Abschnitt im Cockpit',rt:'',c:'#8e8e93',rang:500,hay:norm(n),idq:''}));if(window.ckIndexExtra)try{out.push(...window.ckIndexExtra(norm))}catch(e){}
   /* 1.114: Funktionen des Cockpits (nur was es in dieser Version gibt) */
@@ -1575,7 +1578,7 @@ function openSearch(){const box=$('div','ck-spot');const iw=$('div','in',box);co
   let items=[],sel=0,ALL=null;const open=new Set();
   const mark=()=>{rs.querySelectorAll('.it').forEach((e,k)=>e.classList.toggle('sel',k===sel))};
   const render=()=>{rs.replaceChildren();if(!ALL)ALL=index();const rows=find(inp.value,ALL,open);items=rows.filter(r=>!r.h);sel=Math.min(sel,Math.max(0,items.length-1));
-    if(!items.length){const v=inp.value.trim();$('div','em',rs,v?'Nichts gefunden für „'+v+'“.':'Nichts gefunden.');return}
+    ft.hidden=!items.length;if(!items.length){const v=inp.value.trim();$('div','em',rs,v?'Nichts gefunden für „'+v+'“. Versuch ein kürzeres Wort.':'Nichts gefunden.');return}
     let n=-1;rows.forEach(r=>{if(r.h){$('div','gh',rs,r.h);return}const k=++n;const it=$('div','it'+(r.more?' mo':'')+(k===sel?' sel':''),rs);it.style.setProperty('--c',r.c||'#636366');$('i',null,it);const m=$('div',null,it);$('b',null,m,r.t);
       if(r.sn){const s=$('small','sn',m);s.append(r.sn.pre);$('em',null,s,r.sn.hit);s.append(r.sn.post)}else if(r.sub)$('small',null,m,r.sub);$('span','rt',it,r.more?'':(r.rt||''));
       it.addEventListener('mousemove',()=>{if(sel!==k){sel=k;mark()}});it.addEventListener('click',()=>go(r))})};
@@ -1619,7 +1622,7 @@ function openSheet(kind,key,opt){let R=null;opt=opt||{};
     if(kind==='v'){bar(bs,'MSC-Karten gelernt',nb(R.anki_gelernt),R.anki_gelernt===''?'–':Math.round(nb(R.anki_gelernt))+' %','#0a84ff');bar(bs,'MSC-Trefferquote',nb(R.anki_trefferquote),R.anki_trefferquote===''?'–':Math.round(nb(R.anki_trefferquote))+' %','#64d2ff');
       bar(bs,'tell.me sicher',nb(R.tellme_sicher),R.tellme_sicher===''?'–':Math.round(nb(R.tellme_sicher))+' %','#30d158');bar(bs,'Altfragen sicher',nb(R.altfragen_sicher),R.altfragen_sicher===''?'–':Math.round(nb(R.altfragen_sicher))+' %','#ffd60a');
       const kv=$('div','kv',bd);const lu=dv('l').find(r=>r.id===R.id);
-      [['Erklärt',R.erklaert==='1'?'✓ ja':'noch nicht'],['Fehler offen',String(+R.fehler||0)],['Altfragen ab 3× ohne Karte',lu?String(lu.ab3):'0'],['Familien 2× ohne Karte',lu?String(lu.nur2):'0'],['tell.me geklickt',R.tellme_geklickt===''?'–':Math.round(nb(R.tellme_geklickt))+' %']].forEach(([a,b])=>{const s=$('span',null,kv,a+': ');$('b',null,s,b)})}
+      [['Erklärt',R.erklaert==='1'?'✓ ja':'noch nicht'],['Fehler offen',String(+R.fehler||0)],['Häufige Altfragen ohne Anki-Karte',lu?String(lu.ab3):'0'],['Themen mit 2 Altfragen ohne Karte',lu?String(lu.nur2):'0'],['tell.me geklickt',R.tellme_geklickt===''?'–':Math.round(nb(R.tellme_geklickt))+' %']].forEach(([a,b])=>{const s=$('span',null,kv,a+': ');$('b',null,s,b)})}
     else{bar(bs,'MSC-Karten gelernt',nb(R.anki_gelernt),R.anki_gelernt===''?'–':Math.round(nb(R.anki_gelernt))+' %','#0a84ff');bar(bs,'tell.me sicher',nb(R.tellme_sicher),R.tellme_sicher===''?'–':Math.round(nb(R.tellme_sicher))+' %','#30d158');bar(bs,'Erklärt',R.erklaert==='1'?100:0,R.erklaert==='1'?'✓':'–','#ffd60a');
       const kv=$('div','kv',bd);[['Rang im Querschnitt',R.rang||'–'],['Summe n×',R.summe||'0'],['Familien',R.familien||'0']].forEach(([a,b])=>{const s=$('span',null,kv,a+': ');$('b',null,s,String(b))})}
     const acts=$('div','acts',bd);
@@ -1651,7 +1654,7 @@ function md(el,src){el.replaceChildren();el.classList.add('ck-mdx');const L=src.
 async function context(kind,R,what){const parts=[];if(backend&&backend.context){try{parts.push(await backend.context(kind,R,what))}catch(e){}}return parts.join('\n\n').slice(0,60000)}
 function head(kind,R){return kind==='v'?`${R.id} ${R.titel} (Modul ${R.modul}, ${R.woche}; Relevanz ${R.relevanz}, Rang ${R.rang} von 120; Ø ${R.schnitt_gesamt} Fragen pro Klausur)`:`Querschnitt-Erkrankung „${R.erkrankung}“ (Herkunftsmodul ${R.modul||'–'}, ${R.summe||0}× in Altfragen)`}
 /* CK-SET-1 ---------- Einstellungen (nur auf diesem Gerät, localStorage ck-settings) ---------- */
-const NAME_DEF='die Studentin';const CKS_K='ck-settings';
+const NAME_DEF='die lernende Person';const CKS_K='ck-settings';
 /* CK-SET-2 */const CKS_DEF={name:NAME_DEF,tiefe:{prep:'normal',kurz:'normal'},tier:{prep:'complex',kurz:'default',quiz:'complex'},prompt:{prep:'',kurz:''},
  fokus:'mix',teile:{t1:true,t2:true,t3:true,t4:true,t5:true,t6:true},quiz:{n:10,vq:3,diff:'mittel'},bionic:false,ordner:'Cockpit',auto:{brief:'aus',ref:0,upd:true},gewicht:{msc:35,anki:15,tell:30,alt:10,erk:10,fehl:5}};
 function cks(){let o={};try{o=JSON.parse(localStorage.getItem(CKS_K)||'{}')||{}}catch(e){}const r={};for(const k in CKS_DEF){const d=CKS_DEF[k],v=o[k];r[k]=d&&typeof d==='object'?{...d,...(v&&typeof v==='object'?v:{})}:(v===undefined||v===null?d:v)}if(typeof r.name!=='string')r.name=NAME_DEF;return r}
@@ -2052,7 +2055,7 @@ const css=$('style');css.textContent=`
 .ck-lib .gh{margin:18px 0 6px;font:600 12px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#8e8e93;text-transform:uppercase;letter-spacing:.05em;display:flex;justify-content:space-between}
 .ck-lib .row{display:grid;grid-template-columns:30px minmax(0,1fr) 130px 44px;gap:12px;align-items:center;padding:9px 10px;border-radius:12px;cursor:pointer;transition:background .15s}
 .ck-lib .row:hover{background:rgba(120,120,128,.16)}
-.ck-lib .row .n{color:#8e8e93;font:500 13px ui-monospace,SFMono-Regular,Menlo,monospace;text-align:right}
+.ck-lib .row .n{color:#8e8e93;font:500 13px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;text-align:right}
 .ck-lib .row b{display:block;color:#f5f5f7;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ck-lib .row small{display:block;color:#8e8e93;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ck-lib .hb{height:6px;border-radius:3px;background:rgba(120,120,128,.24);position:relative;overflow:hidden}.ck-lib .hb u{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--c,#ff9f0a);width:0;transition:width .7s cubic-bezier(.2,.8,.3,1)}
@@ -2068,8 +2071,8 @@ const css=$('style');css.textContent=`
 .ck-lib .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:14px 0}
 .ck-lib .tile{background:rgba(120,120,128,.14);border-radius:14px;padding:12px 14px}.ck-lib .tile b{display:block;font-size:22px;color:#f5f5f7;font-weight:700;letter-spacing:-.02em}.ck-lib .tile small{color:#8e8e93;font-size:12px}
 .ck-lib .wm{background:rgba(10,132,255,.12);border-radius:14px;padding:12px 14px;color:#e5e5ea;font-size:14.5px;line-height:1.5;margin:10px 0}.ck-lib .wm em{display:block;font-style:normal;color:#8e8e93;font-size:11.5px;margin-top:6px}
-.ck-lib h4{margin:18px 0 8px;color:#f5f5f7;font:600 15px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif}
-.ck-lib .chips{display:flex;flex-wrap:wrap;gap:6px}.ck-lib .chip{border:0;border-radius:14px;padding:5px 11px;background:rgba(120,120,128,.2);color:#f5f5f7;font:13px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;cursor:pointer;transition:background .15s,transform .15s}.ck-lib .chip:hover{background:rgba(120,120,128,.34)}.ck-lib .chip:active{transform:scale(.95)}.ck-lib .chip small{color:#8e8e93;margin-left:4px}
+.ck-lib h4{margin:20px 0 8px;color:#98989d;font:600 13px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.ck-lib .chips{display:flex;flex-wrap:wrap;gap:6px}.ck-lib .chip{border:0;border-radius:999px;padding:5px 11px;background:rgba(120,120,128,.2);color:#f5f5f7;font:13px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;cursor:pointer;transition:background .15s,transform .15s}.ck-lib .chip:hover{background:rgba(120,120,128,.34)}.ck-lib .chip:active{transform:scale(.95)}.ck-lib .chip small{color:#8e8e93;margin-left:4px}
 .ck-lib .ev{display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;cursor:pointer}.ck-lib .ev:hover{background:rgba(120,120,128,.16)}.ck-lib .ev i{width:8px;height:8px;border-radius:50%;background:var(--c)}.ck-lib .ev b{font-weight:500;color:#f5f5f7;font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ck-lib .ev small{color:#8e8e93;font-size:12px}.ck-lib .ev span{color:#8e8e93;font-size:12.5px;white-space:nowrap}
 .ck-lib .note{color:#8e8e93;font-size:12px;margin-top:16px}
 .ck-lib .ck-ord{border:0;border-radius:9px;background:rgba(120,120,128,.24);color:#f5f5f7;padding:7px 12px;font:500 13px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;cursor:pointer;transition:background .15s,transform .15s}
@@ -2114,7 +2117,7 @@ function swap(bd,dir,fill){const go=()=>{bd.replaceChildren();fill();bd.scrollTo
 function seg(p,opts,cur,on){const s=$('div','ck-seg',p);const i=$('i',null,s);const bs=opts.map(([v,t])=>{const b=$('button',null,s,t);b.type='button';b.onclick=()=>{cur=v;place();on(v)};return [v,b]});const place=()=>{const b=bs.find(x=>x[0]===cur)[1];i.style.left=b.offsetLeft+'px';i.style.width=b.offsetWidth+'px'};requestAnimationFrame(place);return s}
 function evRows(p,rows,bk,bl){rows.forEach(([id,rel,fa,n])=>{const R=V(id);const e=$('div','ev',p);e.style.setProperty('--c',relC(rel));$('i',null,e);const m=$('div',null,e);$('b',null,m,R?R.titel.replace(/^[^:]*:\s*/,''):id);
   const tm=R&&R.termin?new Date(R.termin.replace(' ','T')):null;$('small',null,m,[id,tm&&!isNaN(tm)?tm.toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'}):'',R?R.status:''].filter(Boolean).join(' · '));
-  $('span',null,e,n?`${n}× · ${fa} Fam.`:'–');e.onclick=()=>{if(R){closeOv(true);window.ckOpenSheet('v',id,bk?{back:bk,label:bl}:null)}}})}
+  $('span',null,e,n?`${n}× · ${fa} ${+fa===1?'Familie':'Familien'}`:'–');e.onclick=()=>{if(R){closeOv(true);window.ckOpenSheet('v',id,bk?{back:bk,label:bl}:null)}}})}
 function chips(p,list,kind,nav){const c=$('div','chips',p);list.forEach(([n,k])=>{const b=$('button','chip',c,n);b.type='button';if(k)$('small',null,b,String(k));b.onclick=()=>nav(kind,n)});if(!list.length)$('small',null,c,'–').style.color='#8e8e93'}
 /* ---- Bibliothek ---- */
 function openLib(tab,key){const b=B();const sh=$('div','ck-sheet ck-lib');sh.setAttribute('role','dialog');const hd=$('div','hd',sh);const x=$('button','x',hd,'✕');x.type='button';x.setAttribute('aria-label','Schließen');x.onclick=()=>closeOv();
@@ -2122,7 +2125,7 @@ function openLib(tab,key){const b=B();const sh=$('div','ck-sheet ck-lib');sh.set
   const segT=seg(tb,[['m','Pharma'],['e','Erkrankungen']],st.tab,v=>{st.tab=v;hist.length=0;swap(bd,1,list)});
   const segS=seg(tb,[['w','Wichtigkeit'],['k','Klasse'],['l','Lernstand']],st.sort,v=>{st.sort=v;od.style.display=v==='l'?'':'none';swap(bd,1,list)});const od=$('button','ck-ord',tb);od.type='button';st.asc=true;const odT=()=>{od.textContent=st.asc?'↑ Schwächste zuerst':'↓ Beste zuerst'};odT();od.style.display='none';od.onclick=()=>{st.asc=!st.asc;odT();swap(bd,1,list)};st.open=new Set();
   const fl=$('input','fl',tb);fl.placeholder='Filtern …';fl.oninput=()=>{st.q=norm(fl.value);list()};
-  const nav=(kind,n)=>{hist.push(()=>detail(kind,n));swap(bd,1,()=>detail(kind,n))};
+  const nav=(kind,n)=>{if(bd._mu)delete bd._mu[n];hist.push(()=>detail(kind,n));swap(bd,1,()=>detail(kind,n))};
   const back=()=>{hist.pop();const f=hist[hist.length-1];swap(bd,-1,f||list)};
   const LSUB={'Antibiotika':{'β-Laktame':['Penicillin G und V','Amoxicillin','Ampicillin','Flucloxacillin','Piperacillin-Tazobactam','Cephalosporine','Carbapeneme'],'Fluorchinolone':['Ciprofloxacin','Levofloxacin','Moxifloxacin'],'Makrolide und Lincosamide':['Makrolide','Clindamycin'],'Harnwegs-Antibiotika':['Fosfomycin','Nitrofurantoin']},
  'Analgetika':{'Opioide':['Morphin','Fentanyl','Oxycodon','Piritramid','Buprenorphin','Tramadol'],'NSAR und Coxibe':['Acetylsalicylsäure','Ibuprofen','Diclofenac','Coxibe'],'Nichtsaure Analgetika':['Metamizol','Paracetamol'],'Koanalgetika und Weitere':['Gabapentin und Pregabalin','Ketamin und Esketamin','Lokalanästhetika']},
@@ -2136,7 +2139,7 @@ function openLib(tab,key){const b=B();const sh=$('div','ck-sheet ck-lib');sh.set
   const avgL=l=>l.length?l.reduce((s,x)=>s+lern(x),0)/l.length:0;
   function list(){bd.replaceChildren();tb.style.display='';const L=(st.tab==='m'?b.m:b.e).filter(x=>!st.q||norm(x.n+' '+x.k+' '+(x.g||'')+' '+subOf(x)+' '+(b.rev[x.n]||[]).join(' ')+' '+(b.al[x.n]||[]).join(' ')).includes(st.q));const mx=st.tab==='m'?b.mx:b.ex;const rows=[];
     const row=(x,p)=>{const r=$('div','row',p);$('span','n',r,String(x.rk));const m=$('div',null,r);$('b',null,m,x.n);$('small',null,m,(st.tab==='m'?x.k:x.k+(x.mo?' · '+x.mo:'')));
-      const hw=$('div','hbw',r);const hb=$('div','hb',hw);const u=$('u',null,hb);u.style.setProperty('--c',st.tab==='m'?'#64d2ff':'#ff375f');$('div','hx',hw,`${x.kn}× · ${x.fa} Fam.`);requestAnimationFrame(()=>requestAnimationFrame(()=>u.style.width=(x.kn/mx*100)+'%'));
+      const hw=$('div','hbw',r);const hb=$('div','hb',hw);const u=$('u',null,hb);u.style.setProperty('--c',st.tab==='m'?'#64d2ff':'#ff375f');$('div','hx',hw,`${x.kn}× · ${x.fa} ${+x.fa===1?'Familie':'Familien'}`);requestAnimationFrame(()=>requestAnimationFrame(()=>u.style.width=(x.kn/mx*100)+'%'));
       const v=lern(x);r.append(mini(v,lsCol(v)));r.onclick=()=>nav(st.tab,x.n);rows.push(r);return r};
     const sumN=l=>l.reduce((s,x)=>s+x.kn,0);
     const fold=(p,key,title,l,lvl,fill)=>{const opn=!!st.q||st.open.has(key);const w=$('div','fg'+(lvl?' sub':''),p);const h=$('button','fh',w);h.type='button';h.setAttribute('aria-expanded',opn);$('i','cv',h,'›');const t=$('span','ft',h);$('b',null,t,title);$('small',null,t,`${l.length} ${st.tab==='m'?(l.length===1?'Medikament':'Medikamente'):(l.length===1?'Erkrankung':'Erkrankungen')} · ${sumN(l)}× in Altfragen`);const v=Math.round(avgL(l));const mr=mini(v,lsCol(v));mr.title='Ø Lernstand '+v;h.append(mr);
@@ -2163,6 +2166,7 @@ function openLib(tab,key){const b=B();const sh=$('div','ck-sheet ck-lib');sh.set
       if(x.kn||lern(x)||v||Object.values(x.a||{}).some(a=>Array.isArray(a)&&a[1]))window.ckKlappe(p,'Lernstand & Zahlen','Lernstand '+lern(x)+' · '+x.kn+'× in Altfragen',c=>{zahlen(c,x,'#64d2ff');kacheln(c,x,kind)})}
     function wmZeile(x){const w=$('div','wm',bd);$('b',null,w,'Wirkmechanismus · ');w.append(KB.wm[x.n]||x.k);$('em',null,w,`${x.k} · ${x.g} · [Ergänzung], ganz kurz`)}
     /* Eine Seite je Wirkmechanismus: Grafik, Mittel mit Unterschieden, darunter das gewählte Mittel */
+    function medSeite(x,titel){if(window.ckMedSeite)window.ckMedSeite(bd,{name:x.n,klasse:x.k,kn:x.kn,titel,h3,wechsel:n=>{if(hist.length)hist[hist.length-1]=()=>detail('m',n);bd.replaceChildren();detail('m',n);bd.scrollTop=0}})}
     function gruppe(G,mem,x){h3.textContent=G.t;const bk=$('button','back',bd,'‹ Zurück');bk.type='button';bk.onclick=back;
       const hr=$('div','ck-skopf',bd);hr.style.setProperty('--c','#64d2ff');const pl=$('span','pill',hr);$('i',null,pl);pl.append('Wirkstoffgruppe');const mt=$('div','mt',hr);const zahl=mem.filter(y=>y.n!==G.t).length;$('span',null,mt,[x.g,zahl+' Mittel'].filter(Boolean).join(' · '));
       const wh=$('div','ck-wtop',bd);const bildVon=n=>window.ckGruppen.eigen(n)?n:G.t,male=n=>{wh.replaceChildren();return !!(window.ckWirk&&window.ckWirk(wh,n,q=>nav('m',q)))};let bild=bildVon(x.n),mitBild=male(bild);if(!mitBild)wh.remove();
@@ -2172,7 +2176,7 @@ function openLib(tab,key){const b=B();const sh=$('div','ck-sheet ck-lib');sh.set
         sel.replaceChildren();const ueber=y.n===G.t;const k=$('div','ck-skopf',sel);k.style.setProperty('--c','#64d2ff');k.style.marginTop='18px';const p=$('span','pill',k);$('i',null,p);p.append(ueber?'Überblick':y.n);
         if((b.al[y.n]||[]).length)$('small','al',k,'Auch bekannt als: '+b.al[y.n].join(', '));
         if(!mitBild){const w=$('div','wm',sel);$('b',null,w,'Wirkmechanismus · ');w.append(KB.wm[y.n]||y.k)}
-        const REL='Medikamente/'+y.n+'.md';if(window.ckFakten)window.ckFakten($('div',null,sel),REL,{kind:'m',hero:k,nav,symp:s=>{hist.push(()=>symp(s));swap(bd,1,()=>symp(s))}});if(window.ckPoster)window.ckPoster($('div',null,sel),REL);
+        const REL='Medikamente/'+y.n+'.md';bd._fk={host:$('div',null,sel)};if(window.ckFakten)bd._fk.p=window.ckFakten(bd._fk.host,REL,{kind:'m',hero:k,nav,symp:s=>{hist.push(()=>symp(s));swap(bd,1,()=>symp(s))}});if(window.ckPoster)window.ckPoster($('div',null,sel),REL);
         if((y.e||[]).length){$('h4',null,sel,'Gegeben bzw. abgefragt bei');chips(sel,y.e,'e',nav)}klappen(sel,y,'m');
         if(window.ckRefs)window.ckRefs(sel,y.n);const a=$('a','chip',$('div','chips',sel),'↗ In Obsidian öffnen');a.href=obsLink(REL);a.style.textDecoration='none';
         if(neu&&!RMo)sel.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:380,easing:'cubic-bezier(.32,.72,0,1)'})};
@@ -2180,17 +2184,17 @@ function openLib(tab,key){const b=B();const sh=$('div','ck-sheet ck-lib');sh.set
       zeige(x,false);
       $('p','note',bd,'n× aus deinen Altfragen. Wirkmechanismus und Unterschiede sind allgemeines Wissen [Ergänzung].')}
 function detail(kind,n){tb.style.display='none';const x=(kind==='m'?b.m:b.e).find(y=>y.n===n);if(!x){list();return}
-    if(kind==='m'&&window.ckGruppen){const G=window.ckGruppen.of(x.n);if(G){const mem=G.names.map(m=>b.m.find(y=>y.n===m)).filter(Boolean);if(mem.length>1){gruppe(G,mem,x);return}}}
+    if(kind==='m'&&window.ckGruppen){const G=window.ckGruppen.of(x.n);if(G){const mem=G.names.map(m=>b.m.find(y=>y.n===m)).filter(Boolean);if(mem.length>1){gruppe(G,mem,x);medSeite(x,G.t);return}}}
     h3.textContent=x.n;
     const top=$('div',null,bd);head(top,x,kind);if(kind==='e'&&window.ckEkgMini)window.ckEkgMini(top,x.n);let wh=null;if(kind==='m'&&window.ckWirk){wh=$('div','ck-wtop');const hk=top.querySelector('.ck-skopf');if(hk)hk.after(wh);else top.append(wh);if(!window.ckWirk(wh,x.n,n=>nav('m',n))){wh.remove();wh=null}}
-    const REL=(kind==='m'?'Medikamente/':'Erkrankungen/')+x.n+'.md';if(window.ckFakten)window.ckFakten($('div',null,bd),REL,{kind,hero:top.querySelector('.ck-skopf'),nav,symp:s=>{hist.push(()=>symp(s));swap(bd,1,()=>symp(s))}});if(window.ckPoster)window.ckPoster($('div',null,bd),REL);if(kind==='e')kacheln(bd,x,kind);
+    const REL=(kind==='m'?'Medikamente/':'Erkrankungen/')+x.n+'.md';bd._fk={host:$('div',null,bd)};if(window.ckFakten)bd._fk.p=window.ckFakten(bd._fk.host,REL,{kind,hero:top.querySelector('.ck-skopf'),nav,symp:s=>{hist.push(()=>symp(s));swap(bd,1,()=>symp(s))}});if(window.ckPoster)window.ckPoster($('div',null,bd),REL);if(kind==='e')kacheln(bd,x,kind);
     if(kind==='m'){if(!wh)wmZeile(x);if((x.e||[]).length){$('h4',null,bd,'Gegeben bzw. abgefragt bei');chips(bd,x.e,'e',nav)}klappen(bd,x,'m')}
     else{const sy=b.rev[x.n]||[];const pa=(KB.pa||{})[x.n];if(pa){const pw=$('div','wm',bd);$('b',null,pw,'Pathophysiologie · ');pw.append(pa[0]);const pz=$('div','wm',bd);$('b',null,pz,'Typische Symptome · ');pz.append(pa[1])}const c=$('div','chips');if(sy.length)bd.append($('h4',null,null,'Leitsymptome'),c);sy.forEach(s=>{const bb=$('button','chip',c,s);bb.type='button';bb.onclick=()=>{hist.push(()=>symp(s));swap(bd,1,()=>symp(s))}});if(!sy.length)$('small',null,c,'–').style.color='#8e8e93';
       if((x.m||[]).length||x.kn){$('h4',null,bd,'Abgefragte Medikamente / Therapie');(x.m&&x.m.length)?chips(bd,x.m,'m',nav):($('p',null,bd,'In den Altfragen wird dazu keine Therapie abgefragt.').style.cssText='margin:4px 0 0;color:#8e8e93;font-size:13.5px');}if((x.z||[]).length){$('h4',null,bd,'Häufig zusammen abgefragt');chips(bd,x.z,'e',nav)}
       if(x.q){const qb=$('button','chip',$('div','chips',bd),'🧩 Querschnitt: '+x.q.replace(/^Q /,''));qb.type='button';qb.onclick=()=>{closeOv(true);window.ckOpenSheet('q',x.q,{back:()=>openLib(kind,x.n),label:'Zurück zu '+x.n})}}}
     if(kind==='e'){if((x.v||[]).length)$('h4',null,bd,'Wann es drankommt');termine(bd,x,kind)}
     window.ckRefs(bd,x.n);const a=$('a','chip',$('div','chips',bd),'↗ In Obsidian öffnen');a.href=obsLink((kind==='m'?'Medikamente/':'Erkrankungen/')+x.n+'.md');a.style.textDecoration='none';
-    $('p','note',bd,'n× und Familien aus deinen Altfragen, Anki-Stand aus dem letzten Abgleich. Wirkmechanismus und Symptome sind allgemeines Wissen [Ergänzung].')}
+    $('p','note',bd,'n× und Familien aus deinen Altfragen, Anki-Stand aus dem letzten Abgleich. Wirkmechanismus und Symptome sind allgemeines Wissen [Ergänzung].');if(kind==='m')medSeite(x,'')}
   function symp(s){tb.style.display='none';h3.textContent=s;const bk=$('button','back',bd,'‹ Zurück');bk.type='button';bk.onclick=back;const hy=$('div','ck-skopf',bd);hy.style.setProperty('--c','#ff9f0a');const py=$('span','pill',hy);$('i',null,py);py.append('Symptom');const es=(b.sy[s]||[]).map(n=>b.e.find(y=>y.n===n)).filter(Boolean).sort((a,c)=>c.kn-a.kn);
     $('h4',null,bd,`${es.length} Erkrankungen mit diesem Symptom`);chips(bd,es.map(e=>[e.n,e.kn+'×']),'e',nav);
     const agg={};es.forEach(e=>(e.v||[]).forEach(([id,rel,fa,n])=>{const o=agg[id]=agg[id]||[id,rel,0,0];o[2]+=fa;o[3]+=n}));
@@ -2310,7 +2314,7 @@ function fams(t){const a=String(t||'').split('\n');const i=a.findIndex(l=>/^## �
 .pol-list .dt{color:#98989d;font:500 13px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .pol-list b{display:block;color:#f5f5f7;font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pol-list small{color:#98989d;font-size:12.5px}
 .pol-list .pg{color:#98989d;font:500 12.5px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;white-space:nowrap}.pol-list .pg.ok{color:#30d158}
-.pol-card .pol-new{all:unset;cursor:pointer;margin-top:12px;display:inline-flex;padding:8px 14px;border-radius:12px;background:rgba(120,120,128,.24);color:#f5f5f7;font:600 13.5px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;transition:background .2s,transform .15s cubic-bezier(.32,.72,0,1)}
+.pol-card .pol-new{all:unset;cursor:pointer;margin-top:12px;display:inline-flex;padding:8px 14px;border-radius:999px;background:rgba(120,120,128,.24);color:#f5f5f7;font:600 13.5px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;transition:background .2s,transform .15s cubic-bezier(.32,.72,0,1)}
 .pol-card .pol-new:hover{background:rgba(120,120,128,.36)}.pol-card .pol-new:active{transform:scale(.96)}
 .pol-card .pol-em{color:#98989d;font-size:14px;margin:4px 0}
 .pol-seg{display:flex;gap:2px;background:rgba(120,120,128,.2);border-radius:10px;padding:2px;margin-top:14px;overflow-x:auto;scrollbar-width:none}
@@ -2670,7 +2674,7 @@ window.ckEkgMini=(host,name)=>{const keys=fuer(name),E=modell();if(!keys.length|
 window.ckEkgMini.fuer=fuer;window.ckEkgMini.bilder=B;window.ckEkgMini.zeichne=zeichne;window.ckEkgMini.modell=modell;
 })();
 </script>
-<script>window.CK_NEWS={"num": "1.194", "items": [["🧬", "Zellzyklus zum Anfassen", "Phasen, Cycline, Rb, p53 und p16: Schalte Defekte und Medikamente um und sieh, was passiert. Dazu Mitose und Meiose (Windows-App)."], ["🎬", "Methylphenidat wie im Kino", "Die Kamerafahrt vom Schlucken bis zum Stirnhirn ist neu inszeniert, mit Dopamin-Transporter aus echten Messdaten, Untertiteln und 20-Sekunden-Fassung (in der App)."]], "hist": [{"num": "1.89", "datum": "20.12.2026", "items": [["🦠", "Viren in 3D", "Influenza- und HIV-Virus zum Drehen, mit Erklärungen und Angriffspunkten (Windows-App)."], ["🩺", "Auskultation mit 3D-Herleitung", "Nach der Diagnose siehst du, warum es so klingt und dort am lautesten ist: mit Druckkurve und drehbarem Modell von Herz und Lunge (Windows-App)."], ["🚀", "Los geht’s", "Tour und Einrichtung sind jetzt ein Ablauf: Stundenplan, Verknüpfungen, erste Aktualisierung und Controller, am Ende eine Ampel (vollständig in der Windows-App)."]]}, {"num": "1.97", "datum": "21.12.2026", "items": [["🔎", "Suche verzeiht Tippfehler", "Medikamente, Erkrankungen und Erreger findest du jetzt auch, wenn du dich vertippst."], ["🧠", "Mehr aus deinem Vault", "Pilze, Parasiten, Therapieverfahren (z. B. Beatmung, Dialyse) und neue Symptome aus deinem Obsidian-Vault erscheinen in Suche und Steckbriefen und werden bei jedem Aktualisieren neu gelesen (Windows-App)."], ["🪟", "Neues Steckbrief-Fenster", "Erreger und Therapieverfahren öffnen sich in einem Fenster, das aus der Suche herauswächst, mit Typ-Etikett im Kopf und Chips direkt zum passenden Steckbrief."]]}, {"num": "1.116", "datum": "21.12.2026", "items": [["🔎", "Suche neu", "Findet alle Erkrankungen, Medikamente, Erreger und Therapien – auch in den Inhalten deiner Notizen – und versteht Alltagswörter wie „Schmerzmittel“."], ["📦", "M2-Wissenspaket einspielen", "Zip vom Kommilitonen ins Fenster ziehen: Das Cockpit legt die Notizen in deinen Vault, eigene Texte bleiben (Windows-App)."], ["🫀", "Auskultation als Patientenfall", "Anamnese, Herz, Lunge und EKG passen zusammen. Neuer EKG-Trainer mit Messzirkel und Auflösung „Wie entsteht das?“."], ["🩺", "Erkrankungs-Übersicht", "Eine ruhige Seite von Ursache bis Therapie für fast 600 Erkrankungen."], ["🎓", "Chefarztvisite", "Fragt nur Stoff, den du schon hattest. Neue Anki-Karten und Wiederholungen zählen getrennt."]]}, {"num": "1.141", "datum": "21.12.2026", "items": [["💬", "Neu: Support per WhatsApp", "Ganz unten auf „💬 Feedback & Vorschläge“ tippen, Text schreiben und den grünen Knopf „Per WhatsApp“ drücken. Der Chat mit dem Cockpit-Support öffnet sich mit deinem Text, du musst nur noch senden. Nummer: +49 1520 4503472. Screenshots kannst du im Chat anhängen."], ["💊", "Wirkstoffgruppen", "Medikamente mit gleichem Wirkmechanismus auf einer Seite, mit Grafik und Unterschieden. In der Daily-Auflösung kannst du alle Schemata nochmal ansehen."], ["📁", "Einrichtung ohne iCloud", "Kein Obsidian in iCloud? Wissenspaket und Einrichtung legen den Vault dann in Dokumente/Charite."], ["📜", "Update-Fenster", "Lange „Was ist neu“-Listen lassen sich scrollen, die Knöpfe bleiben sichtbar."]]}, {"num": "1.187", "datum": "22.12.2026", "items": [["🫀", "Körper in 3D", "Zwölf neue Modelle zum Drehen im Steckbrief: Tumor, Malaria, Thrombus, Embolus, Schmerzbahn, Lagerungsschwindel, Lumbalpunktion, Sepsis und Blutausstrich."], ["🔬", "Vom Menschen zum Molekül", "Eine Kamerafahrt vom ganzen Körper bis zum einzelnen Molekül: ACE-Hemmer mit Reizhusten, Methylphenidat vom Schlucken bis in die Synapse (Windows-App)."], ["🚑", "Notaufnahme", "Sechs Patientenfälle in Echtzeit – Vitalwerte, Herztöne und EKG kommen aus einem rechnenden Kreislaufmodell."], ["🎨", "Neue Erklär-Grafiken", "RAAS-Hemmer, Natrium, Diuretika am Nephron, Ikterus, Glaukom, Gerinnungskaskade und portale Hypertension – auch im schmalen Fenster und im Hellmodus lesbar."], ["🧠", "Wissensnetz in 3D", "Durch alle Verknüpfungen fliegen, Namen suchen, Steckbrief daneben (Suche: „Wissensnetz“)."], ["✨", "Rundum schneller", "Anki-Stand oben in der Leiste und viel schnellerer Abgleich, Altfragen „Gemischt“, Vorbereitung mit Plan und 2-Minuten-Briefing. Fenster gleiten als Blatt von unten."]]}, {"num": "1.194", "datum": "23.12.2026", "items": [["🧬", "Zellzyklus zum Anfassen", "Phasen, Cycline, Rb, p53 und p16: Schalte Defekte und Medikamente um und sieh, was passiert. Dazu Mitose und Meiose (Windows-App)."], ["🎬", "Methylphenidat wie im Kino", "Die Kamerafahrt vom Schlucken bis zum Stirnhirn ist neu inszeniert, mit Dopamin-Transporter aus echten Messdaten, Untertiteln und 20-Sekunden-Fassung (in der App)."]]}]}</script>
+<script>window.CK_NEWS={"num": "1.212", "items": [["🏁", "Jetzt ist Lernen dran", "Das Cockpit macht Entwicklungspause: Neue Funktionen kommen erstmal nicht, alles andere läuft weiter wie gewohnt. Frohes Lernen!", "pause"], ["📅", "Über 200 Versionen", "Von der ersten Version für euch am 16. Dezember über Altfragen, Viren in 3D und die neue Suche bis zur Notaufnahme an Heiligabend."], ["🪙", "3,6 Milliarden Tokens", "So viel hat Claude beim Bauen gelesen und geschrieben. In der Mac- und Windows-App gibt es die ganze Geschichte als Zeitreise."]], "hist": [{"num": "1.89", "datum": "20.12.2026", "items": [["🦠", "Viren in 3D", "Influenza- und HIV-Virus zum Drehen, mit Erklärungen und Angriffspunkten (Windows-App)."], ["🩺", "Auskultation mit 3D-Herleitung", "Nach der Diagnose siehst du, warum es so klingt und dort am lautesten ist: mit Druckkurve und drehbarem Modell von Herz und Lunge (Windows-App)."], ["🚀", "Los geht’s", "Tour und Einrichtung sind jetzt ein Ablauf: Stundenplan, Verknüpfungen, erste Aktualisierung und Controller, am Ende eine Ampel (vollständig in der Windows-App)."]]}, {"num": "1.97", "datum": "21.12.2026", "items": [["🔎", "Suche verzeiht Tippfehler", "Medikamente, Erkrankungen und Erreger findest du jetzt auch, wenn du dich vertippst."], ["🧠", "Mehr aus deinem Vault", "Pilze, Parasiten, Therapieverfahren (z. B. Beatmung, Dialyse) und neue Symptome aus deinem Obsidian-Vault erscheinen in Suche und Steckbriefen und werden bei jedem Aktualisieren neu gelesen (Windows-App)."], ["🪟", "Neues Steckbrief-Fenster", "Erreger und Therapieverfahren öffnen sich in einem Fenster, das aus der Suche herauswächst, mit Typ-Etikett im Kopf und Chips direkt zum passenden Steckbrief."]]}, {"num": "1.116", "datum": "21.12.2026", "items": [["🔎", "Suche neu", "Findet alle Erkrankungen, Medikamente, Erreger und Therapien – auch in den Inhalten deiner Notizen – und versteht Alltagswörter wie „Schmerzmittel“."], ["📦", "M2-Wissenspaket einspielen", "Zip vom Kommilitonen ins Fenster ziehen: Das Cockpit legt die Notizen in deinen Vault, eigene Texte bleiben (Windows-App)."], ["🫀", "Auskultation als Patientenfall", "Anamnese, Herz, Lunge und EKG passen zusammen. Neuer EKG-Trainer mit Messzirkel und Auflösung „Wie entsteht das?“."], ["🩺", "Erkrankungs-Übersicht", "Eine ruhige Seite von Ursache bis Therapie für fast 600 Erkrankungen."], ["🎓", "Chefarztvisite", "Fragt nur Stoff, den du schon hattest. Neue Anki-Karten und Wiederholungen zählen getrennt."]]}, {"num": "1.141", "datum": "21.12.2026", "items": [["💬", "Neu: Support per WhatsApp", "Ganz unten auf „💬 Feedback & Vorschläge“ tippen, Text schreiben und den grünen Knopf „Per WhatsApp“ drücken. Der Chat mit dem Cockpit-Support öffnet sich mit deinem Text, du musst nur noch senden. Nummer: +49 1520 4503472. Screenshots kannst du im Chat anhängen."], ["💊", "Wirkstoffgruppen", "Medikamente mit gleichem Wirkmechanismus auf einer Seite, mit Grafik und Unterschieden. In der Daily-Auflösung kannst du alle Schemata nochmal ansehen."], ["📁", "Einrichtung ohne iCloud", "Kein Obsidian in iCloud? Wissenspaket und Einrichtung legen den Vault dann in Dokumente/Charite."], ["📜", "Update-Fenster", "Lange „Was ist neu“-Listen lassen sich scrollen, die Knöpfe bleiben sichtbar."]]}, {"num": "1.187", "datum": "22.12.2026", "items": [["🫀", "Körper in 3D", "Zwölf neue Modelle zum Drehen im Steckbrief: Tumor, Malaria, Thrombus, Embolus, Schmerzbahn, Lagerungsschwindel, Lumbalpunktion, Sepsis und Blutausstrich."], ["🔬", "Vom Menschen zum Molekül", "Eine Kamerafahrt vom ganzen Körper bis zum einzelnen Molekül: ACE-Hemmer mit Reizhusten, Methylphenidat vom Schlucken bis in die Synapse (Windows-App)."], ["🚑", "Notaufnahme", "Sechs Patientenfälle in Echtzeit – Vitalwerte, Herztöne und EKG kommen aus einem rechnenden Kreislaufmodell."], ["🎨", "Neue Erklär-Grafiken", "RAAS-Hemmer, Natrium, Diuretika am Nephron, Ikterus, Glaukom, Gerinnungskaskade und portale Hypertension – auch im schmalen Fenster und im Hellmodus lesbar."], ["🧠", "Wissensnetz in 3D", "Durch alle Verknüpfungen fliegen, Namen suchen, Steckbrief daneben (Suche: „Wissensnetz“)."], ["✨", "Rundum schneller", "Anki-Stand oben in der Leiste und viel schnellerer Abgleich, Altfragen „Gemischt“, Vorbereitung mit Plan und 2-Minuten-Briefing. Fenster gleiten als Blatt von unten."]]}, {"num": "1.194", "datum": "23.12.2026", "items": [["🧬", "Zellzyklus zum Anfassen", "Phasen, Cycline, Rb, p53 und p16: Schalte Defekte und Medikamente um und sieh, was passiert. Dazu Mitose und Meiose (Windows-App)."], ["🎬", "Methylphenidat wie im Kino", "Die Kamerafahrt vom Schlucken bis zum Stirnhirn ist neu inszeniert, mit Dopamin-Transporter aus echten Messdaten, Untertiteln und 20-Sekunden-Fassung (in der App)."]]}, {"num": "1.212", "items": [["🏁", "Jetzt ist Lernen dran", "Das Cockpit macht Entwicklungspause: Neue Funktionen kommen erstmal nicht, alles andere läuft weiter wie gewohnt. Frohes Lernen!", "pause"], ["📅", "Über 200 Versionen", "Von der ersten Version für euch am 16. Dezember über Altfragen, Viren in 3D und die neue Suche bis zur Notaufnahme an Heiligabend."], ["🪙", "3,6 Milliarden Tokens", "So viel hat Claude beim Bauen gelesen und geschrieben. In der Mac- und Windows-App gibt es die ganze Geschichte als Zeitreise."]]}]}</script>
 <script data-ck-help>/* ===== Tour, Hilfe, Was ist neu (ck-help) ===== */
 (()=>{if(window.__ckHelp)return;window.__ckHelp=1;
 const P=window.CK_PLATFORM||'web',MAC=P==='mac',WIN=P==='win',APP=MAC||WIN,K=WIN?'Strg+':MAC?'⌘':'⌘/Strg+';
@@ -2703,7 +2707,7 @@ const css=E('style');css.textContent=`
 
 /* ---------- Los geht’s: Tour und Einrichtung in einem (1.89). Schritte nur, wenn ihr Ziel da ist; Einrichtungs-Schritte mit Status-Zeile ---------- */
 const EZ='cubic-bezier(.32,.72,0,1)';
-{const st=E('style');st.textContent=`.ck-tour .tc.br{width:min(540px,92vw)}.ck-tour .tc{max-height:calc(100vh - 48px);overflow:auto;box-sizing:border-box}
+{const st=E('style');st.textContent=`.ck-tour .tc.br{width:min(540px,92vw)}.ck-tour .tc{max-height:calc(100vh - 48px);overflow:auto;box-sizing:border-box;display:flex;flex-direction:column}.ck-tour .tc>*{flex:none}.ck-tour .tc>.sl{flex:0 1 auto;min-height:90px;overflow:auto;padding:0 3px 3px;margin-left:-3px;margin-right:-3px}.ck-tour .tc>.sl:empty{min-height:0}
 .ck-tour .sl:empty{display:none}.ck-tour .sl{margin-top:12px}.ck-tour .sl .ls{background:rgba(0,0,0,.22)}.ck-tour .sl>.bt{margin-top:10px}
 .ck-tour .ac2{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ck-tour .ac2 button{padding:5px 11px;font-size:13.5px}@media (prefers-reduced-motion:reduce){.ck-tour .amp span{animation:none}}
 .ck-tour .amp{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.ck-tour .amp span{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:rgba(120,120,128,.24);font-size:12.5px;color:#f5f5f7;animation:ckAmp .5s ${EZ} both}
@@ -2724,15 +2728,15 @@ function sPlan(sl,a){const z=zeile(sl,'Stundenplan');const fi=E('input',null,sl)
  const r=E('div','ac2',sl);knopf(r,window.ckPlan.get()?'Neuen Export laden':'Export laden',1,()=>fi.click());
  knopf(r,'Ich bin in Gruppe '+CK_SEM.gruppe,0,()=>{if(!window.ckPlan.get())LS('ck-plan-wahl','g11');LS('ck-planchk-142','1');try{window.ckPlanSync&&window.ckPlanSync()}catch(e){}zeig();setTimeout(a.next,450)});
  fi.onchange=async()=>{const f=fi.files&&fi.files[0];if(!f)return;z('lo','Lese '+f.name+' …');try{const o=await window.ckPlan.importFile(f);try{await(window.ckPlanSync&&window.ckPlanSync())}catch(e){}
-  LS('ck-plan-wahl','eigen');LS('ck-planchk-142','1');z('ok',o.n+' Termine, '+o.ids+' Veranstaltungen erkannt. Lade neu …');LS('ck-start','weiter:'+(a.nach()||'fertig'));setTimeout(()=>location.reload(),1200)}catch(e){z('no','Die Datei passt nicht. Bitte den Export als Excel (.xlsx) oder CSV aus dem Charité-Stundenplan nehmen')}};zeig()}
+  LS('ck-plan-wahl','eigen');LS('ck-planchk-142','1');z('ok',o.n+' Termine, '+o.ids+' Veranstaltungen erkannt. Lade neu …');LS('ck-start','weiter:'+(a.nach()||'fertig'));setTimeout(()=>location.reload(),1200)}catch(e){z('no','Das ist nicht die richtige Datei. Nimm die Excel-Datei, die du aus dem Charité-Stundenplan heruntergeladen hast')}};zeig()}
 function sCheck(sl,a){window.ckSetupBau(sl,()=>{},{nurCheck:1,pause:a.pause,fertig:st=>{a.ok(Object.values(st).every(x=>x==='ok'),'Trotzdem weiter');a.lay()}})}
 function sAkt(sl,a){const z=zeile(sl,'Erste Aktualisierung'),b0=document.getElementById('ck-refresh'),bar=document.getElementById('ck-bar');
- const war=LS('ck-start-akt');z(war?'ok':'wa',war?'Schon erledigt, die Zahlen sind live':'Noch nicht gemacht');a.ok(!!war);
+ const war=LS('ck-start-akt');z(war?'ok':'wa',war?'Schon erledigt':'Noch nicht gemacht');a.ok(!!war);
  if(!b0||b0.hidden||(bar&&bar.classList.contains('web'))){z(war?'ok':'wa',war?'Schon erledigt':'Geht nur in der installierten App');return}
- const r=E('div','ac2',sl);const b=knopf(r,'Jetzt aktualisieren',!war,()=>{if(b0.disabled)return;b.disabled=true;z('lo','Liest deinen Vault …');b0.click();const t0=Date.now();
+ const r=E('div','ac2',sl);const b=knopf(r,'Jetzt aktualisieren',!war,()=>{if(b0.disabled)return;b.disabled=true;z('lo','Liest deine Notizen …');b0.click();const t0=Date.now();
   const w=()=>{if(!document.contains(sl))return;if((b0.disabled&&Date.now()-t0<180000)||Date.now()-t0<1500){setTimeout(w,500);return}
    const m=((document.getElementById('ck-msg')||{}).textContent||'').trim(),bad=/nicht|fehl|ging|zugriff|error/i.test(m);if(!bad)LS('ck-start-akt','1');
-   z(bad?'wa':'ok',bad?(m.slice(0,110)||'Hat nicht geklappt'):'Fertig. Ringe, Landkarte und Puls sind jetzt live');b.disabled=false;a.ok(!bad)};setTimeout(w,800)})}
+   z(bad?'wa':'ok',bad?(m.slice(0,110)||'Hat nicht geklappt'):'Fertig. Das Cockpit kennt jetzt deinen Stand');b.disabled=false;a.ok(!bad)};setTimeout(w,800)})}
 function sPad(sl,a){const z=zeile(sl,'Controller');
  const upd=()=>{const g=PAD();if(document.querySelector('.akx-ov')){a.pause(null,'.akx-ov');return}
   if(g)z('ok','Erkannt: '+String(g.id).replace(/\s*\(.*$/,'').slice(0,40));else if(LS('ck-pad-ok'))z('ok','Eingerichtet. Zum Kreuzen einfach einschalten');else z('wa','Noch keiner erkannt. Einschalten und einen Knopf drücken');a.ok(!!g||!!LS('ck-pad-ok'))};
@@ -2747,10 +2751,21 @@ function sPaket(sl,a){const z=zeile(sl,'M2-Wissenspaket');const r=E('div','ac2',
 function sProjekt(sl,a){const z=zeile(sl,'Claude-Projekt');z('lo','Suche das Starterpaket …');const B=BE();
  B.projekt().then(p=>{if(!document.contains(sl))return;if(!p||!p.nachricht){z('wa','Starterpaket nicht gefunden. Das kannst du auch später machen.');return}
   z('ok','Dateien und Nachricht liegen bereit');const f=E('input','ei-gr',sl);f.type='text';f.placeholder='Deine Seminargruppe, z. B. 7';f.value=LS('ck-gruppe')||'';f.oninput=()=>LS('ck-gruppe',f.value.trim());
-  const ol=E('ol','ei-ol',sl);['Auf claude.ai › Projekte ein neues Projekt anlegen, zum Beispiel „MC-Klausur 5. Semester“.','„Dateien zeigen“, dort alles markieren ('+K+'A) und ins Projektwissen ziehen. Hast du schon ein Projekt: vorher die alten Fassungen von M17–M20-Dossier, Q_Querschnitt und 01_Relevanz-Ranking löschen.','„Nachricht kopieren“, in einen neuen Chat im Projekt einfügen, deinen Stundenplan anhängen und senden. Die Anweisungen, die Claude dir schreibt, fügst du im Projekt unter „Anweisungen“ ein.'].forEach(t=>E('li',null,ol,t));
+  const ol=E('ol','ei-ol',sl);['Unten auf „claude.ai öffnen“ klicken und dort ein neues Projekt anlegen. Name zum Beispiel „MC-Klausur 5. Semester“.','Unten auf „Dateien zeigen“ klicken. Alle Dateien markieren ('+(WIN?'Strg und A':'⌘ und A')+') und mit der Maus in den Bereich „Projektwissen“ ziehen. Hattest du das Projekt schon, lösch dort vorher die alten Dateien mit denselben Namen.','Oben deine Seminargruppe eintragen, unten auf „Nachricht kopieren“ klicken. Im Projekt einen neuen Chat öffnen, einfügen ('+(WIN?'Strg und V':'⌘ und V')+'), deinen Stundenplan anhängen und senden. Was Claude dir als Anweisungen schreibt, kopierst du im Projekt in das Feld „Anweisungen“.'].forEach(t=>E('li',null,ol,t));
   const r=E('div','ac2',sl);knopf(r,'Nachricht kopieren',1,async()=>{const g=f.value.trim();if(!g){f.focus();z('wa','Bitte zuerst deine Seminargruppe eintragen');return}
     const t=p.nachricht.replace('Meine Seminargruppe: ___','Meine Seminargruppe: '+g).replace('[hier einfügen – oder „keine“]','keine');try{await navigator.clipboard.writeText(t);z('ok','Nachricht kopiert. Jetzt in Claude einfügen')}catch(e){z('wa','Kopieren ging nicht')}});
   knopf(r,'Dateien zeigen',0,()=>B.zeigen(p.ordner));knopf(r,'claude.ai öffnen',0,()=>{const u='https://claude.ai/projects';if(window.ckOpenURL)window.ckOpenURL(u);else window.open(u,'_blank')});a.lay()}).catch(()=>z('wa','Das kannst du auch später machen'))}
+/* Laien-Erklärungen (24.12.2026): Fett = Begriff, danach ein bis zwei einfache Sätze */
+function sListe(art,T){return sl=>{const l=E(art,'ei-ol',sl);T.forEach(([b,t])=>{const li=E('li',null,l);E('b',null,li,b);li.append(' '+t)})}}
+const sWie=sListe('ul',[['Obsidian','ist ein kostenloses Notizprogramm. Darin liest und ergänzt du deine Lernnotizen.'],
+ ['Vault','heißt in Obsidian der Ordner, in dem alle Notizen liegen. Deiner heißt „Charite“. Bitte nicht umbenennen oder verschieben, sonst findet ihn das Cockpit nicht.'],
+ ['Anki','ist ein kostenloses Programm für Karteikarten.'],
+ ['AnkiWeb','ist dein kostenloses Anki-Konto im Internet. Darüber kommen deine Karten vom Handy auf den Computer.'],
+ ['Das Cockpit','liest deine Notizen und deinen Anki-Stand und zeigt dir, wo du stehst.']]);
+const sSync=sListe('ol',[['Einmal am Anfang:','Melde dich in Anki mit deinem AnkiWeb-Konto an, am Handy und am Computer mit demselben. Noch keins? Leg es kostenlos auf ankiweb.net an.'],
+ ['Am Handy oder Tablet:','Nach dem Lernen in Anki auf „Synchronisieren“ tippen. Dein Fortschritt geht in dein AnkiWeb-Konto.'],
+ ['Am Computer:','Anki öffnen und offen lassen. Es holt den Fortschritt aus deinem Konto. Klappt das nicht von selbst, in Anki auf „Synchronisieren“ klicken.'],
+ ['Im Cockpit:','Oben auf „Alles inkl. Anki“ klicken. Jetzt stimmt dein Lernstand.']]);
 function sWow(sl,a){const r=E('div','ac2',sl);knopf(r,'Herztöne anhören',0,()=>a.pause(()=>window.ckAusk(),'.ck-ausk'));
  if(window.ckNotfall)knopf(r,'Notaufnahme öffnen',0,()=>a.pause(()=>window.ckNotfall(),'.ck-na'))}
 /*CK-NURAPP-ENDE*/
@@ -2760,24 +2775,26 @@ function sFertig(sl,a){const R=[],st=window.ckSetupStand||{};
   if(LS('ck-start-akt'))R.push(['Aktualisiert','ok']);if(a.hat('pad'))R.push(['Controller',PAD()||LS('ck-pad-ok')?'ok':LS('ck-pad-keiner')?'aus':'wa'])}
 /*CK-NURAPP-ENDE*/ const n=R.filter(r=>r[1]==='ok').length,m=R.filter(r=>r[1]!=='aus').length,wo='(?) oben rechts'+(APP?' oder '+K+', (Komma)':'');
  if(!R.length){a.titel('Fertig. Viel Spaß beim Lernen',(APP?'':'Das hier ist die Browser-Fassung. Vault und Anki einlesen, Vorbereitung und Controller gibt es in der Mac- oder Windows-App aus dem Starterpaket. ')+'Die Tour findest du jederzeit wieder unter (?) oben rechts.');return}
- a.titel(n===m?'Alles grün. Los geht’s':n+' von '+m+' grün',n===m?'Das Cockpit ist startklar. Hilfe und diese Tour findest du jederzeit unter (?) oben rechts.':'Was noch orange ist, holst du später nach: '+wo+' öffnet die Prüfung wieder.');
+ a.titel(n===m?'Alles grün. Los geht’s':n+' von '+m+' grün',n===m?'Das Cockpit ist startklar. Hilfe und diese Tour findest du jederzeit unter (?) oben rechts.':'Du kannst schon loslegen. Was noch orange ist, holst du später nach: '+wo+', dann „Verknüpfungen prüfen“.');
  const p=E('div','amp',sl);R.forEach(([t,s],i)=>{const c=E('span',s,p);E('i',null,c);c.append(t);c.style.animationDelay=(RMQ()?0:120+i*55)+'ms'})}
 const RMQ=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function schritte(){const A=[],add=o=>A.push(o);
- add({k:'hallo',h:'Willkommen im Cockpit',p:APP?'Das Cockpit richtet sich selbst ein: Ein Klick auf „Alles einrichten“ holt Obsidian, deinen Vault, Anki und den Rest. Danach zeige ich dir das Beste. Überspringen geht jederzeit.':'In einer Minute kennst du das Wichtigste. Überspringen geht jederzeit.',los:1});
-/*CK-NURAPP*/ if(APP&&window.ckPlan)add({k:'plan',sel:'.ck-days2',h:'Dein Stundenplan',p:'Termine, Countdowns und Erinnerungen hängen daran. Lade deinen Export (Charité-Stundenplan › Exportieren › Excel oder CSV) oder nimm den Plan von Gruppe '+CK_SEM.gruppe+'.',mach:sPlan,prf:1});
- if(APP&&window.ckSetupBau&&BE())add({k:'check',h:'Alles verknüpfen',p:'Klick auf „Alles einrichten“: Das Cockpit installiert selbst, was fehlt, und holt deinen Vault aus dem Starterpaket in Downloads. Grün heißt fertig. Du musst nichts tippen.',mach:sCheck,prf:1,br:1});
- if(APP&&window.ckPaket)add({k:'paket',h:'M2-Wissenspaket',p:'Hast du die Zip mit dem M2-Wissenspaket bekommen? Liegt sie in Downloads, findet das Cockpit sie selbst. Sonst zieh sie einfach ins Fenster. Deine eigenen Notizen bleiben, wie sie sind.',mach:sPaket});
- if(APP)add({k:'akt',sel:'#ck-bar',h:'Einmal aktualisieren',p:'„Vault“ liest deine Notizen ('+K+'R), „Alles inkl. Anki“ holt auch deinen Anki-Stand ('+K+(WIN?'Umschalt+R':'⇧R')+'), Anki muss dafür offen sein. Was gerade läuft, zeigt die Leiste oben in der Mitte.',mach:sAkt,prf:1});
-if(APP&&BE()&&BE().projekt)add({k:'projekt',h:'Lernen mit Claude (optional)',p:'Für Lern-Chats mit Claude, auch am Handy: ein Claude-Projekt mit den Dateien aus dem Starterpaket. Das Cockpit läuft auch ohne.',mach:sProjekt});
+ add({k:'hallo',h:'Willkommen im Cockpit',p:APP?'Wir richten jetzt alles zusammen ein, ein Fenster nach dem anderen. Du musst dich mit Technik nicht auskennen. Fenster aus Versehen geschlossen? Oben rechts auf (?) klicken, dann geht es weiter.':'In einer Minute kennst du das Wichtigste. Überspringen geht jederzeit.',los:1});
+/*CK-NURAPP*/ if(APP&&window.ckPlan)add({k:'plan',sel:'.ck-days2',h:'Dein Stundenplan',p:'Damit das Cockpit deine Termine kennt: Öffne deinen Charité-Stundenplan im Internet, klick dort auf „Exportieren“ und „Excel“. Dann hier auf „Export laden“ und die Datei auswählen. Hast du sie gerade nicht? Klick auf „Ich bin in Gruppe '+CK_SEM.gruppe+'“. Dann siehst du erst einmal diesen Plan als Beispiel und lädst deinen später.',mach:sPlan,prf:1});
+ if(APP)add({k:'wie',h:'Was ist was?',p:'Gleich installiert das Cockpit ein paar Programme. Das musst du dir nicht merken, es steht auch in der Hilfe unter (?).',mach:sWie,br:1});
+ if(APP&&window.ckSetupBau&&BE())add({k:'check',h:'Alles verknüpfen',p:'Klick auf „Alles einrichten“ und warte. Kommt eine Frage, ob das Cockpit etwas darf, klick auf „Erlauben“. Grün heißt fertig. Orange heißt: Da fehlt noch etwas, der Knopf daneben hilft.',mach:sCheck,prf:1,br:1});
+ if(APP&&window.ckPaket)add({k:'paket',h:'M2-Wissenspaket',p:'Das sind über 2.000 fertige Lernnotizen. Steht unten „Schon drin“, klick einfach auf „Weiter“. Hast du das Paket als einzelne Datei bekommen, klick auf „Zip auswählen“. Hast du keins, klick auf „Habe keins“.',mach:sPaket});
+ if(APP)add({k:'akt',sel:'#ck-bar',h:'Einmal aktualisieren',p:'Klick auf „Jetzt aktualisieren“ und warte auf „Fertig“. Später machst du das oben in der Leiste: „Vault“ liest deine Notizen neu, „Alles inkl. Anki“ holt auch deine Karteikarten. Dafür muss Anki offen sein.',mach:sAkt,prf:1});
+if(APP)add({k:'sync',h:'So bleibt alles auf dem gleichen Stand',p:'Synchronisieren heißt: Zwei Geräte gleichen sich ab, bis beide dasselbe wissen. Lernst du am Handy oder Tablet, mach es immer in dieser Reihenfolge:',mach:sSync,br:1});
+if(APP&&BE()&&BE().projekt)add({k:'projekt',h:'Lernen mit Claude (optional)',p:'Das ist freiwillig, das Cockpit läuft auch ohne. Damit kennt Claude deinen Lernstoff und kann ihn dir erklären und dich abfragen, auch am Handy.',mach:sProjekt});
 /*CK-NURAPP-ENDE*/ add({k:'stand',sel:'.ck-dial',h:'Dein Stand',p:'Countdown, Lern-Puls und Noten-Prognose zeigen in einem Blick, wo du stehst. Fahr mit der Maus über den Ring: Zu jedem Tag siehst du Unterricht, Lernstand und Prognose.'});
  add({k:'map',sel:'.ck-map',h:'Klausur-Landkarte',p:APP?'Jede Veranstaltung ist eine Kachel. Ein Klick öffnet ihre Karte mit „Vorbereitung starten“ (Claude schreibt sie dir in den Vault), „Frag mich ab“ und dem Link zu Obsidian.':'Jede Veranstaltung ist eine Kachel, gefärbt nach Status. Ein Klick öffnet ihre Karte.'});
 /*CK-NURAPP*/ if(APP&&window.ckAltklausuren)add({k:'alt',sel:'#altklausuren',h:'Altfragen kreuzen',p:'Fragen aus deinen eigenen Anki-Decks direkt im Cockpit kreuzen. Jede Antwort landet als Lernstand in deinem Anki.'});
  if(APP&&window.ckPadSetup)add({k:'pad',sel:'#altklausuren',h:'Kreuzen mit Controller',p:'Mit einem Controller kreuzt du bequem vom Sofa. Einschalten, einen Knopf drücken, dann legst du in drei kurzen Schritten fest, welcher Knopf was macht.',mach:sPad,prf:1});
-/*CK-NURAPP-ENDE*/ add({k:'lib',sel:'.ck-libbtn',h:'Bibliothek und Suche',p:(APP?'Pharma und Erkrankungen mit Postern, 3D-Modellen und Erklär-Grafiken zum Mitrechnen. Mit ':'Pharma und Erkrankungen mit Postern und Wirkmechanismen. Mit ')+K+'K findest du alles: Veranstaltungen, Medikamente, Symptome.'});
+/*CK-NURAPP-ENDE*/ add({k:'lib',oben:1,sel:'.ck-libbtn',h:'Bibliothek und Suche',p:(APP?'Pharma und Erkrankungen mit Postern, 3D-Modellen und Erklär-Grafiken zum Mitrechnen. Mit ':'Pharma und Erkrankungen mit Postern und Wirkmechanismen. Mit ')+K+'K findest du alles: Veranstaltungen, Medikamente, Symptome.'});
 /*CK-NURAPP*/ if(APP&&window.ckAusk)add({k:'wow',h:'Und noch etwas',p:'Stell Diagnosen in der Daily-Auskultation mit Herz, Lunge und EKG. Oder behandle in der Notaufnahme Patienten in Echtzeit.',mach:sWow});
 /*CK-NURAPP-ENDE*/ add({k:'fertig',h:'Fertig',p:'',mach:sFertig,ende:1});
- return A.filter(s=>!s.sel||tgt(s.sel))}
+ return A.filter(s=>!s.sel||s.oben||tgt(s.sel))}
 function tour(k0){if(document.querySelector('.ck-tour'))return;const list=schritte();let i=Math.max(0,list.findIndex(s=>s.k===k0));
  LS('ck-tour','1');LS('ck-setup-143','1');LS('ck-start','spaeter:'+list[i].k);
  const RM=RMQ(),ez=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,lerp=(a,b,t)=>a+(b-a)*t;
@@ -2799,7 +2816,7 @@ function tour(k0){if(document.querySelector('.ck-tour'))return;const list=schrit
  const placeCard=()=>{const b=cur,vw=innerWidth,vh=innerHeight,cw=tc.offsetWidth,ch=tc.offsetHeight;lastH=ch;let y;
   if(!b||!b.w)y=Math.max(24,(vh-ch)/2);else if(b.t+b.h+16+ch<vh-16)y=b.t+b.h+16;else if(b.t-16-ch>16)y=b.t-16-ch;else y=Math.max(24,vh-ch-24);
   const x=!b||!b.w?(vw-cw)/2:Math.min(Math.max(16,b.l+b.w/2-cw/2),vw-cw-16);tc.style.top=y+'px';tc.style.left=x+'px'};
- const scrollFor=el=>{if(!el)return scrollY;const r=el.getBoundingClientRect(),vh=innerHeight,ch=tc.offsetHeight||190,need=r.height+20+16+ch;
+ const scrollFor=el=>{if(list[i].oben)return 0;if(!el)return scrollY;const r=el.getBoundingClientRect(),vh=innerHeight,ch=tc.offsetHeight||190,need=r.height+20+16+ch;
   const top=need<vh-60?Math.max(70,(vh-need)/2):80;const max=document.documentElement.scrollHeight-vh;return Math.max(0,Math.min(max,scrollY+r.top-top))};
  const fadeCard=(on,cb)=>{const k=tc.animate(on?[{opacity:0,transform:'translateY(8px) scale(.985)'},{opacity:1,transform:'none'}]:[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(4px) scale(.985)'}],{duration:RM?1:on?380:180,easing:EZ,fill:'forwards'});if(cb)k.onfinish=cb};
  function show(first){const el=elOf(list[i]);busy=true;cancelAnimationFrame(raf);
@@ -2807,7 +2824,7 @@ function tour(k0){if(document.querySelector('.ck-tour'))return;const list=schrit
    const step=now=>{if(my!==anim)return;const t=Math.min(1,(now-t0)/dur),e=ez(t);if(dy)scrollTo(0,y0+dy*e);const to=box(el);setHole({t:lerp(from.t,to.t,e),l:lerp(from.l,to.l,e),w:lerp(from.w,to.w,e),h:lerp(from.h,to.h,e),r:lerp(from.r,to.r,e)});
     if(t<1){raf=requestAnimationFrame(step);return}html.style.scrollBehavior=sb;setHole(box(el));placeCard();fadeCard(true);busy=false;follow()};raf=requestAnimationFrame(step)};
   if(first||!tc.getAnimations().length&&getComputedStyle(tc).opacity==='0')run();else fadeCard(false,run)}
- const follow=()=>{const el=elOf(list[i]);const tick=()=>{const b=box(el);if(!cur||Math.abs(b.t-cur.t)>.5||Math.abs(b.h-cur.h)>.5||Math.abs(b.l-cur.l)>.5||tc.offsetHeight!==lastH){setHole(b);placeCard()}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)};
+ const follow=()=>{const tick=()=>{const b=box(elOf(list[i]));if(!cur||Math.abs(b.t-cur.t)>.5||Math.abs(b.h-cur.h)>.5||Math.abs(b.l-cur.l)>.5||tc.offsetHeight!==lastH){setHole(b);placeCard()}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)};
  const go=d=>{if(pz)return;const j=Math.max(0,Math.min(list.length-1,i+d));if(j===i)return;i=j;show(false)};
  const kd=e=>{if(e.key==='Escape'){end(false)}else if((e.key==='ArrowRight'||e.key==='Enter')&&!(tc.contains(e.target)&&/^(BUTTON|INPUT)$/.test(e.target.tagName))){i<list.length-1?go(1):end(true)}else if(e.key==='ArrowLeft'&&!list[i].los){go(-1)}else return;e.preventDefault();e.stopPropagation()};
  /* ein anderes Fenster öffnen (Controller, Herztöne, Einrichtung), die Tour solange ausblenden und danach am selben Schritt weitermachen */
@@ -2823,16 +2840,16 @@ function tour(k0){if(document.querySelector('.ck-tour'))return;const list=schrit
 
 /* ---------- Hilfe ---------- */
 const SETUP=/*CK-NURAPP*/MAC?[
- 'Starterpaket entpacken und <code>Installieren.command</code> per Rechtsklick › Öffnen starten (richtet Obsidian, Vault, AnkiConnect und AnkiExport ein).',
- 'Vault liegt in iCloud Drive › Obsidian › <code>Charite</code>.',
- 'Anki: Add-on AnkiConnect (Code <code>2055492159</code>), bei AnkiWeb anmelden.',
- 'Cockpit als Windows-App installieren und beim ersten Klick auf „Vault“ den Vollzugriff erlauben.',
+ 'Die Zip „Starterpaket-MC-5.Semester“ in den Ordner Downloads legen. Entpacken musst du sie nicht.','Hier oben „Verknüpfungen prüfen“, dann „Alles einrichten“: Das Cockpit installiert alles selbst: Obsidian, deine Lernnotizen und Anki.',
+ 'Dein Vault liegt in iCloud Drive › Obsidian › <code>Charite</code>, ohne Obsidian in iCloud in Dokumente › <code>Charite</code>.',
+ 'In Anki mit deinem AnkiWeb-Konto anmelden und synchronisieren.',
+ 'Fragt die App oder macOS nach einer Erlaubnis: erlauben.',
  'Einrichtung jederzeit wieder mit ⌘, (Komma) öffnen.']
 :WIN?[
- 'Starterpaket entpacken und <code>Installieren-Windows.cmd</code> doppelklicken (richtet Obsidian, Anki, Python, Vault und AnkiExport ein).',
+ 'Die Zip „Starterpaket-MC-5.Semester“ in den Ordner Downloads legen. Entpacken musst du sie nicht.','Hier oben „Verknüpfungen prüfen“, dann „Alles einrichten“: Das Cockpit installiert alles selbst: Obsidian, deine Lernnotizen und Anki.',
  'Vault liegt in <code>Dokumente\\Obsidian\\Charite</code> (auch wenn „Dokumente“ in OneDrive liegt).',
- 'Anki: Add-on AnkiConnect (Code <code>2055492159</code>), bei AnkiWeb anmelden.',
- 'Cockpit als Windows-App installieren und beim ersten Klick auf „Vault“ den Vollzugriff erlauben.',
+ 'In Anki mit deinem AnkiWeb-Konto anmelden und synchronisieren.',
+ 'Fragt die App oder Windows nach einer Erlaubnis: erlauben.',
  'Einrichtung jederzeit wieder mit Strg+, (Komma) öffnen.']
 :/*CK-NURAPP-ENDE*/[
  'Das Web-Cockpit hat dein Claude angelegt (Anleitung <code>ANLEITUNG-WEB.md</code> im Starterpaket).',
@@ -2840,17 +2857,18 @@ const SETUP=/*CK-NURAPP*/MAC?[
  'Den Stand siehst du oben links („Daten von …“).',
  'Updates: ganz unten auf „Nach Updates schauen“.'];
 const FAQ=/*CK-NURAPP*/(MAC||WIN)?[
+ ['Was sind Obsidian, Vault, Anki und AnkiWeb?','Obsidian ist dein Notizprogramm. Der Vault ist der Ordner, in dem alle Notizen liegen, er heißt „Charite“. Anki ist das Programm für Karteikarten. AnkiWeb ist dein Anki-Konto im Internet, darüber kommen deine Karten vom Handy auf den Computer.'],
+ ['Was heißt Synchronisieren?','Zwei Geräte gleichen sich ab, bis beide dasselbe wissen. Reihenfolge: erst am Handy oder Tablet in Anki „Synchronisieren“, dann am Computer Anki öffnen, dann im Cockpit „Alles inkl. Anki“. Hast du nur Notizen in Obsidian geändert, reicht „Vault“.'],
  ['Die Knöpfe tun nichts oder es kommt „Zugriff“','Einmal auf „Vault“ klicken und den Vollzugriff erlauben. Lief die App im Hintergrund, konnte '+(WIN?'Windows':'macOS')+' nicht fragen: Fenster nach vorne holen und nochmal klicken.'],
  ...(WIN?[]:[['„Vault“ klappt im Vollbild nicht','Im Vollbild kann macOS nicht nach dem Zugriff fragen. Bitte Vollbild verlassen (grüner Knopf oben links oder ⌃⌘F), dann nochmal auf „Vault“ klicken. Danach darfst du wieder ins Vollbild.']]),
- ['„0 Veranstaltungen“ oder „Vault nicht gefunden“','Der Vault muss genau hier liegen: '+(WIN?'Dokumente\\Obsidian\\Charite':'iCloud Drive › Obsidian › Charite')+'. Die Einrichtung ('+K+',) prüft das in Schritt 2.'],
- ['„Anki war nicht geöffnet“','Anki starten und prüfen, ob AnkiConnect installiert ist (Extras › Erweiterungen, Code 2055492159). Danach „Alles inkl. Anki“.'],
- ['„Sync ging nicht“','In Anki bei AnkiWeb anmelden. Reihenfolge: erst das iPad synchronisieren, dann den '+(WIN?'PC':'Mac')+'.'],
- [WIN?'„Python fehlt“':'„python3 fehlt“',WIN?'Installationsskript erneut starten oder in PowerShell: winget install Python.Python.3.12. Danach die App neu starten.':'Im Terminal einmal xcode-select --install ausführen und bestätigen.'],
- [WIN?'„zstandard fehlt“':'„zstd fehlt“','Einrichtung öffnen ('+K+',), Schritt 3, Knopf „'+(WIN?'zstandard':'zstd')+' einrichten“.'],
+ ['„0 Veranstaltungen“ oder „Vault nicht gefunden“','Der Vault muss hier liegen: '+(WIN?'Dokumente\\Obsidian\\Charite':'iCloud Drive › Obsidian › Charite oder Dokumente › Charite')+'. „Verknüpfungen prüfen“ ('+K+',) zeigt, ob das Cockpit ihn findet, und legt ihn sonst an.'],
+ ['„Anki war nicht geöffnet“','Öffne Anki und lass es offen. Dann im Cockpit nochmal auf „Alles inkl. Anki“ klicken. Klappt es immer noch nicht: hier oben „Verknüpfungen prüfen“, dann „Alles einrichten“.'],
+ ['„Sync ging nicht“','Das Abgleichen mit deinem Anki-Konto hat nicht geklappt. Klick in Anki auf „Synchronisieren“ und melde dich mit deinem AnkiWeb-Konto an. Hast du am Handy oder Tablet gelernt, synchronisiere dort zuerst.'],
+ [WIN?'„Python fehlt“':'„python3 fehlt“','Ein Hilfsprogramm fehlt noch. Klick hier oben auf „Verknüpfungen prüfen“, dann auf „Alles einrichten“.'+(WIN?' Danach die App neu starten.':' Im Fenster von Apple auf „Installieren“ und „Akzeptieren“ klicken, das dauert 5–15 Minuten.')],
  ['„Anki-Abgleich meldet einen Fehler“','Die Meldung abfotografieren und deinem Claude schicken. Der Vault bleibt dabei unverändert.'],
  ['Obsidian-Link öffnet nichts','Obsidian muss installiert sein und der Vault „Charite“ einmal in Obsidian geöffnet worden sein.'],
  ['Die Zahlen sind veraltet','„Vault“ drücken. Der Anki-Stand ändert sich nur mit „Alles inkl. Anki“.'],
- ['Etwas klappt nicht oder du hast eine Idee','Ganz unten auf „💬 Feedback & Vorschläge“: Text eintippen und „Per WhatsApp“ an den Cockpit-Support schicken (+49 1520 4503472), geht direkt an die Studentin.'],
+ ['Etwas klappt nicht oder du hast eine Idee','Fehler: hier oben auf „Fehler melden“, dein Text landet fertig in WhatsApp. Ideen: ganz unten auf „💬 Feedback & Vorschläge“, Text eintippen und „Per WhatsApp“ an den Cockpit-Support schicken (+49 1520 4503472).'],
  ['Update einspielen','Oben auf „Update verfügbar“, dann „Mit Claude aktualisieren“, im Claude-Fenster senden und die App danach neu starten ('+(WIN?'Alt+F4':'⌘Q')+').']]
 :/*CK-NURAPP-ENDE*/[
  ['Alles steht auf 0','Dein Claude hat noch keinen Lernstand eingetragen. Schreib ihm „Aktualisiere mein Cockpit“.'],
@@ -2863,22 +2881,105 @@ function help(){if(document.querySelector('.ck-hov'))return;const ov=E('div','ck
  E('div','sub',s,'Semester-Cockpit'+(((document.querySelector('.ck-ver')||{}).textContent||'').match(/Version [\d.]+/)||[''])[0].replace(/^(.)/,' · $1')+' · '+(MAC?'Windows-App':WIN?'Windows-App':'Web'));
  const r=E('div','row',s);const sp=(LS('ck-start')||'').replace(/^(spaeter|weiter):/,'');const fo=/^(spaeter|weiter):/.test(LS('ck-start')||'')&&sp!=='hallo';const t=E('button','p',r,fo?'Tour fortsetzen':'Tour starten');t.onclick=()=>{close();setTimeout(()=>tour(fo?sp:undefined),300)};if(fo){const t2=E('button',null,r,'Von vorn');t2.onclick=()=>{close();setTimeout(tour,300)}}
  if(APP){const w=E('button',null,r,'Verknüpfungen prüfen');w.onclick=()=>{close();setTimeout(()=>tour('check'),300)}}
- if(window.CK_NEWS){const n=E('button',null,r,'Was ist neu');n.onclick=()=>{close();setTimeout(()=>news(true),250)}}
+/*CK-NURAPP*/ if(APP){const fm=E('button',null,r,'Fehler melden');fm.onclick=()=>{close();setTimeout(melden,300)}}
+/*CK-NURAPP-ENDE*/ if(window.CK_NEWS){const n=E('button',null,r,'Was ist neu');n.onclick=()=>{close();setTimeout(()=>news(true),250)}}
  if(window.ckSetupBau){try{localStorage.setItem('ck-setup-143','1')}catch(e){}window.ckSetupBau(E('div','ck-su',s),close)}
  E('h3',null,s,'Einrichtung in Kürze');const ol=E('ol',null,s);SETUP.forEach(h=>{E('li',null,ol).innerHTML=h});
  E('h3',null,s,'App oder Browser?');{const v=E('div','ckav',s);v.innerHTML=APP?'Du nutzt die <b>volle '+(WIN?'Windows':'Mac')+'-App</b>. Daneben gibt es eine <b>Browser-Version</b> (z. B. fürs iPad unterwegs). Sie ist <b>abgespeckt</b>: Sie zeigt deinen Lernstand, kann aber vieles nicht, was nur die App kann.':'Du nutzt die <b>Browser-Version</b>. Sie ist eine <b>abgespeckte Fassung</b>, praktisch für unterwegs (z. B. iPad). <b>Alle Funktionen</b> hast du nur in der <b>Windows-App</b> (oder Windows-App) aus dem Starterpaket: dort installieren und am Computer die App benutzen.';const t=E('div','ckat',s);[['Lernstand, Note, Zeitstrahl, Landkarte, Bibliothek, Suche','✓','✓'],['Vault und Anki selbst einlesen (Vault, Alles)','✓','–'],['Vorbereitung und 2-Min-Briefing direkt im Cockpit','✓','–'],['⚙️ Einstellungen (Detailtiefe, Prompt, Modell)','✓','–'],['Dynamic Island und Countdown-Kapsel','✓','–'],['„Heute gelernt“ live aus Anki','✓','–'],['Updates','automatisch','über Knopf']].reduce((g,[a,b,c],i)=>{if(!i){['','App','Browser'].forEach(h=>E('b',null,g,h))}E('span',null,g,a);E('span','c',g,b);E('span','c',g,c);return g},t)}
  E('h3',null,s,'Häufige Probleme');FAQ.forEach(([q,a])=>{const d=E('details',null,s);E('summary',null,d,q);E('p',null,d,a)});
  E('h3',null,s,'Nichts hilft?');E('p',null,s,'Mach ein Foto oder einen Screenshot der Meldung und schick es deinem Claude mit dem Satz „Mein Semester-Cockpit zeigt diesen Fehler“.').style.cssText='color:#d1d1d6;margin:0'}
 
+/*CK-NURAPP*/
+/* ---------- Zeitreise: Geschichte der Versionen mit Token-Verbrauch (Blatt zur Entwicklungspause und unten bei der Update-Suche) ---------- */
+const ZD=[0,0,42,619,44,683,45,696,47,713,49,717,50,751,59,815,86,895,88,909,90,968,92,1006,95,1034,96,1101,97,1220,98,1280,104,1371,105,1408,106,1464,108,1484,109,1519,112,1536,113,1549,114,1575,116,1591,117,1662,118,1704,123,1754,126,1805,133,1857,139,1888,141,1933,142,1970,144,2000,145,2034,147,2078,152,2129,154,2162,157,2244,159,2310,162,2428,163,2487,168,2507,170,2602,173,2664,175,2696,182,2754,183,2787,184,2799,185,2825,189,2863,190,3252,191,3264,192,3336,194,3375,195,3385,198,3395,199,3421,200,3530,201,3544,206,3572,207,3591,210,3608];
+const ZM=[[1,'','Die ersten Versionen'],[24,'16.12.','Erste Version für euch'],[40,'17.12.','POL-Karte mit allen Fällen'],[46,'18.12.','Altfragen kreuzen'],[73,'18.12.','Grafiken zum Wirkmechanismus'],[89,'20.12.','Viren in 3D'],[116,'21.12.','Neue Suche und Wissensnetz'],[141,'21.12.','Support per WhatsApp'],[175,'22.12.','Gerinnung als Grafik'],[194,'23.12.','Kamerafahrt durch den Körper'],[199,'24.12.','Notaufnahme neu gebaut']];
+let ZN=ZD[ZD.length-2];
+{const st=E('style');st.textContent=`.ck-hov.ck-zrv{background:#000;display:block;-webkit-backdrop-filter:none;backdrop-filter:none}
+.ck-zr{position:relative;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;overflow:hidden;background:#000;color:#f5f5f7;text-align:center;font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.ck-zr.gr{position:absolute;inset:0;padding:clamp(24px,6vh,64px) 24px clamp(16px,3.4vh,34px)}
+.ck-zr .kopf{width:100%}.ck-zr .kopf,.ck-zr canvas{transition:opacity .65s ${EZ}}.ck-zr.vor .kopf,.ck-zr.vor canvas{opacity:0}
+.ck-zr .l{color:#98989d;font-size:clamp(13px,1.9vh,16px)}.ck-zr .v{font-weight:700;font-size:clamp(26px,5.4vh,50px);line-height:1.1;letter-spacing:-.03em}
+.ck-zr .z{display:inline-block;margin-top:clamp(4px,1.4vh,14px);font-weight:700;font-size:clamp(30px,min(8.4vw,12.5vh),112px);line-height:1.08;letter-spacing:-.035em;white-space:nowrap;background-image:linear-gradient(112deg,rgba(255,252,240,0) 40%,rgba(255,252,240,.85) 50%,rgba(255,252,240,0) 60%),linear-gradient(180deg,#fff1c4 0%,#f3d27a 18%,#d9a73e 42%,#b07a1f 58%,#e2b551 74%,#f7dc8e 88%,#a8741c 100%);background-size:260% 100%,100% 100%;background-repeat:no-repeat;background-position:130% 0,0 0;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:ckZrG 6s cubic-bezier(.45,0,.25,1) infinite}@keyframes ckZrG{0%,35%{background-position:130% 0,0 0}75%,100%{background-position:-60% 0,0 0}}
+.ck-zr .tx{display:grid;width:min(620px,100%);margin:clamp(8px,2.6vh,28px) auto 0}.ck-zr .tx>div{grid-area:1/1;transition:opacity .5s ${EZ},transform .5s ${EZ},filter .5s ${EZ}}.ck-zr .tx>.aus{opacity:0;transform:translateY(14px);filter:blur(10px);visibility:hidden;transition:opacity .35s ${EZ},transform .35s ${EZ},filter .35s ${EZ},visibility 0s .35s}
+.ck-zr h2{margin:0;font-size:clamp(21px,4vh,36px);font-weight:700;letter-spacing:-.03em;line-height:1.15;color:#f5f5f7}.ck-zr p{margin:8px auto 0;max-width:500px;text-wrap:balance;color:#c7c7cc;font-size:clamp(14px,2vh,17px)}
+.ck-zr canvas{flex:1 1 0;min-height:110px;width:100%;display:block}
+.ck-zr .fu{width:min(620px,100%);margin-top:10px}.ck-zr.lauf .fu>*{opacity:0;visibility:hidden}.ck-zr .cap{min-height:21px;color:#98989d;font-size:14px}.ck-zr .cap b{color:#f5f5f7;font-weight:600}
+.ck-zr input{display:block;width:100%;margin:8px 0 12px;accent-color:#d9a73e}
+.ck-zr button{border:0;border-radius:999px;padding:9px 18px;font:600 14px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;background:rgba(120,120,128,.24);color:#f5f5f7;cursor:pointer;transition:transform .15s ${EZ},background .2s ${EZ}}.ck-zr button:hover{background:rgba(120,120,128,.36)}.ck-zr button:active{transform:scale(.95)}.ck-zr button.p{background:#0a84ff;color:#fff}
+.ck-zr .kn{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.ck-zr .x{position:absolute;top:18px;right:18px;z-index:2;padding:9px 16px}
+.ck-zr .in{position:absolute;inset:0;display:grid;place-content:center;gap:8px;padding:24px;pointer-events:none}.ck-zr .in div{opacity:0;font-weight:700;letter-spacing:-.035em;font-size:clamp(34px,7vw,84px);line-height:1.08;animation:ckZrI 2.7s ${EZ} both}.ck-zr .in div+div{animation-delay:.45s;animation-duration:2.25s;color:#98989d;font-size:clamp(19px,3vw,34px);letter-spacing:-.02em}@keyframes ckZrI{0%{opacity:0;transform:scale(.94);filter:blur(16px)}30%,72%{opacity:1;transform:none;filter:none}100%{opacity:0;transform:scale(1.05);filter:blur(14px)}}
+.ck-zr.kl{height:520px;padding:22px 18px 16px;border-radius:22px;border:.5px solid rgba(255,255,255,.1)}.ck-zr.kl .z{font-size:clamp(26px,7vw,44px)}.ck-zr.kl .v{font-size:26px}.ck-zr.kl h2{font-size:20px}.ck-zr.kl p{font-size:13.5px}.ck-zr.kl .l{font-size:12.5px}.ck-zr.kl .tx{margin-top:10px}.ck-zr.kl .x{top:12px;right:12px;padding:6px 12px;font-size:12.5px}
+.ck-zrk{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .65s ${EZ},opacity .5s ${EZ}}.ck-zrk.on{grid-template-rows:1fr;opacity:1}.ck-zrk>div{overflow:hidden;min-height:0}.ck-zrk .k{width:min(600px,calc(100% - 32px));margin:6px auto 16px}
+html.ck-light .ck-zr canvas{filter:none;mix-blend-mode:normal}@media (prefers-reduced-motion:reduce){.ck-zr .z{animation:none}.ck-zrk{transition:none}}`;document.head.append(st)}
+function zrBuehne(w,o){{const n=+String(window.CK_NR||'').split('.')[1];if(n>ZN){ZD.push(n,ZD[ZD.length-1]);ZN=n}}/* neuere Version als die eingetragenen Daten */
+ const kl=!!o.klein,RM=matchMedia('(prefers-reduced-motion: reduce)').matches,G=window.CK_TOKG?Math.max(ZD[ZD.length-3],window.CK_TOKG/1e6):ZD[ZD.length-1];/* gleiche Zahl wie in der Token-Karte */
+ const K=(a,b,q)=>a+(b-a)*q,C=q=>Math.max(0,Math.min(1,q)),S=q=>q*q*(3-2*q),aus=q=>1-Math.pow(1-q,4);
+ const T=v=>{for(let i=2;i<ZD.length;i+=2)if(v<=ZD[i])return K(ZD[i-1],i===ZD.length-2?G:ZD[i+1],(v-ZD[i-2])/(ZD[i]-ZD[i-2]));return G};
+ const W=E('div','ck-zr '+(kl?'kl':'gr'),w);W.onclick=e=>e.stopPropagation();
+ const kopf=E('div','kopf',W),l=E('div','l',kopf,'Version'),v=E('div','v',kopf),z=E('div','z',kopf);E('div','l',kopf,'verbrauchte Tokens');
+ const tx=E('div','tx',kopf),ms=E('div','ms',tx),md=E('div','l',ms),mt=E('h2',null,ms),fi=E('div','fi aus',tx);E('h2',null,fi,'Jetzt ist Lernen dran');
+ E('p',null,fi,'Das Cockpit macht Entwicklungspause: Neue Funktionen kommen erstmal nicht, alles andere läuft weiter wie gewohnt.'+(window.ckMelden?' Fehler kannst du jederzeit melden.':'')+' Frohes Lernen!');
+ const cv=E('canvas',null,W),x=cv.getContext('2d');cv.setAttribute('role','img');cv.setAttribute('aria-label','Goldene Säulen, eine je Version. Verbrauchte Tokens: bis Version 1.42 '+Math.round(T(42))+' Millionen, bis 1.141 '+Math.round(T(141))+' Millionen, bis 1.'+ZN+' '+Math.round(G)+' Millionen.');
+ const fu=E('div','fu',W),cap=E('div','cap',fu),r=E('input',null,fu);r.type='range';r.min=1;r.max=ZN;r.step=1;r.value=ZN;r.setAttribute('aria-label','Durch die Versionen reisen');
+ const kn=E('div','kn',fu),nk=E('button',null,kn,'Nochmal abspielen'),gk=E('button',kl?null:'p',kn,kl?'Groß ansehen':'Weiter lernen'),xb=E('button','x',W);nk.type=gk.type=xb.type='button';gk.onclick=()=>kl?zeitreise():o.zu();
+ let pos=1,cam=0,wahl=0,welle=-1,mi=-1,P=[],raf=0,alt=0,t=0,an=false,intro=null,sprung=false,regen=false,spitze=[0,0];
+ const meil=i=>{mi=i;const m=ZM[i];ms.classList.add('aus');setTimeout(()=>{if(mi!==i||!an)return;md.textContent=m[1]||'Dezember 2026';mt.textContent=m[2];ms.classList.remove('aus')},kl?180:260)};
+ const staub=(px,py,n,k)=>{for(let i=0;i<n&&P.length<(kl?90:260);i++)P.push({x:px+(Math.random()-.5)*10,y:py,a:(Math.random()-.5)*k,b:-(.35+Math.random())*k*1.15,r:.7+Math.random()*(kl?1:1.8),s:0,d:.8+Math.random()*1.3})};
+ const mal=dt=>{const dpr=Math.min(2,window.devicePixelRatio||1),cw=cv.clientWidth,ch=cv.clientHeight;if(!cw||!ch)return;const bw=Math.round(cw*dpr),bh=Math.round(ch*dpr);if(cv.width!==bw||cv.height!==bh){cv.width=bw;cv.height=bh}
+  x.setTransform(dpr,0,0,dpr,0,0);x.globalAlpha=1;x.clearRect(0,0,cw,ch);
+  const q=S(cam),sp=K((kl?24:34)+pos*.45,ZN+1,q),li=K(pos-sp*.74,.5,q),bo=ch-26,ho=bo-18,ym=K(Math.max(420,T(pos)*1.12),G*1.04,q),br=cw/sp;
+  const g=x.createLinearGradient(0,bo-ho,0,bo);[[0,'#fff1c4'],[.16,'#f3d27a'],[.42,'#d9a73e'],[.74,'#a8741c'],[1,'#6b4710']].forEach(a=>g.addColorStop(a[0],a[1]));const sg=x.createLinearGradient(0,bo+2,0,ch);sg.addColorStop(0,'rgba(217,167,62,.26)');sg.addColorStop(1,'rgba(217,167,62,0)');
+  const bb=Math.max(1,br-Math.max(.6,Math.min(3,br*.2))),ru=Math.min(4,bb/2);
+  for(let i=Math.max(1,Math.floor(li));i<=Math.min(ZN,Math.ceil(pos));i++){const px=(i-li-.5)*br;if(px+br<0||px>cw)continue;const h=Math.max(1.5,T(i)/ym*ho*aus(C(pos-i+1))),matt=wahl&&i>wahl?.28:1;
+   x.globalAlpha=matt;x.fillStyle=i===wahl?'#fffaf0':g;x.beginPath();if(x.roundRect)x.roundRect(px,bo-h,bb,h,[ru,ru,0,0]);else x.rect(px,bo-h,bb,h);x.fill();
+   if(welle>=0){const d=(px/cw-welle)/.09,f=Math.exp(-d*d)*.75;if(f>.02){x.globalAlpha=f;x.fillStyle='#fffaf0';x.fill()}}
+   x.globalAlpha=matt;x.fillStyle=sg;x.fillRect(px,bo+2,bb,ch-bo-2);
+   if(q>.6&&i>1&&ZM.some(m=>m[0]===i)){x.globalAlpha=(q-.6)/.4*matt;x.fillStyle='#f5f5f7';x.beginPath();x.arc(px+bb/2,bo-h-8,2.4,0,7);x.fill()}
+   if(i===Math.ceil(pos))spitze=[px+bb/2,bo-h];
+   if(welle>=0&&!regen&&i%(kl?14:6)===0)staub(px+bb/2,bo-h,2,60)}
+  if(welle>=0)regen=true;
+  x.fillStyle='#fff1c4';P=P.filter(p=>(p.s+=dt)<p.d);P.forEach(p=>{p.b+=70*dt;p.x+=p.a*dt;p.y+=p.b*dt;x.globalAlpha=C(1-p.s/p.d)*.9;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()});x.globalAlpha=1};
+ const text=(p,rund)=>{const n=T(p);v.textContent='1.'+Math.max(1,Math.min(ZN,Math.floor(p+1e-6)));z.textContent=Math.round((rund&&p<ZN?Math.round(n):n)*1e6).toLocaleString('de-DE')};
+ const kopfZ=ganz=>{l.textContent=ganz?'Semester-Cockpit':'Version';if(ganz)v.textContent=ZN+' Versionen'};
+ const weg=()=>{if(intro){intro.remove();intro=null}W.classList.remove('vor')};
+ const fertig=()=>{W.classList.remove('lauf');xb.textContent='Schließen';r.value=ZN;cap.textContent='Zieh am Regler und reise selbst durch die Versionen.'};
+ const ende=()=>{an=false;cancelAnimationFrame(raf);weg();pos=ZN;cam=1;welle=-1;wahl=0;P=[];mi=-2;text(ZN);kopfZ(1);ms.classList.add('aus');fi.classList.remove('aus');fertig();mal(0)};
+ const SEG=kl?.9:1.35,IN=kl?0:2.6,ZI=ZM.map(m=>m[0]).concat(ZN),FAHRT=(ZI.length-1)*SEG;
+ const bild=jetzt=>{if(!an||!W.isConnected){an=false;return}const dt=Math.max(0,Math.min(.1,(jetzt-alt)/1000));alt=jetzt;t+=dt;raf=requestAnimationFrame(bild);if(t<IN)return;
+  if(intro||W.classList.contains('vor'))weg();const u=t-IN;
+  if(u<FAHRT){const i=Math.min(ZI.length-2,Math.floor(u/SEG)),f=u/SEG-i;pos=K(ZI[i],ZI[i+1],K(f,S(f),.55));text(pos);if(i!==mi){meil(i);if(i)staub(spitze[0],spitze[1],kl?14:42,kl?70:150)}if(Math.random()<.6)staub(spitze[0],spitze[1],kl?1:2,kl?40:80)}
+  else{const e=u-FAHRT;pos=ZN;cam=C(e/2.2);if(!sprung){sprung=true;text(ZN);ms.classList.add('aus');mi=-2;staub(spitze[0],spitze[1],kl?30:90,kl?90:210)}
+   if(e>1.1&&fi.classList.contains('aus')){kopfZ(1);fi.classList.remove('aus')}
+   if(e>2.2){welle=(e-2.2)/1.5*1.3-.15;if(W.classList.contains('lauf'))fertig()}
+   if(e>5){cancelAnimationFrame(raf);an=false;welle=-1;P=[];mal(0);return}}
+  mal(dt)};
+ const start=()=>{cancelAnimationFrame(raf);if(RM){ende();return}an=true;t=0;pos=1;cam=0;wahl=0;welle=-1;mi=-1;P=[];sprung=regen=false;kopfZ(0);ms.classList.add('aus');fi.classList.add('aus');W.classList.add('lauf');xb.textContent='Überspringen';text(1);
+  if(intro)intro.remove();intro=null;if(!kl){W.classList.add('vor');intro=E('div','in',W);E('div',null,intro,ZN+' Versionen.');E('div',null,intro,'So ist dein Cockpit entstanden.')}
+  alt=performance.now();raf=requestAnimationFrame(bild)};
+ r.oninput=()=>{const n=+r.value;an=false;cancelAnimationFrame(raf);P=[];welle=-1;pos=ZN;cam=1;wahl=n<ZN?n:0;text(n,1);kopfZ(!wahl);let m=ZM[0];ZM.forEach(a=>{if(a[0]<=n)m=a});cap.replaceChildren();if(!wahl)cap.textContent='Hier beginnt die Entwicklungspause.';else{if(m[1])cap.append(m[1]+' · 1.'+m[0]+' · ');E('b',null,cap,m[2])}r.setAttribute('aria-valuetext','Version 1.'+n+', '+Math.round(T(n))+' Millionen Tokens');mal(0)};
+ nk.onclick=()=>{start();xb.focus({preventScroll:true})};xb.onclick=()=>{if(!W.classList.contains('lauf')){o.zu();return}ende();gk.focus({preventScroll:true})};
+ if(window.ResizeObserver)new ResizeObserver(()=>{if(!an)mal(0)}).observe(cv);
+ start();return W}
+function zeitreise(){if(document.querySelector('.ck-zrv'))return;const ov=E('div','ck-hov ck-zrv',document.body),vor=document.activeElement;ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Entwicklungspause: die Geschichte des Cockpits');
+ const zu=()=>{if(ov.dataset.zu)return;ov.dataset.zu=1;window.removeEventListener('keydown',kd,true);ov.animate([{opacity:1},{opacity:0}],{duration:350,easing:EZ,fill:'forwards'});setTimeout(()=>{ov.remove();if(vor&&vor.isConnected&&vor.focus)vor.focus({preventScroll:true})},360)};
+ const kd=e=>{e.stopImmediatePropagation();/* Tastenkürzel (z. B. Suche) sollen nicht unsichtbar dahinter aufgehen */if(e.key==='Escape'){e.preventDefault();zu();return}if((e.metaKey||e.ctrlKey)&&/^[kf,]$/i.test(e.key))e.preventDefault();if(e.key==='Tab'){const L=[...ov.querySelectorAll('button,input')].filter(b=>getComputedStyle(b).visibility!=='hidden'),i=L.indexOf(document.activeElement);e.preventDefault();if(L.length)L[i<0?0:(i+(e.shiftKey?-1:1)+L.length)%L.length].focus()}};window.addEventListener('keydown',kd,true);
+ zrBuehne(ov,{zu}).querySelector('.x').focus({preventScroll:true})}
+/* aufklappbar unter dem Knopf „Nach Updates suchen“ (app.js, Fuß) */
+function zrKlapp(){const el=E('div','ck-zrk'),i=E('div',null,el),k=E('div','k',i);let T=0,von=null;
+ const zu=()=>{el.classList.remove('on');clearTimeout(T);T=setTimeout(()=>k.replaceChildren(),600);if(von&&von.focus)von.focus({preventScroll:true})};
+ const hin=()=>el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
+ const auf=b=>{von=b;if(el.classList.contains('on')){hin();return}clearTimeout(T);k.replaceChildren();zrBuehne(k,{klein:1,zu});void el.offsetHeight;el.classList.add('on');T=setTimeout(hin,600)};return {el,auf,zu}}
+window.ckZeitreise=zeitreise;window.ckZrKlapp=zrKlapp;
+/*CK-NURAPP-ENDE*/
 /* ---------- Was ist neu (nur wenn ein Update es mitbringt) ---------- */
 const vgl=(a,b)=>{a=String(a).split('.').map(Number);b=String(b).split('.').map(Number);for(let i=0;i<Math.max(a.length,b.length);i++){const d=(a[i]||0)-(b[i]||0);if(d)return d}return 0};
-function news(alle){const N=window.CK_NEWS;if(!N||!N.items||!N.items.length||document.querySelector('.ck-hov'))return;const seen=LS('ck-news');LS('ck-news',N.num);
- /* alle verpassten Blätter seit der zuletzt gesehenen Version (die Studentin 20.12.): neueste zuerst, höchstens 6 */
- const H=(N.hist&&N.hist.length?N.hist:[{num:N.num,items:N.items}]).slice();let L=(alle===true||!seen)?H.slice(-3):H.filter(h=>vgl(h.num,seen)>0);if(!L.length)L=H.slice(-1);L=L.slice(-6).reverse();
+function news(alle){const N=window.CK_NEWS;if(!N||!N.items||!N.items.length||document.querySelector('.ck-hov'))return;const seen=LS('ck-news');LS('ck-news',N.num);const pa=N.items.some(i=>i[3]==='pause');/*CK-NURAPP*/if(pa){zeitreise();return}/*CK-NURAPP-ENDE*/
+ /* alle verpassten Blätter seit der zuletzt gesehenen Version (die lernende Person 20.12.): neueste zuerst, höchstens 6 */
+ const H=(N.hist&&N.hist.length?N.hist:[{num:N.num,items:N.items}]).slice();let L=(alle===true||!seen)?H.slice(-3):H.filter(h=>vgl(h.num,seen)>0);if(pa||!L.length)L=H.slice(-1);L=L.slice(-6).reverse();
  const ov=E('div','ck-hov',document.body),s=E('div','ck-hs',ov);s.style.width='min(480px,94vw)';const close=()=>ov.animate([{opacity:1},{opacity:0}],{duration:200}).onfinish=()=>ov.remove();ov.onclick=e=>{if(e.target===ov)close()};
  const viele=L.length>1;E('h2',null,s,viele?'Neu seit deinem letzten Besuch':'Neu in Version '+L[0].num);E('div','sub',s,viele?'Du hast ein paar Updates übersprungen. Hier ist alles Wichtige auf einen Blick.':'Das hat sich seit deiner letzten Version geändert.');
  L.forEach(B=>{if(viele){const h=E('h3',null,s,'Version '+B.num);h.style.marginTop='18px'}B.items.forEach(it=>{const [ic,t,d,sp]=Array.isArray(it)?it:['✦',it,''];if(sp==='special'){const h=E('div','ck-nsp',s);const i=E('div','ic',h);E('i',null,i);E('div','tt',h,t);if(d)E('div','tx',h,d);return}const g=E('div','nw',s);E('b',null,g,ic);const c=E('div',null,g);E('div',null,c,t).style.fontWeight='600';if(d)E('div',null,c,d).style.cssText='color:#aeaeb2;font-size:14px'})});
- const r=E('div','row',s);r.style.marginTop='18px';const b=E('button','p',r,'Weiter');b.onclick=close}
+ const r=E('div','row',s);r.style.marginTop='18px';r.style.justifyContent='flex-end';const b=E('button','p',r,'Weiter');b.onclick=close}
 
 {const st=document.createElement('style');st.textContent='.ck-nsp{margin:18px 0 6px;padding:26px 22px 22px;border-radius:20px;background:linear-gradient(180deg,rgba(48,209,88,.14),rgba(48,209,88,.03));border:1px solid rgba(48,209,88,.25);text-align:center}.ck-nsp .ic{width:56px;height:56px;margin:0 auto 14px;border-radius:50%;background:rgba(48,209,88,.16);display:grid;place-items:center}.ck-nsp .ic i{width:16px;height:16px;border-radius:50%;background:#30d158;animation:ckNsp 1.8s cubic-bezier(.4,0,.2,1) infinite}@keyframes ckNsp{0%{box-shadow:0 0 0 0 rgba(48,209,88,.55)}70%{box-shadow:0 0 0 16px rgba(48,209,88,0)}100%{box-shadow:0 0 0 0 rgba(48,209,88,0)}}.ck-nsp .tt{font:700 21px/1.25 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#f5f5f7;margin-bottom:8px}.ck-nsp .tx{color:#aeaeb2;font-size:14.5px;line-height:1.5}';document.head.append(st)}
 /* ---------- Einbau ---------- */
@@ -2891,6 +2992,27 @@ const mount=()=>{const sb=document.querySelector('.ck-srch');if(!sb){setTimeout(
   if(window.CK_NEWS&&LS('ck-news')!==String(window.CK_NEWS.num)){news();return}
   if(APP&&!st&&!LS('ck-start-tip')){LS('ck-start-tip','1');const t='Neu: Die Tour richtet jetzt alles mit ein',l='Stundenplan, Vault, Anki und Controller in drei Minuten. Starten über (?) oben rechts.';setTimeout(()=>{if(window.ckIsland)window.ckIsland('big',{kind:'ok',title:t,lines:[l],ms:9000,onClick:()=>tour()});else if(window.ckFun)window.ckFun.note(t)},1500)}};setTimeout(auto,2500);
  if(APP)document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key===','&&!e.shiftKey&&!e.altKey){e.preventDefault();e.stopPropagation();tour('check')}},true)};
+/*CK-NURAPP*/
+/* ---------- Fehler melden: Text → WhatsApp an den Cockpit-Support, gesendet wird erst dort ---------- */
+let mText='';
+function melden(){if(document.querySelector('.ck-meld'))return;const ov=E('div','ck-hov',document.body),s=E('div','ck-hs ck-meld',ov);let auf=false;
+ s.setAttribute('role','dialog');s.setAttribute('aria-label','Fehler melden');
+ const close=()=>{document.removeEventListener('keydown',kd,true);mText=auf?'':ta.value;ov.animate([{opacity:1},{opacity:0}],{duration:200,easing:'cubic-bezier(.32,.72,0,1)',fill:'forwards'});setTimeout(()=>ov.remove(),210)};
+ const kd=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}};document.addEventListener('keydown',kd,true);
+ ov.onclick=e=>{if(e.target===ov)close()};const x=E('button','x',s,'✕');x.type='button';x.setAttribute('aria-label','Schließen');x.onclick=close;
+ E('h2',null,s,'Fehler melden');E('div','sub',s,'Geht per WhatsApp an den Cockpit-Support (+49 1520 4503472).');
+ const ta=E('textarea',null,s);ta.maxLength=1200;ta.setAttribute('aria-label','Was ist passiert?');ta.placeholder='Was hast du angeklickt, und was ist dann passiert?';ta.value=mText;
+ const v=((document.querySelector('.ck-ver')||{}).textContent||'').match(/Version [\d.]+/),env=(v?v[0]+' · ':'')+(WIN?'Windows-App':'Windows-App');
+ const HI='Ein Screenshot hilft sehr: Drück '+(WIN?'Windows-Taste, Umschalt und S, zieh einen Rahmen auf und füg das Bild im Chat mit Strg und V ein.':'ctrl, Umschalt, cmd und 4, zieh einen Rahmen auf und füg das Bild im Chat mit cmd und V ein.')+' Bitte keine Patientendaten. Unter deinem Text steht automatisch „'+env+'“.',hi=E('div','hi',s,HI);hi.setAttribute('aria-live','polite');
+ const text=()=>'Fehler im Cockpit\n\n'+ta.value.trim().replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/g,'')+'\n\n('+env+')';
+ const r=E('div','row',s),k=E('button',null,r,'Text kopieren'),w=E('button','p',r,'In WhatsApp öffnen');k.type=w.type='button';
+ const upd=()=>{k.disabled=w.disabled=!ta.value.trim()};upd();
+ ta.oninput=()=>{upd();auf=false;w.textContent='In WhatsApp öffnen';hi.textContent=ta.value.length>=1200?'Mehr Text passt hier nicht hinein. Den Rest kannst du im Chat schreiben.':HI};
+ k.onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(text())}catch(e){ok=false}k.textContent=ok?'Kopiert':'Kopieren ging nicht';setTimeout(()=>{k.textContent='Text kopieren'},2500)};
+ w.onclick=()=>{window.ckOpenURL('https://wa.me/4915204503472?text='+encodeURIComponent(text()));auf=true;hi.textContent='WhatsApp geht auf. Dort noch auf Senden tippen, erst dann ist die Meldung raus.';w.textContent='Nochmal öffnen'};
+ setTimeout(()=>ta.focus(),80)}
+window.ckMelden=melden;
+/*CK-NURAPP-ENDE*/
 window.ckTour=tour;window.ckHelp=help;window.ckNews=news;mount()})();
 /* ===== Hellmodus mit Bombe (ck-theme) ===== */
 (()=>{if(window.__ckTheme)return;window.__ckTheme=1;const H=document.documentElement,LSK='ck-theme';
@@ -2930,13 +3052,13 @@ function mapTok(m,keepWhite){const lo=m.toLowerCase();if(OUT.has(lo))return m;co
  else if(a<.7){if(l<.3)o=`rgba(0,0,0,${+(a*.42).toFixed(3)})`;else if(l<.65)o=m;else o=`rgba(0,0,0,${+(a*.85).toFixed(3)})`}
  else{let L=l<=.2?.953+.047*(l/.2):Math.max(.11,1-l);if(l>.85)L=Math.min(L,.13);const v=L*255;o=fmt(L>.94?v-2:v,L>.94?v-2:v,L>.94?v+1:v,a)}
  FWD.set(key,o);if(o!==m){OUT.add(o.toLowerCase());if(!REV.has(o.toLowerCase()))REV.set(o.toLowerCase(),m)}return o}
-const satBg=t=>{const m=String(t).match(/background[^;]*?(#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\))/);if(!m)return false;const [r,g,b,a]=parse(m[1]);const [,s,l]=hsl(r,g,b);return s>.3&&a>.6&&l>.25&&l<.8};
+const satBg=t=>{if(/background[^;]*var\(--(hot|acc)\)/.test(t))return true;const m=String(t).match(/background[^;]*?(#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\))/);if(!m)return false;const [r,g,b,a]=parse(m[1]);const [,s,l]=hsl(r,g,b);return s>.3&&a>.6&&l>.25&&l<.8};
 const mapStr=(v,kw)=>String(v).replace(RE,m=>mapTok(m,kw));
 const unStr=v=>String(v).replace(RE,m=>REV.get(m.toLowerCase())||m);
-const SKIP=/ck-boom|egg2|ck-isl|ck-psy|ck-light|ck-thm|ck-fw|ck-fest-b|ck-snow|ck-ausk \.(th|kr|ln|rp|hz|lu|pt|st|wl)\b|ck-na \.mon\b/;
+const SKIP=/ck-boom|egg2|ck-zr|ck-isl|ck-psy|ck-light|ck-thm|ck-fw|ck-fest-b|ck-snow|ck-ausk \.(th|kr|ln|rp|hz|lu|pt|st|wl)\b|ck-na \.mon\b/;
 function buildCSS(){const out=[];const walk=(rules,acc)=>{for(const r of rules){
    if(r.type===1){const sel=r.selectorText;if(!sel||SKIP.test(sel))continue;const st=r.style;let body='';const kw=satBg(st.cssText);
-     for(let i=0;i<st.length;i++){const pn=st[i],v=st.getPropertyValue(pn);if(!v||!RE.test(v)){RE.lastIndex=0;continue}RE.lastIndex=0;const nv=mapStr(v,kw&&(pn==='color'||pn==='-webkit-text-fill-color'));if(nv!==v)body+=`${pn}:${nv}${st.getPropertyPriority(pn)?' !important':''};`}
+     for(let i=0;i<st.length;i++){const pn=st[i],v=st.getPropertyValue(pn);if((pn==='color'||pn==='-webkit-text-fill-color')&&v&&(/^\s*var\(/.test(v)||(kw&&mapStr(v,kw)===v))){body+=`${pn}:${v}${st.getPropertyPriority(pn)?' !important':''};`;continue}RE.lastIndex=0;if(!v||!RE.test(v)){RE.lastIndex=0;continue}RE.lastIndex=0;const nv=mapStr(v,kw&&(pn==='color'||pn==='-webkit-text-fill-color'));if(nv!==v)body+=`${pn}:${nv}${st.getPropertyPriority(pn)?' !important':''};`}
      if(body){const parts=sel.split(/,(?![^(]*\))/).map(x=>x.trim());const pre=parts.map(x=>/^(html|:root)\b/.test(x)?x.replace(/^(html|:root)/,'html.ck-light'):/^body\b/.test(x)?'html.ck-light '+x:'html.ck-light '+x);acc.push(pre.join(',')+'{'+body+'}')}}
    else if(r.type===4){const a=[];walk(r.cssRules,a);if(a.length)acc.push(`@media ${r.conditionText||r.media.mediaText}{${a.join('')}}`)}
    else if(r.type===12){const a=[];walk(r.cssRules,a);if(a.length)acc.push(`@supports ${r.conditionText}{${a.join('')}}`)}}};
@@ -3464,6 +3586,11 @@ html:has(.ck-ov),html:has(.ck-hov),html:has(.ck-bj){overflow:hidden}
 @keyframes ckhs{from{transform:translateY(24px) scale(.97)}}
 .ck-hs .x{float:none!important;position:absolute;top:16px;right:16px;width:30px!important;height:30px!important;padding:0!important;border-radius:50%!important;background:rgba(120,120,128,.24)!important;color:#d1d1d6!important;font-size:17px!important;display:grid;place-items:center}
 .ck-hs>h2:first-of-type{padding-right:44px}
+/*CK-NURAPP*/.ck-meld{width:min(520px,94vw)!important}
+.ck-meld textarea{box-sizing:border-box;display:block;width:100%;min-height:128px;resize:vertical;border:0;outline:0;border-radius:12px;padding:12px 14px;background:#2c2c2e;color:#f5f5f7;font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;letter-spacing:-.01em;transition:box-shadow .35s ${EZ}}
+.ck-meld textarea:focus{box-shadow:0 0 0 3px rgba(10,132,255,.45)}.ck-meld textarea::placeholder{color:#8e8e93}
+.ck-meld .hi{margin:12px 2px 0;color:#98989d;font-size:13px;line-height:1.45}.ck-meld .row{margin-top:18px;justify-content:flex-end}
+.ck-meld button[disabled]{opacity:.4;cursor:default}html.ck-light .ck-meld button.p{color:#fff!important}/*CK-NURAPP-ENDE*/
 .ck-bj .hd{padding-right:44px}.ck-bj .x{all:unset;position:absolute;top:18px;right:18px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12);color:#f5f5f7;cursor:pointer;font-size:15px;z-index:2}
 .ck-bj button:focus:not(:focus-visible){outline:none!important;box-shadow:none!important}
 html.ck-light .ck-seg{background:rgba(118,118,128,.12)!important}
@@ -3663,9 +3790,9 @@ const st=document.createElement('style');st.textContent=`
 .ck-pc .now{background:rgba(120,120,128,.14);border-radius:14px;padding:12px 14px;margin:6px 0 14px;color:#f5f5f7}
 .ck-pc .now small{display:block;color:#98989d;margin-top:2px}
 .ck-pc ul{list-style:none;margin:8px 0 0;padding:0;font-size:13px;color:#c7c7cc}
-.ck-pc li{display:flex;gap:10px;padding:3px 0}.ck-pc li b{font-weight:500;color:#98989d;min-width:92px;font-variant-numeric:tabular-nums}
+.ck-pc li{display:grid;grid-template-columns:132px 1fr;align-items:start;gap:10px;padding:3px 0}.ck-pc li b{font-weight:500;color:#98989d;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ck-pc .ac{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
-.ck-pc button{border:0;border-radius:12px;padding:10px 16px;font:600 14px/1 inherit;cursor:pointer;background:rgba(120,120,128,.24);color:#f5f5f7}
+.ck-pc button{border:0;border-radius:999px;padding:11px 18px;font:inherit;font-size:14px;line-height:1;font-weight:600;cursor:pointer;background:rgba(120,120,128,.24);color:#f5f5f7}
 .ck-pc button.p{background:#0a84ff;color:#fff}
 .ck-pc .ms{min-height:18px;margin-top:10px;font-size:13px;color:#98989d}`;document.head.append(st);
 const E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -3676,7 +3803,7 @@ function open(onDone){if(document.querySelector('.ck-pc'))return;const P=window.
  cd.append(E('h2',null,'Stimmt dein Stundenplan?'),E('p',null,'Bitte kurz prüfen: Alle Termine, Countdowns und Erinnerungen hängen am Stundenplan. Ohne eigenen Export nutzt das Cockpit den Plan von Gruppe '+CK_SEM.gruppe+'.'));
  const nw=E('div','now');nw.append(P?'Eigener Stundenplan, geladen am '+new Date(P.at).toLocaleDateString('de-DE'):'Stundenplan von Gruppe '+CK_SEM.gruppe+' (Standard)');
  const nx=(()=>{try{const d=(window.dash&&dash.data('s').data)||[];const t=new Date().toISOString().slice(0,10);return d.filter(r=>r.datum>=t&&r.id).slice(0,3)}catch(e){return[]}})();
- if(nx.length){nw.append(E('small',null,'Deine nächsten Termine laut Cockpit:'));const ul=E('ul');nx.forEach(r=>{const li=E('li');li.append(E('b',null,new Date(r.datum+'T12:00').toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'})+' '+(r.von||'')),E('span',null,r.id+' '+String(r.titel||'').slice(0,60)));ul.append(li)});nw.append(ul)}
+ if(nx.length){nw.append(E('small',null,'Deine nächsten Termine laut Cockpit:'));const ul=E('ul');nx.forEach(r=>{const li=E('li');li.append(E('b',null,new Date(r.datum+'T12:00').toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'})+' '+(r.von||'')),E('span',null,r.id+' '+String(r.titel||'')));ul.append(li)});nw.append(ul)}
  cd.append(nw);const ac=E('div','ac');const ms=E('div','ms');cd.append(ac,ms);
  const fi=E('input');fi.type='file';fi.accept='.xlsx,.csv,.txt';fi.hidden=true;cd.append(fi);
  const done=()=>{LSS(CHK,'1');ov.classList.remove('in');setTimeout(()=>ov.remove(),360);onDone&&onDone()};
@@ -3924,18 +4051,18 @@ const s0=document.createElement('style');s0.id='ck-vis-css';s0.textContent=css;d
 const PROF='<svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="11" r="6" fill="#d1b48c"/><path d="M9.2 9.6c.4-4 3-5.6 5.8-5.6s5.4 1.6 5.8 5.6c-1.4-1.6-3.4-2.2-5.8-2.2s-4.4.6-5.8 2.2z" fill="#e5e5ea"/><rect x="10.6" y="10" width="3.4" height="2.2" rx="1" fill="none" stroke="#1c1c1e" stroke-width=".7"/><rect x="16" y="10" width="3.4" height="2.2" rx="1" fill="none" stroke="#1c1c1e" stroke-width=".7"/><path d="M14 11.1h2" stroke="#1c1c1e" stroke-width=".7"/><path d="M5 29c.6-6 4.6-9.5 10-9.5S24.4 23 25 29z" fill="#f2f2f7"/><path d="M15 19.5 12.6 29M15 19.5l2.4 9.5" stroke="#c7c7cc" stroke-width=".8"/><path d="M11.4 22.6c-.3 2.3.6 3.6 2.2 3.6" fill="none" stroke="#636366" stroke-width=".9"/></svg>';
 const H=document.documentElement,light=()=>H.classList.contains('ck-light');
 /* ---- Hellmodus-Strafe ---- */
-let sT=0;const strafeBis=()=>+(F.LSG(LK)||0);
+let sT=0;const strafeBis=()=>+(F.LSG(LK)||0),boss=()=>F.LSG(LK+'-w')==='Geschichts'?'Die Lehrerin':'Der Chefarzt';
 const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function strafeTick(){const rest=strafeBis()-Date.now();let el=document.querySelector('.ck-strafe');
  if(rest<=0){clearInterval(sT);sT=0;if(el){el.classList.remove('on');setTimeout(()=>el.remove(),500)}
-  if(F.LSG(LK)){F.LSS(LK,null);if(light()&&window.ckTheme)window.ckTheme();F.note('Strafe abgesessen. Der Chefarzt hat es sich notiert.')}return}
+  if(strafeBis()){F.LSS(LK,null);if(light()&&window.ckTheme)window.ckTheme();F.note('Strafe abgesessen. '+boss()+' hat es sich notiert.')}return}
  if(!light()&&window.ckTheme&&!document.querySelector('.ck-boom'))window.ckTheme();
- if(!el){el=document.createElement('div');el.className='ck-strafe';el.innerHTML='Chefarzt-Strafe · Hellmodus noch <b></b>';document.body.append(el);requestAnimationFrame(()=>el.classList.add('on'))}
+ if(!el){el=document.createElement('div');el.className='ck-strafe';el.innerHTML=(F.LSG(LK+'-w')||'Chefarzt')+'-Strafe · Hellmodus noch <b></b>';document.body.append(el);requestAnimationFrame(()=>el.classList.add('on'))}
  el.querySelector('b').textContent=fmt(rest)}
-function strafe(){F.LSS(LK,String(Date.now()+STRAFE));clearInterval(sT);sT=setInterval(strafeTick,500);setTimeout(strafeTick,450)}
-document.addEventListener('click',e=>{if(strafeBis()>Date.now()&&e.target.closest&&e.target.closest('.ck-thm')){e.stopImmediatePropagation();e.preventDefault();F.note('Nix da. Noch '+fmt(strafeBis()-Date.now())+' Hellmodus. Der Chefarzt sieht alles.','warn')}},true);
+function strafe(ms=STRAFE,wer='Chefarzt'){const b=Date.now()+ms;if(b>strafeBis()){F.LSS(LK,String(b));F.LSS(LK+'-w',wer)}document.querySelector('.ck-strafe')?.remove();clearInterval(sT);sT=setInterval(strafeTick,500);setTimeout(strafeTick,450)}
+document.addEventListener('click',e=>{if(strafeBis()>Date.now()&&e.target.closest&&e.target.closest('.ck-thm')){e.stopImmediatePropagation();e.preventDefault();F.note('Nix da. Noch '+fmt(strafeBis()-Date.now())+' Hellmodus. '+boss()+' sieht alles.','warn')}},true);
 /* auch nach Neustart: abgelaufene Strafe schaltet zurück auf dunkel */
-if(F.LSG(LK)){const w=()=>{if(window.ckTheme){sT=setInterval(strafeTick,500);strafeTick()}else setTimeout(w,500)};setTimeout(w,1500)}
+if(strafeBis()){const w=()=>{if(window.ckTheme){sT=setInterval(strafeTick,500);strafeTick()}else setTimeout(w,500)};setTimeout(w,1500)}
 /* ---- Visite ---- */
 function visite(manuell){if(document.querySelector('.ck-vis'))return;
  const [modul,frage,ant]=pick(pool()),richtig=ant[0],opts=ant.slice().sort(()=>Math.random()-.5);
@@ -3991,7 +4118,7 @@ const GQ=[
 const LEHR=[['Frau Kranich','Geschichtslehrerin · Gymnasium, Klasse 9b','Setzen Sie sich. Wir wiederholen.'],['Frau Lindemann','Sachkundelehrerin · Grundschule, Klasse 4','Na, wen haben wir denn da? Kurze Wiederholung.'],['Frau Dr. Seidel','Geschichte, Leistungskurs · Gymnasium','Hausaufgaben vergessen? Dann eben mündlich.']];
 const GUT=['Na also. Sie dürfen aufwachen.','Sehr schön. Eine glatte 1.','Ich bin fast stolz auf Sie.'],KNAPP=['Hm. Gerade so. Setzen.','Ich trage eine 3 ein. Aufwachen.'],SCHLECHT=['Das gibt eine 5. Und Licht an.','Nachsitzen. Im Hellmodus.','Das hatten wir in der 7. Klasse!'];
 const css2=`.ck-trm{position:fixed;inset:0;z-index:2147483560;display:grid;place-items:center;background:#000;opacity:0;transition:opacity 1.6s ${EZ}}
-.ck-trm.in{opacity:1}.ck-trm .zz{position:absolute;inset:0;display:grid;place-items:center;color:#636366;font:italic 400 17px -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;letter-spacing:.02em;transition:opacity 1s ${EZ}}
+.ck-trm.in{opacity:1}.ck-trm .zz{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center;color:#636366;font:italic 400 17px -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;transition:opacity 1s ${EZ}}
 .ck-trm .cd{width:min(480px,92vw);box-sizing:border-box;padding:22px 22px 20px;border-radius:26px;background:#1c1c1e;color:#f5f5f7;border:.5px solid rgba(255,255,255,.08);box-shadow:0 30px 80px rgba(0,0,0,.6);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;letter-spacing:-.01em;opacity:0;transform:scale(.94);filter:blur(6px);transition:opacity .9s ${EZ},transform .9s ${EZ},filter .9s ${EZ}}
 .ck-trm .cd.on{opacity:1;transform:none;filter:none}
 .ck-trm .ey{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;font-weight:600;color:#bf5af2;text-transform:uppercase;letter-spacing:.04em}
@@ -4029,10 +4156,10 @@ function traum(){if(document.querySelector('.ck-trm'))return;const vo=document.q
  function antwort(o,b){if(an.classList.contains('zu')||done)return;cancelAnimationFrame(raf);an.classList.add('zu');const ok=o===qs[i][1][0];if(ok)richtig++;
   [...an.children].forEach(x=>{x.disabled=true;if(x.textContent===qs[i][1][0])x.classList.add('ok')});if(b&&!ok)b.classList.add('no');pk[i].className=ok?'y':'n';
   i++;setTimeout(()=>{if(i<3&&!done)frage();else ende(false)},RM?300:750)}
- function ende(weg){if(done)return;done=true;cancelAnimationFrame(raf);an.classList.add('zu');const gut=!weg&&richtig>=2;fb.innerHTML='';const b=document.createElement('b');
-  b.textContent=weg?'Aus einem Traum rennt man nicht weg.':gut?pick(richtig===3?GUT:KNAPP):pick(SCHLECHT);fb.append(b,document.createTextNode(weg?' Strafe: 3 Minuten Hellmodus.':` ${richtig} von 3 richtig.`+(gut?'':' Strafe: 3 Minuten Hellmodus.')));
-  if(!gut)ov._strafe=true;bt.hidden=false;bt.textContent=gut?'Aufwachen':'Licht an, ich weiß';bt.onclick=zu;setTimeout(()=>bt.focus({preventScroll:true}),60)}
- function zu(){document.removeEventListener('keydown',key,true);ov.classList.remove('in');const s=ov._strafe;setTimeout(()=>{ov.remove();if(s)strafe();else F.note('Nur ein Traum. Weiter geht es.')},RM?1:900)}
+ function ende(weg){if(done)return;done=true;cancelAnimationFrame(raf);an.classList.add('zu');const gut=!weg&&richtig>=2,min=3-richtig,st=min?` Strafe: ${min} ${min>1?'Minuten':'Minute'} Hellmodus.`:'';fb.innerHTML='';const b=document.createElement('b');
+  b.textContent=weg?'Aus einem Traum rennt man nicht weg.':gut?pick(richtig===3?GUT:KNAPP):pick(SCHLECHT);fb.append(b,document.createTextNode((weg?'':` ${richtig} von 3 richtig.`)+st));
+  ov._strafe=min*60000;bt.hidden=false;bt.textContent=min?'Licht an, ich weiß':'Aufwachen';bt.onclick=zu;setTimeout(()=>bt.focus({preventScroll:true}),60)}
+ function zu(){document.removeEventListener('keydown',key,true);ov.classList.remove('in');const s=ov._strafe;setTimeout(()=>{ov.remove();if(s)strafe(s,'Geschichts');else F.note('Nur ein Traum. Weiter geht es.')},RM?1:900)}
  setTimeout(()=>{zz.style.opacity='0';cd.classList.add('on');frage()},RM?50:2600)}
 window.ckTraum=traum;F.wort('traum',()=>traum());F.wort('albtraum',()=>traum());
 window.ckVisite=()=>visite(true);
@@ -4819,7 +4946,7 @@ function oeffnen(start){if(document.querySelector('.ck-ausk'))return;const FA=fa
  function kopf(){seg.innerHTML='';si=E('i',null,seg);for(const k in sb)delete sb[k];
   const L=modus==='fall'?[['herz','Herz'],['lunge','Lunge'],['ekg','EKG'],['aufl','Auflösung']]:[['herz','Herz'],['lunge','Lunge'],['ekg','EKG']];if(!window.ckEKG)L.splice(2,1);
   L.forEach(([k,t])=>{const b=E('button',null,seg,t);b.type='button';b.onclick=()=>wechsel(k);sb[k]=b});
-  ey.textContent=(modus==='fall'?'Daily · Fall des Tages · ':'Frei üben · ')+d.toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'});
+  ey.textContent=(modus==='fall'?'Fall des Tages · ':'Frei üben · ')+d.toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'});
   ub.textContent=modus==='fall'?'Frei üben':'← Fall des Tages';
   an.style.display=modus==='fall'?'':'none';an.innerHTML='';if(modus==='fall'){E('small',null,an,'Patient:in · erst lesen, dann untersuchen');an.append(FA.v)}
   requestAnimationFrame(segPos)}
@@ -4833,9 +4960,9 @@ function oeffnen(start){if(document.querySelector('.ck-ausk'))return;const FA=fa
   const svg=document.createElementNS(SVGNS,'svg');svg.setAttribute('viewBox','0 0 300 300');svg.setAttribute('class','k');svg.innerHTML=ar==='herz'?VORN:HINTEN;th.append(svg);
   const st=E('div','st',th);st.innerHTML=STETH(gold);
   const wl=E('div','wl',th);const cv=E('canvas',null,wl);const wt=E('span',null,wl,'Stethoskop auf einen Punkt halten');
-  const pe={};for(const k in PTS){const P=PTS[k];const g=document.createElementNS(SVGNS,'g');g.setAttribute('class','pt');g.dataset.k=k;g.innerHTML=`<circle class="r" cx="${P.x}" cy="${P.y}" r="11"/><circle class="c" cx="${P.x}" cy="${P.y}" r="3.2"/><text x="${P.x}" y="${P.y+24}">${k}</text>`;svg.append(g);pe[k]=g;
+  const pe={};for(const k in PTS){const P=PTS[k];const g=document.createElementNS(SVGNS,'g');g.setAttribute('class','pt');g.dataset.k=k;g.innerHTML=`<circle class="r" cx="${P.x}" cy="${P.y}" r="11"/><circle class="c" cx="${P.x}" cy="${P.y}" r="3.2"/><text x="${P.x+(P.x<150?-19:19)}" y="${P.y+3.2}" style="text-anchor:${P.x<150?'end':'start'}">${k}</text>`;svg.append(g);pe[k]=g;
    const t=document.createElementNS(SVGNS,'title');t.textContent=P.n+(P.k?' · '+P.k:'');g.append(t)}
-  const tonOk=E('div','ok-ton',th);const tb=E('button','btn',tonOk,'🎧 Stethoskop anlegen');tb.type='button';
+  const tonOk=E('div','ok-ton',th);const tb=E('button','btn',tonOk,'Stethoskop anlegen');tb.type='button';
   if(ac&&ac.state==='running'){tonOk.classList.add('weg');th.classList.add('an')}
   const T={pe,PTS,gehoert:new Set(),modus:null,onPick:null,upd:()=>{},cur:null};
   tb.onclick=()=>{audio();if(ac&&ac.state==='suspended')ac.resume();tonOk.classList.add('weg');th.classList.add('an');if(T.cur)hoeren(c,ar,T.cur)};
@@ -5062,7 +5189,7 @@ const E=(t,c,p,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=n
 const copy=async t=>{try{await navigator.clipboard.writeText(t);F.note('Kopiert')}catch(e){F.note('Kopieren ging nicht · bitte markieren','warn')}};
 function bau(sh,zu,O){O=O||{};const wiz=k=>{if(typeof window.wizard!=='function')return null;return {t:'Einrichten',f:()=>{if(O.pause)O.pause(()=>window.wizard(k),'.ck-wiz');else{zu();setTimeout(()=>window.wizard(k),650)}}}};
  /* --- Check --- */
-/*CK-NURAPP*/ if(APP){if(!O.nurCheck)E('h3',null,sh,'Einrichtung');const eiAll=E('div','ei-all',sh);eiAll.hidden=true;{const t=E('p',null,eiAll);E('b',null,t,'Alles einrichten');t.append('Installiert, was noch fehlt. Dauert ein paar Minuten, du musst nichts tippen.')}const eiAllB=E('button','bt p',eiAll,'Alles einrichten');eiAllB.type='button';const ls=E('div','ls',sh);const ROWS=[['zugriff','Zugriff erlaubt'],['starter','Starterpaket'],['obsidian','Obsidian installiert'],['vault','Vault gefunden'],['anki','Anki installiert'],['ankiconnect','Anki ist verbunden'],['decks','Semester-Stapel in Anki'],['abgleich','Anki-Abgleich bereit'],...(O.nurCheck?[]:[['plan','Stundenplan eingerichtet']])];const el={};
+/*CK-NURAPP*/ if(APP){if(!O.nurCheck)E('h3',null,sh,'Einrichtung');const eiAll=E('div','ei-all',sh);eiAll.hidden=true;{const t=E('p',null,eiAll);E('b',null,t,'Alles einrichten');t.append('Ein Klick, dann installiert das Cockpit alles, was fehlt. Das dauert ein paar Minuten. Lass die App so lange offen.')}const eiAllB=E('button','bt p',eiAll,'Alles einrichten');eiAllB.type='button';const ls=E('div','ls',sh);const ROWS=[['zugriff','Zugriff'],['starter','Starterpaket'],['obsidian','Obsidian'],['vault','Deine Lernnotizen (Vault)'],['anki','Anki'],['ankiconnect','Anki-Verbindung'],['decks','Semester-Stapel in Anki'],['abgleich','Anki-Abgleich'],...(O.nurCheck?[]:[['plan','Stundenplan']])];const el={};
   ROWS.forEach(([k,t])=>{const r=E('div','rw lo',ls);E('div','ic',r);const tx=E('div',null,r);E('b',null,tx,t);E('small',null,tx,'Prüfe …');E('div',null,r);E('div','hw',r);el[k]=r});
   const zeile=(k,st,txt,btn,hilfe)=>{const r=el[k];r.className='rw '+st;r.querySelector('.ic').textContent=st==='ok'?'✓':st==='lo'?'':'!';r.querySelector('small').textContent=txt;const slot=r.children[2];slot.innerHTML='';
    if(btn){const b=E('button','bt'+(btn.p?' p':''),slot,btn.t);b.type='button';b.onclick=btn.f}const hw=r.querySelector('.hw');hw.innerHTML='';if(hilfe&&st!=='ok'){hilfe(hw);const b=E('button','bt',slot,'So geht’s');b.type='button';b.style.marginLeft='6px';b.onclick=()=>r.classList.toggle('auf')}};
@@ -5070,40 +5197,40 @@ function bau(sh,zu,O){O=O||{};const wiz=k=>{if(typeof window.wizard!=='function'
   let eiDatei=null,eiLauf=false,eiPy=0;const eiFi=E('input',null,sh);eiFi.type='file';eiFi.accept='.zip';eiFi.hidden=true;
   const eiZeile={obsidian:'obsidian',vault:'vault',anki:'anki',ankiconnect:'ankiconnect',python:'abgleich',skript:'abgleich'};
   const EIN=async liste=>{const B=be();if(eiLauf||!B||!B.einrichten)return;eiLauf=true;eiAll.classList.add('lo');eiAllB.disabled=true;sh.querySelectorAll('.rw .bt').forEach(x=>x.disabled=true);
-    try{const z=await B.setupCheck().catch(()=>({}));if(z.zugriff&&z.zugriff!=='granted'&&z.zugriff!=='unavailable'){const g=await B.zugriff().catch(()=>null);if(g!=='granted'){zeile('zugriff','wa','Ohne Zugriff kann das Cockpit nichts einrichten',{t:'Zugriff erlauben',p:1,f:async()=>{try{await B.zugriff()}catch(e){}pruef()}});liste=[]}}
+    try{const z=await B.setupCheck().catch(()=>({}));if(z.zugriff&&z.zugriff!=='granted'&&z.zugriff!=='unavailable'){const g=await B.zugriff().catch(()=>null);if(g!=='granted'){zeile('zugriff','wa','Bitte erst erlauben, sonst kann das Cockpit nichts einrichten',{t:'Zugriff erlauben',p:1,f:async()=>{try{await B.zugriff()}catch(e){}pruef()}});liste=[]}}
       for(const k of liste){const row=eiZeile[k];zeile(row,'lo','Läuft …');
         const res=await B.einrichten(k,t=>zeile(row,'lo',t),eiDatei).catch(e=>({ok:false,text:String(e&&e.message||e)}));
-        if(res.fehlt==='starter'){zeile(row,'wa','Wartet auf das Starterpaket');el.starter.style.display='';zeile('starter','no',res.text,{t:'Zip auswählen',p:1,f:()=>eiFi.click()});break}
+        if(res.fehlt==='starter'){zeile(row,'wa','Dafür fehlt das Starterpaket');el.starter.style.display='';zeile('starter','no',res.text,{t:'Zip auswählen',p:1,f:()=>eiFi.click()});break}
         zeile(row,res.ok?'ok':'wa',res.text||'');if(res.wartet)eiPy=Date.now()}}
     finally{eiLauf=false;eiAll.classList.remove('lo');eiAllB.disabled=false;sh.querySelectorAll('.rw .bt').forEach(x=>x.disabled=false);setTimeout(pruef,900)}};
   eiFi.onchange=()=>{const f=eiFi.files&&eiFi.files[0];eiFi.value='';if(!f)return;if(eiLauf){zeile('starter','lo','Moment, es läuft noch etwas …');return}eiDatei=f;zeile('starter','ok','Ausgewählt: '+f.name);EIN(['vault','skript'])};
   const eiPost=async r=>{const B=be();if(!B||!B.einrichten){eiAll.hidden=true;return}const MAC=!!r.mac,web=u=>()=>B.einrichten('web',null,u);
     const hlp=(h,t,u,l)=>{h.append(t);if(u){const x=E('button','bt',h,l);x.type='button';x.style.marginLeft='8px';x.onclick=web(u)}};
     const fehlt=[];if(!r.obsidian)fehlt.push('obsidian');if(!r.vault)fehlt.push('vault');if(!r.anki)fehlt.push('anki');if(!r.ankiAddon&&!r.ankiconnect)fehlt.push('ankiconnect');
-    if(MAC&&r.py===false)fehlt.push('python');if(MAC&&r.py!==undefined&&!r.sync)fehlt.push('skript');
-    if(!r.obsidian)zeile('obsidian','wa','Fehlt noch',{t:'Installieren',p:1,f:()=>EIN(['obsidian'])},h=>hlp(h,'Der Knopf lädt Obsidian und legt es in deine Programme. Klappt das nicht, lade es von obsidian.md.','https://obsidian.md/download','obsidian.md öffnen'));
-    if(!r.vault)zeile('vault','no','Noch kein Vault',{t:'Einrichten',p:1,f:()=>EIN(['vault'])},h=>h.append('Der Knopf holt den Vault aus dem Starterpaket und legt ihn '+(MAC?'nach iCloud Drive › Obsidian › Charite':'nach Dokumente › Obsidian › Charite')+'. Was dort schon liegt, bleibt unangetastet.'));
-    if(!r.anki)zeile('anki','wa','Fehlt noch',{t:'Installieren',p:1,f:()=>EIN(['anki','ankiconnect'])},h=>hlp(h,'Der Knopf lädt Anki und installiert es. Danach meldest du dich in Anki mit deinem AnkiWeb-Konto an.','https://apps.ankiweb.net','apps.ankiweb.net öffnen'));
-    if(r.anki&&!r.ankiAddon&&!r.ankiconnect)zeile('ankiconnect','wa','Die Erweiterung AnkiConnect fehlt',{t:'Einrichten',p:1,f:()=>EIN(['ankiconnect'])},h=>{h.innerHTML='Der Knopf installiert AnkiConnect und startet Anki neu. Von Hand: Extras › Erweiterungen › Erweiterungen herunterladen › Code <code>2055492159</code>.'});
-    if(MAC&&r.py!==undefined){const fe=[!r.sync&&'Abgleich-Skript',!r.py&&'Python 3'].filter(Boolean),wart=!r.py&&eiPy&&Date.now()-eiPy<20*60000;
-      zeile('abgleich',fe.length?(wart?'lo':'wa'):'ok',wart?'Apple installiert Python … (5–15 Minuten)':fe.length?fe.join(' und ')+' fehlt noch':'Python und Abgleich-Skript sind da',fe.length?{t:wart?'Nochmal anstoßen':r.py?'Einrichten':'Python einrichten',p:!wart,f:()=>EIN(r.py?['skript']:['python','skript'])}:null,
-        h=>h.append('Python holt macOS selbst: Nach dem Klick erscheint ein Apple-Fenster, dort auf „Installieren“ klicken. Das dauert 5–15 Minuten, das Cockpit prüft von selbst weiter.'));
+    if(r.py===false)fehlt.push('python');if(r.py!==undefined&&!r.sync)fehlt.push('skript');
+    if(!r.obsidian)zeile('obsidian','wa','Fehlt noch',{t:'Installieren',p:1,f:()=>EIN(['obsidian'])},h=>hlp(h,'Obsidian ist ein kostenloses Notizprogramm. Klick auf „Installieren“. Klappt das nicht, lade es selbst herunter, öffne die Datei und klick danach auf „Nochmal prüfen“.','https://obsidian.md/download','obsidian.md öffnen'));
+    if(!r.vault)zeile('vault','no','Fehlen noch',{t:'Einrichten',p:1,f:()=>EIN(['vault'])},h=>h.append('Klick auf „Einrichten“. Das Cockpit holt die Notizen aus dem Starterpaket. Du findest sie danach in '+(MAC?'iCloud Drive › Obsidian › Charite oder in Dokumente › Charite':'Dokumente › Obsidian › Charite')+'. Eigene Notizen, die dort schon liegen, bleiben, wie sie sind.'));
+    if(!r.anki)zeile('anki','wa','Fehlt noch',{t:'Installieren',p:1,f:()=>EIN(['anki','ankiconnect'])},h=>hlp(h,'Anki ist ein kostenloses Programm für Karteikarten. Klick auf „Installieren“. Klappt das nicht, lade es selbst herunter, öffne die Datei und klick danach auf „Nochmal prüfen“.','https://apps.ankiweb.net','apps.ankiweb.net öffnen'));
+    if(r.anki&&!r.ankiAddon&&!r.ankiconnect)zeile('ankiconnect','wa','Anki und das Cockpit sind noch nicht verbunden',{t:'Einrichten',p:1,f:()=>EIN(['ankiconnect'])},h=>{h.innerHTML='Klick auf „Einrichten“, Anki startet dabei neu. Klappt das nicht: In Anki oben auf „Extras“, dann „Erweiterungen“, dann „Erweiterungen herunterladen“. Dort diese Zahl eingeben: <code>2055492159</code>. Danach Anki schließen und wieder öffnen.'});
+    if(r.py!==undefined){const fe=[!r.sync&&'Abgleich',!r.py&&'Python'].filter(Boolean),wart=MAC&&!r.py&&eiPy&&Date.now()-eiPy<20*60000;
+      zeile('abgleich',fe.length?(wart?'lo':'wa'):'ok',wart?'Apple installiert ein Hilfsprogramm … (5–15 Minuten, manchmal länger)':fe.length?(r.py?'Fehlt noch':MAC?'Ein Hilfsprogramm von Apple fehlt noch':'Das Hilfsprogramm Python fehlt noch'):'Bereit',fe.length?{t:wart?'Nochmal anstoßen':'Einrichten',p:!wart,f:()=>EIN(r.py?['skript']:['python','skript'])}:null,
+        h=>!MAC?hlp(h,'Klick auf „Einrichten“. Das Cockpit lädt das kostenlose Hilfsprogramm Python und installiert es. Fragt Windows, ob du das erlaubst, klick auf „Ja“. Klappt das nicht, lade es selbst herunter, installiere es und klick danach auf „Nochmal prüfen“.','https://www.python.org/downloads/','python.org öffnen'):h.append('Klick auf den Knopf. Dann kommt ein Fenster von Apple zu „Befehlszeilenentwickler-Tools“: Klick auf „Installieren“, dann „Akzeptieren“, am Ende „Fertig“. Siehst du es nicht, liegt es vielleicht hinter der App. Das Cockpit prüft von selbst weiter.'));
       if(wart&&!eiLauf)setTimeout(()=>{if(sh.isConnected)pruef()},30000)}
     el.starter.style.display='none';const brauch=fehlt.includes('vault')||fehlt.includes('skript');
     if(brauch){const s=eiDatei?{ort:'Ausgewählt',name:eiDatei.name}:await B.starterSuchen();el.starter.style.display='';
       if(s)zeile('starter','ok','Gefunden: '+s.ort+' › '+s.name);
-      else zeile('starter','no','Nicht gefunden',{t:'Zip auswählen',f:()=>eiFi.click()},h=>h.append('Leg die Zip-Datei „Starterpaket-MC-5.Semester.zip“, die du bekommen hast, in deinen Ordner Downloads. Entpacken musst du sie nicht. Dann „Nochmal prüfen“.'))}
+      else zeile('starter','no','Nicht gefunden',{t:'Zip auswählen',f:()=>eiFi.click()},h=>h.append('Das ist die Datei „Starterpaket-MC-5.Semester“, die du bekommen hast. Leg sie in deinen Ordner „Downloads“, egal ob als Zip-Datei oder als Ordner. Dann klick unten auf „Nochmal prüfen“.'))}
     eiAll.hidden=!fehlt.length;const ORD=['obsidian','vault','anki','ankiconnect','python','skript'];eiAllB.onclick=()=>EIN(ORD.filter(k=>fehlt.includes(k)))};
   const pruef=async()=>{ROWS.forEach(([k])=>{el[k].style.display='';zeile(k,'lo','Prüfe …')});const b=be();let r={};try{r=b?await b.setupCheck():{}}catch(e){r={}}
-   if(!r.zugriff||r.zugriff==='unavailable')el.zugriff.style.display='none';else zeile('zugriff',r.zugriff==='granted'?'ok':'wa',r.zugriff==='granted'?'Das Cockpit darf Vault und Anki lesen':'Noch nicht erlaubt',r.zugriff==='granted'?null:{t:'Zugriff erlauben',p:1,f:async()=>{try{await b.zugriff()}catch(e){}pruef()}},h=>{h.append('Ohne Zugriff kann das Cockpit deine Notizen nicht lesen. Der Knopf fragt einmal nach, danach nie wieder.')});
-   zeile('obsidian',r.obsidian?'ok':'wa',r.obsidian?'Gefunden in Programme':'Nicht in Programme gefunden',null,h=>{h.append('Lade Obsidian von obsidian.md und zieh es in den Ordner Programme. Danach „Nochmal prüfen“.')});
-   zeile('vault',r.vault?'ok':'no',r.vault?'iCloud Drive › Obsidian › Charite':'Kein Vault unter iCloud Drive › Obsidian › Charite',r.vault?null:wiz(3),h=>{h.append('Der Vault liegt im Starterpaket. Das Installations-Skript legt ihn automatisch dorthin. Alternativ: Ordner „Charite“ nach iCloud Drive › Obsidian kopieren und in Obsidian öffnen.')});
-   zeile('anki',r.anki?'ok':'wa',r.anki?'Gefunden in Programme':'Nicht in Programme gefunden',null,h=>{h.append('Lade Anki von apps.ankiweb.net, installieren, einmal öffnen und mit AnkiWeb anmelden.')});
-   if(r.ankiconnect)zeile('ankiconnect','ok','Die Erweiterung AnkiConnect antwortet');
-   else if(r.anki)zeile('ankiconnect','wa',r.ankiAus?'Anki ist zu oder AnkiConnect fehlt':'AnkiConnect antwortet nicht',{t:'Anki öffnen',f:async()=>{await b.openApp('Anki');F.note('Anki startet · gleich nochmal prüfen');setTimeout(pruef,6000)}},h=>{h.innerHTML='In Anki: Extras › Erweiterungen › Erweiterungen herunterladen › Code <code>2055492159</code> › Anki neu starten.';const bb=E('button','bt',h,'Code kopieren');bb.type='button';bb.style.marginLeft='8px';bb.onclick=()=>copy('2055492159')});
+   if(!r.zugriff||r.zugriff==='unavailable')el.zugriff.style.display='none';else zeile('zugriff',r.zugriff==='granted'?'ok':'wa',r.zugriff==='granted'?'Erlaubt':'Noch nicht erlaubt',r.zugriff==='granted'?null:{t:'Zugriff erlauben',p:1,f:async()=>{try{await b.zugriff()}catch(e){}pruef()}},h=>{h.append('Klick auf „Zugriff erlauben“ und im nächsten Fenster noch einmal auf „Erlauben“. Sonst kann das Cockpit deine Notizen nicht lesen.')});
+   zeile('obsidian',r.obsidian?'ok':'wa',r.obsidian?'Installiert':'Fehlt noch',null,h=>{h.append('Lade Obsidian von obsidian.md herunter und installiere es. Danach klick unten auf „Nochmal prüfen“.')});
+   zeile('vault',r.vault?'ok':'no',r.vault?'Alle da, im Ordner „Charite“':'Fehlen noch',r.vault?null:wiz(3),h=>{h.append('Die Notizen liegen im Starterpaket. Leg es in deinen Ordner „Downloads“ und klick unten auf „Nochmal prüfen“.')});
+   zeile('anki',r.anki?'ok':'wa',r.anki?'Installiert':'Fehlt noch',null,h=>{h.append('Lade Anki von apps.ankiweb.net herunter, installiere es und öffne es einmal. Danach klick unten auf „Nochmal prüfen“.')});
+   if(r.ankiconnect)zeile('ankiconnect','ok','Verbunden');
+   else if(r.anki)zeile('ankiconnect','wa',r.ankiAus?'Anki ist gerade zu. Öffne es und lass es offen':'Anki antwortet nicht. Schließ es und öffne es neu',{t:'Anki öffnen',f:async()=>{await b.openApp('Anki');F.note('Anki startet · gleich nochmal prüfen');setTimeout(pruef,6000)}},h=>{h.innerHTML='Klick auf „Anki öffnen“ und warte kurz. Bleibt es orange: In Anki oben auf „Extras“, dann „Erweiterungen“, dann „Erweiterungen herunterladen“. Dort diese Zahl einfügen: <code>2055492159</code>. Danach Anki schließen und wieder öffnen.';const bb=E('button','bt',h,'Code kopieren');bb.type='button';bb.style.marginLeft='8px';bb.onclick=()=>copy('2055492159')});
    else zeile('ankiconnect','wa','Erst Anki installieren');
    const sem=(r.deckNamen||[]).filter(n=>/M1[789]|M20|Charit|MSC|Semester|Altfrag/i.test(n)).length;
-   zeile('decks',!r.ankiconnect?'wa':sem?'ok':'wa',!r.ankiconnect?'Wird geprüft, sobald Anki verbunden ist':sem?sem+' passende Stapel gefunden':(r.decks||0)+' Stapel, aber keine Semester-Stapel erkannt',null,h=>{h.append('Importiere die Semester-Decks aus dem Starterpaket (Doppelklick auf die .apkg-Dateien) oder synchronisiere Anki mit AnkiWeb.')});
+   zeile('decks',!r.ankiconnect?'wa':sem?'ok':'wa',!r.ankiconnect?'Kommt, sobald Anki verbunden ist':sem?sem+' passende Stapel gefunden':'Noch keine Karten fürs 5. Semester gefunden',null,h=>{h.append('Die Karteikarten sind nicht im Starterpaket. Hast du sie schon am Handy oder Tablet? Tipp dort in Anki auf „Synchronisieren“. Dann hier am Computer in Anki auch auf „Synchronisieren“ klicken und dich mit AnkiWeb anmelden. Fragt Anki nach „Herunterladen“ oder „Hochladen“, nimm „Herunterladen“, wenn die Karten nur auf dem anderen Gerät sind. Hast du noch keine, frag in deinem Semester nach. Das Cockpit läuft auch ohne.')});
    if(r.py===undefined)el.abgleich.style.display='none';else{const fe=[!r.sync&&'Abgleich-Skript',!r.py&&'Python 3',!r.zstd&&'zstd'].filter(Boolean),ok=!fe.length;zeile('abgleich',ok?'ok':'wa',ok?'Python, zstd und Abgleich-Skript sind da':fe.join(', ')+' fehlt noch',ok?null:wiz(4),h=>{h.innerHTML='Python: im Terminal einmal <code>xcode-select --install</code>. zstd: <code>brew install zstd</code>. Das Abgleich-Skript <code>claude_anki_sync.py</code> kommt aus dem Starterpaket in den Ordner AnkiExport in deinem Benutzerordner.'})}
    try{await eiPost(r)}catch(e){console.warn('Einrichtung',e)}
    const stand={};ROWS.forEach(([k])=>{const x=el[k];if(k!=='plan'&&x.style.display!=='none')stand[k]=/\bok\b/.test(x.className)?'ok':/\bno\b/.test(x.className)?'no':'wa'});window.ckSetupStand=stand;
@@ -5444,5 +5571,30 @@ document.querySelectorAll('.ck-ov>.ck-sheet').forEach(blatt);
 window.ckFlow2={EZ:EZ,wisch:wisch};
 })();
 /*CK-NURAPP-ENDE*/
+
+/* ===== Feinschliff 24.12.2026 (ck-schliff): Hellmodus lesbar, einheitliche Formen und Größen ===== */
+(()=>{if(document.getElementById('ck-schliff'))return;const st=document.createElement('style');st.id='ck-schliff';st.textContent=`
+input[type=range]{color-scheme:dark}html.ck-light input[type=range]{color-scheme:light}
+.ck-day.leer{align-self:start!important}.ck-day h2,.pol-card>h2{font-size:22px!important}.ck-day h2{flex-wrap:wrap;gap:2px 10px}
+.ck-mod{align-items:start!important}
+.ck-libbtn{height:38px;box-sizing:border-box;align-items:center}
+.ck-lib .hd h3,.ck-hs h2{font-size:26px!important}
+.ck-qs .qe{padding-bottom:9px!important}.ck-qs .qe::after{content:"";position:absolute;left:11px;right:11px;bottom:3px;height:2px;border-radius:1px;background:linear-gradient(90deg,var(--mc) var(--l),rgba(120,120,128,.3) var(--l))}
+.ck-part .nm{min-width:0}.ck-part .nm small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ck-wie summary,.ck-set .use summary{cursor:pointer;color:#0a84ff;list-style:none}.ck-wie summary::-webkit-details-marker,.ck-set .use summary::-webkit-details-marker{display:none}.ck-wie[open] summary{margin-bottom:6px}
+.ck-set .ck-reset{all:unset;box-sizing:border-box;cursor:pointer;display:block;margin:16px 0 4px;padding:8px 16px;border-radius:999px;background:rgba(120,120,128,.24);color:#ff453a;font:500 14px -apple-system,BlinkMacSystemFont,system-ui,sans-serif}.ck-set .ck-reset:hover{background:rgba(120,120,128,.36)}.ck-set .ck-reset:focus-visible{outline:2px solid #0a84ff;outline-offset:2px}
+.ck-ref,.ck-ord{border-radius:999px!important}.ck-lib .chips:has(>a.chip[href^="obsidian:"]){margin-top:14px}
+.ck-fk .cs{align-items:stretch!important}
+.ck-ausk .sh{height:min(900px,94svh)}.ck-ausk .pt text{paint-order:stroke;stroke:#000;stroke-width:3px;stroke-linejoin:round;fill:#f5f5f7}
+.ck-hs .ck-su .bt.p{background:rgba(120,120,128,.24);color:#f5f5f7}
+html.ck-light .ck-hs .ck-su .bt.p{background:rgba(120,120,128,.16)!important;color:#1d1d1f!important}
+html.ck-light :is(.ck-hs,.ck-tour,.ck-pc,.ck-set,.ck-sheet,.ck-er,.ck-lib) button.p:not(.bt),html.ck-light .ck-su:not(.ck-hs .ck-su) .bt.p{color:#fff!important}
+html.ck-light .ck-set .ck-reset{color:#d70015!important}
+html.ck-light .ck-ausk .btn.gr{background:rgba(120,120,128,.16)!important;color:#1d1d1f!important}
+.ck-ver .upr{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}
+.ck-isl.big{max-width:min(360px,calc(100vw - 40px))}
+html.ck-light .ck-hero p,html.ck-light .ck-hero .ck-kick{color:#6e6e73!important}html.ck-light .ck-hero p b{color:#1d1d1f!important}
+html.ck-light .ck-say p span.on:not(.k):not(.h){color:#1d1d1f!important}html.ck-light .ck-say p span.on.k{color:#007aff!important}html.ck-light .ck-say p span.on.h{color:#ff3b30!important}
+`;document.head.append(st)})();
 </script>
 </body></html>

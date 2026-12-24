@@ -19,10 +19,14 @@ Kannst du auf die Dateien der Person zugreifen und liegt dort ein **entpacktes**
 - `publish_files` als **neues** Artifact: Titel „Semester-Cockpit“, Icon „chart“, jede Datei unter ihrem Namen, `index.html` als Einstieg.
 - Danach `declare_capabilities` mit `{"desktop":{}, "sample":{}}`. Mehr braucht es nicht, auch keine Projekt-Nummer.
 
-## 4 · Der Person sagen (genau so kurz)
-1. Den Link in der **Claude-Desktop-App** öffnen → **„Als App installieren“** → App starten.
-2. In der App: **„Los geht's“** → **„Alles einrichten“**. Die App installiert Obsidian, Anki mit AnkiConnect und Python selbst und holt den Vault aus dem Starterpaket im Ordner **Downloads** (die Zip muss nicht entpackt sein).
-3. Fragt die App, macOS oder Windows nach einer Erlaubnis: erlauben. Am Mac kann ein Apple-Fenster „Befehlszeilenentwickler-Tools“ kommen: „Installieren“ klicken, das dauert 5–15 Minuten.
+## 4 · Der Person sagen (genau diese Schritte, in einfachen Worten, ohne Fachbegriffe)
+1. Klick **hier im Programm Claude** auf den Link, dann auf **„Als App installieren“**. Öffne danach die App „Semester-Cockpit“.
+2. Klick auf **„Los geht’s“**. Beim Stundenplan: **„Export laden“**, oder „Ich bin in Gruppe 11“, wenn du deinen Plan gerade nicht hast.
+3. Klick auf **„Alles einrichten“** und erlaube, was gefragt wird. Das Starterpaket muss dafür in **Downloads** liegen (Zip oder Ordner, beides geht). Kommt am Mac ein Fenster „Befehlszeilenentwickler-Tools“: „Installieren“ klicken. Dauert 5–15 Minuten.
+4. Danach geht es in der Anleitung „0 START HIER“ mit Anki weiter.
+
+## Wenn die Person nicht weiterkommt
+Frag zuerst, was sie gerade auf dem Bildschirm sieht. Gib ihr dann immer nur **einen** Klick auf einmal und warte auf die Antwort. Fenster aus Versehen geschlossen: in der App oben rechts auf **(?)**, dann „Tour fortsetzen“.
 
 ## Regeln
 - Nichts im Terminal der Person ausführen lassen, keine Dateien der Person ändern.

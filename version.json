@@ -1,10 +1,17 @@
 {
- "version": "202612232254",
- "win": "202612232254",
- "web": "202612232254",
- "name": "1.195",
+ "version": "202612241524",
+ "win": "202612241524",
+ "web": "202612241524",
+ "name": "1.212",
  "notes": [
-  "Update-Auftrag für Freunde vereinfacht: kein Lösch-Hinweis mehr, damit die Aktualisierung nicht blockiert wird"
+  "Klick auf die Token-Zahl unten öffnet die Zeitreise, Slowenien-Flagge auch unter Windows",
+  "Token-Zähler: Vergleichspreis stimmt jetzt auch für die neuesten Claude-Modelle",
+  "Notaufnahme: passendes Röntgenbild von vorn beim anaphylaktischen Schock",
+  "Zeitreise zur Entwicklungspause: die Geschichte des Cockpits mit goldenem Token-Zähler, auch unten bei „Nach Updates suchen“",
+  "Windows: „Alles einrichten“ installiert jetzt auch Python für den Anki-Abgleich",
+  "Einrichtung für Einsteiger: einfache Sprache, neue Fenster erklären Obsidian, Vault und Synchronisieren",
+  "Meldung oben verdeckt keine Knöpfe mehr",
+  "Außerdem: Feinschliff: einheitliche Knöpfe und Fenster, klarere Texte, Hellmodus besser lesbar · Knopf „Fehler melden“: Text eintippen, WhatsApp öffnet sich mit der fertigen Nachricht · Notaufnahme: Befunde zählen fairer, jeder Fall hat Zeitdruck, Röntgenbefunde passen zum Bild · Medikamenten-Seiten übersichtlicher: Reiter Wirkmechanismus, Überblick, Risiken und Prüfung · Hellmodus besser lesbar, Zeitstrahl ohne verdeckte Schilder, Hilfe und Einrichtung auf neuem Stand · Notaufnahme neu: Befunde selbst erheben, Oberarzt fragen, Monitor mit Ton · Notaufnahme: Hintergrund scrollt nicht mehr mit · Update-Auftrag für Kommilitonen verständlicher formuliert · Kleine Verbesserungen"
  ],
- "news": false
+ "news": true
 }
